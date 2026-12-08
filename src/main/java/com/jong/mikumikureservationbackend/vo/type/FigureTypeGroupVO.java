@@ -1,9 +1,7 @@
 package com.jong.mikumikureservationbackend.vo.type;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
+
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -32,13 +30,10 @@ public class FigureTypeGroupVO {
 
     /** 형태 상위명 (스케일, 넨도로이드) */
     @Schema(description = "형태 상위명 (스케일, 넨도로이드)", example = "스케일", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
-    @Size(max = 1000)
     private String description;
 
     /** 생성일 */

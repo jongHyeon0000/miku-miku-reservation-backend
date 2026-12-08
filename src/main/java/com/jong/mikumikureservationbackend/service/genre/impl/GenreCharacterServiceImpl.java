@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,45 +42,6 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
         List<GenreCharacterVO> items = genreCharacterMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
-    }
-
-    @Override
-    @Transactional
-    public GenreCharacterVO create(Long userId, GenreCharacterVO vo) {
-        Long genreCharacterGroupId = vo.getGroupId();
-
-        if (genreCharacterGroupId == null) {
-            throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "genreCharacterGroupId: 필수 값입니다");
-        }
-        if (genreCharacterGroupMapper.selectById(userId, genreCharacterGroupId) == null) {
-            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
-        }
-
-        String trimmed = vo.getName().trim();
-
-        try {
-            genreCharacterMapper.insert(userId, genreCharacterGroupId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        return genreCharacterMapper.selectByParentAndName(userId, genreCharacterGroupId, trimmed);
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long genreCharacterId, GenreCharacterVO vo) {
-        GenreCharacterVO child = find(userId, genreCharacterId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            genreCharacterMapper.update(userId, genreCharacterId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

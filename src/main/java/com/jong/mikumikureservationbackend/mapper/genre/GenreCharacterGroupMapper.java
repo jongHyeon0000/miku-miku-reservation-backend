@@ -17,8 +17,6 @@ public interface GenreCharacterGroupMapper {
 
     int insert(@Param("userId") Long userId, @Param("name") String name, @Param("description") String description);
 
-    int update(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId, @Param("name") String name, @Param("description") String description);
-
     int delete(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId);
 
     Long selectDefaultChildId(@Param("userId") Long userId, @Param("defaultName") String defaultName);

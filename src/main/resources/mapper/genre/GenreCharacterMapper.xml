@@ -41,14 +41,6 @@
         WHERE e.user_id = #{userId} AND e.genre_character_id = #{genreCharacterId}
     </select>
 
-    <select id="selectByParentAndName" resultType="GenreCharacterVO">
-        SELECT e.genre_character_id AS id, e.user_id, e.genre_character_group_id AS group_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM genre_character e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = e.genre_character_id
-        WHERE e.user_id = #{userId} AND e.genre_character_group_id = #{genreCharacterGroupId} AND e.name = #{name}
-    </select>
-
     <!-- 상위를 지울 때 함께 지워지는 하위들의 썸네일을 정리하려고 id만 모은다 -->
     <select id="selectIdsByParent" resultType="long">
         SELECT genre_character_id
@@ -66,11 +58,6 @@
         INSERT INTO genre_character (user_id, genre_character_group_id, name, description)
         VALUES (#{userId}, #{genreCharacterGroupId}, #{name}, #{description,jdbcType=VARCHAR})
     </insert>
-
-    <update id="update">
-        UPDATE genre_character SET name = #{name}, description = #{description,jdbcType=VARCHAR}
-        WHERE user_id = #{userId} AND genre_character_id = #{genreCharacterId}
-    </update>
 
     <delete id="delete">
         DELETE FROM genre_character

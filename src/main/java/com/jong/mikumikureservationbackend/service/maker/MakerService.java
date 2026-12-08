@@ -12,10 +12,6 @@ public interface MakerService {
 
     PageResponseVO<MakerVO> getPage(Long userId, int page, int size);
 
-    MakerVO create(Long userId, MakerVO vo);
-
-    void update(Long userId, Long makerId, MakerVO vo);
-
     /* 쓰던 상품을 기본 항목(기타)으로 옮긴 뒤 삭제한다 */
     void delete(Long userId, Long makerId);
 

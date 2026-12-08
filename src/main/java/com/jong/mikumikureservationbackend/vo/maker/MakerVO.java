@@ -1,9 +1,7 @@
 package com.jong.mikumikureservationbackend.vo.maker;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
+
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -31,13 +29,10 @@ public class MakerVO {
 
     /** 제조사명 (세가, 후류 등) */
     @Schema(description = "제조사명 (세가, 후류 등)", example = "세가", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
-    @Size(max = 1000)
     private String description;
 
     /** 생성일 */

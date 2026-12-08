@@ -3,8 +3,6 @@ package com.jong.mikumikureservationbackend.vo.series;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,13 +34,10 @@ public class SeriesVO {
 
     /** 시리즈 하위명 (팝업퍼레이드, 매지컬미라이 등) */
     @Schema(description = "시리즈 하위명 (팝업퍼레이드, 매지컬미라이 등)", example = "팝업퍼레이드", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
-    @Size(max = 1000)
     private String description;
 
     /** 생성일 */

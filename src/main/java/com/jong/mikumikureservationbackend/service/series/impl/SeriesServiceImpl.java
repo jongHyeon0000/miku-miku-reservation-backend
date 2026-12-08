@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,45 +42,6 @@ public class SeriesServiceImpl implements SeriesService {
         List<SeriesVO> items = seriesMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
-    }
-
-    @Override
-    @Transactional
-    public SeriesVO create(Long userId, SeriesVO vo) {
-        Long seriesGroupId = vo.getGroupId();
-
-        if (seriesGroupId == null) {
-            throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "seriesGroupId: 필수 값입니다");
-        }
-        if (seriesGroupMapper.selectById(userId, seriesGroupId) == null) {
-            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
-        }
-
-        String trimmed = vo.getName().trim();
-
-        try {
-            seriesMapper.insert(userId, seriesGroupId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        return seriesMapper.selectByParentAndName(userId, seriesGroupId, trimmed);
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long seriesId, SeriesVO vo) {
-        SeriesVO child = find(userId, seriesId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            seriesMapper.update(userId, seriesId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

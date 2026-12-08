@@ -17,16 +17,11 @@ public interface SeriesMapper {
 
     SeriesVO selectById(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 
-    SeriesVO selectByParentAndName(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId,
-                                        @Param("name") String name);
-
     List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
     int countByParent(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
     int insert(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId, @Param("name") String name, @Param("description") String description);
-
-    int update(@Param("userId") Long userId, @Param("seriesId") Long seriesId, @Param("name") String name, @Param("description") String description);
 
     int delete(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 

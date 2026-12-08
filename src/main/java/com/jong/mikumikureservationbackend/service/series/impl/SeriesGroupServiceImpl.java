@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesGroupVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,45 +51,6 @@ public class SeriesGroupServiceImpl implements SeriesGroupService {
         }
 
         return parents;
-    }
-
-    @Override
-    @Transactional
-    public SeriesGroupVO create(Long userId, SeriesGroupVO vo) {
-        String trimmed = vo.getName().trim();
-
-        try {
-            seriesGroupMapper.insert(userId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        SeriesGroupVO parent = seriesGroupMapper.selectByName(userId, trimmed);
-
-        seriesMapper.insert(userId, parent.getId(), CategoryConstant.DEFAULT_NAME, null);
-
-        List<SeriesVO> children = new ArrayList<>();
-
-        children.add(seriesMapper.selectByParentAndName(userId, parent.getId(), CategoryConstant.DEFAULT_NAME));
-        parent.setChildren(children);
-
-        return parent;
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long seriesGroupId, SeriesGroupVO vo) {
-        SeriesGroupVO parent = find(userId, seriesGroupId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(parent.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            seriesGroupMapper.update(userId, seriesGroupId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

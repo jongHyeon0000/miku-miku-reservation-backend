@@ -1,9 +1,7 @@
 package com.jong.mikumikureservationbackend.vo.shop;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
+
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,18 +33,14 @@ public class ShopVO {
 
     /** 스토어명 (굿스마일 pw, 코믹스아트 등) */
     @Schema(description = "스토어명 (굿스마일 pw, 코믹스아트 등)", example = "굿스마일 pw", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
-    @Size(max = 1000)
     private String description;
 
     /** 판매처 바로가기 주소 */
     @Schema(description = "판매처 바로가기 주소 (2000자 이하, 없으면 응답에서 빠진다)", example = "https://www.goodsmile.com")
-    @Size(max = 2000)
     private String url;
 
     /** 생성일 */

@@ -32,11 +32,6 @@
         VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
     </insert>
 
-    <update id="update">
-        UPDATE shop_group SET name = #{name}, description = #{description,jdbcType=VARCHAR}
-        WHERE user_id = #{userId} AND shop_group_id = #{shopGroupId}
-    </update>
-
     <!-- 하위(shop)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
     <delete id="delete">
         DELETE FROM shop_group

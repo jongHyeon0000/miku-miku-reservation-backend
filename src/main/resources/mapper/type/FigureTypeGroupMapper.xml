@@ -32,11 +32,6 @@
         VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
     </insert>
 
-    <update id="update">
-        UPDATE figure_type_group SET name = #{name}, description = #{description,jdbcType=VARCHAR}
-        WHERE user_id = #{userId} AND figure_type_group_id = #{figureTypeGroupId}
-    </update>
-
     <!-- 하위(figure_type)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
     <delete id="delete">
         DELETE FROM figure_type_group

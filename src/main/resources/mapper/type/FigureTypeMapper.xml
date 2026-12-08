@@ -41,14 +41,6 @@
         WHERE e.user_id = #{userId} AND e.figure_type_id = #{figureTypeId}
     </select>
 
-    <select id="selectByParentAndName" resultType="FigureTypeVO">
-        SELECT e.figure_type_id AS id, e.user_id, e.figure_type_group_id AS group_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM figure_type e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'FIGURE_TYPE' AND t.target_id = e.figure_type_id
-        WHERE e.user_id = #{userId} AND e.figure_type_group_id = #{figureTypeGroupId} AND e.name = #{name}
-    </select>
-
     <!-- 상위를 지울 때 함께 지워지는 하위들의 썸네일을 정리하려고 id만 모은다 -->
     <select id="selectIdsByParent" resultType="long">
         SELECT figure_type_id
@@ -66,11 +58,6 @@
         INSERT INTO figure_type (user_id, figure_type_group_id, name, description)
         VALUES (#{userId}, #{figureTypeGroupId}, #{name}, #{description,jdbcType=VARCHAR})
     </insert>
-
-    <update id="update">
-        UPDATE figure_type SET name = #{name}, description = #{description,jdbcType=VARCHAR}
-        WHERE user_id = #{userId} AND figure_type_id = #{figureTypeId}
-    </update>
 
     <delete id="delete">
         DELETE FROM figure_type

@@ -17,16 +17,11 @@ public interface FigureTypeMapper {
 
     FigureTypeVO selectById(@Param("userId") Long userId, @Param("figureTypeId") Long figureTypeId);
 
-    FigureTypeVO selectByParentAndName(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId,
-                                        @Param("name") String name);
-
     List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId);
 
     int countByParent(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId);
 
     int insert(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId, @Param("name") String name, @Param("description") String description);
-
-    int update(@Param("userId") Long userId, @Param("figureTypeId") Long figureTypeId, @Param("name") String name, @Param("description") String description);
 
     int delete(@Param("userId") Long userId, @Param("figureTypeId") Long figureTypeId);
 

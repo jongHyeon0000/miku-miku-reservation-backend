@@ -8,13 +8,10 @@ import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopDeleteRequestVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopVO;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,22 +32,6 @@ public class ShopController implements ShopControllerDocs {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ApiResponse.ok("조회가 완료되었습니다.", shopService.getPage(currentUser.getId(), groupId, page, size));
-    }
-
-    @Override
-    @PostMapping
-    public ApiResponse<ShopVO> create(@Valid @RequestBody ShopVO request) {
-        return ApiResponse.ok("저장이 완료되었습니다.", shopService.create(currentUser.getId(), request));
-    }
-
-    @Override
-    @PutMapping("/{shopId}")
-    public ApiResponse<Void> update(
-            @PathVariable Long shopId,
-            @Valid @RequestBody ShopVO request) {
-        shopService.update(currentUser.getId(), shopId, request);
-
-        return ApiResponse.ok("수정이 완료되었습니다.");
     }
 
     @Override

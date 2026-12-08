@@ -11,7 +11,6 @@ import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.maker.MakerVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,36 +49,6 @@ public class MakerServiceImpl implements MakerService {
         List<MakerVO> items = makerMapper.selectPage(userId, CategoryConstant.DEFAULT_NAME, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
-    }
-
-    @Override
-    @Transactional
-    public MakerVO create(Long userId, MakerVO vo) {
-        String trimmed = vo.getName().trim();
-
-        try {
-            makerMapper.insert(userId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        return makerMapper.selectByName(userId, trimmed);
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long makerId, MakerVO vo) {
-        MakerVO maker = find(userId, makerId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(maker.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            makerMapper.update(userId, makerId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

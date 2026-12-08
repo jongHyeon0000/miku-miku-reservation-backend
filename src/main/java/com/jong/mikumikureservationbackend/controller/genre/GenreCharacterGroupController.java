@@ -6,14 +6,10 @@ import com.jong.mikumikureservationbackend.controller.genre.doc.GenreCharacterGr
 import com.jong.mikumikureservationbackend.service.genre.GenreCharacterGroupService;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterGroupVO;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
@@ -30,22 +26,6 @@ public class GenreCharacterGroupController implements GenreCharacterGroupControl
     @GetMapping
     public ApiResponse<List<GenreCharacterGroupVO>> getTree() {
         return ApiResponse.ok("조회가 완료되었습니다.", genreCharacterGroupService.getTree(currentUser.getId()));
-    }
-
-    @Override
-    @PostMapping
-    public ApiResponse<GenreCharacterGroupVO> create(@Valid @RequestBody GenreCharacterGroupVO request) {
-        return ApiResponse.ok("저장이 완료되었습니다.", genreCharacterGroupService.create(currentUser.getId(), request));
-    }
-
-    @Override
-    @PutMapping("/{genreCharacterGroupId}")
-    public ApiResponse<Void> update(
-            @PathVariable Long genreCharacterGroupId,
-            @Valid @RequestBody GenreCharacterGroupVO request) {
-        genreCharacterGroupService.update(currentUser.getId(), genreCharacterGroupId, request);
-
-        return ApiResponse.ok("수정이 완료되었습니다.");
     }
 
     @Override

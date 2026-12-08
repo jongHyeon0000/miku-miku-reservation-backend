@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopGroupVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,45 +51,6 @@ public class ShopGroupServiceImpl implements ShopGroupService {
         }
 
         return parents;
-    }
-
-    @Override
-    @Transactional
-    public ShopGroupVO create(Long userId, ShopGroupVO vo) {
-        String trimmed = vo.getName().trim();
-
-        try {
-            shopGroupMapper.insert(userId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        ShopGroupVO parent = shopGroupMapper.selectByName(userId, trimmed);
-
-        shopMapper.insert(userId, parent.getId(), CategoryConstant.DEFAULT_NAME, null, null);
-
-        List<ShopVO> children = new ArrayList<>();
-
-        children.add(shopMapper.selectByParentAndName(userId, parent.getId(), CategoryConstant.DEFAULT_NAME));
-        parent.setChildren(children);
-
-        return parent;
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long shopGroupId, ShopGroupVO vo) {
-        ShopGroupVO parent = find(userId, shopGroupId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(parent.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            shopGroupMapper.update(userId, shopGroupId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

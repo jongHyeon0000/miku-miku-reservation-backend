@@ -3,8 +3,6 @@ package com.jong.mikumikureservationbackend.vo.genre;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -36,13 +34,10 @@ public class GenreCharacterVO {
 
     /** 캐릭터명 (하츠네 미쿠 등) */
     @Schema(description = "캐릭터명 (하츠네 미쿠 등)", example = "하츠네 미쿠", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank
-    @Size(max = 100)
     private String name;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
-    @Size(max = 1000)
     private String description;
 
     /** 생성일 */

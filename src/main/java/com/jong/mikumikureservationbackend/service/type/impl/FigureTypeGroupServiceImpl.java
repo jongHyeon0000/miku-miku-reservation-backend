@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeGroupVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,45 +51,6 @@ public class FigureTypeGroupServiceImpl implements FigureTypeGroupService {
         }
 
         return parents;
-    }
-
-    @Override
-    @Transactional
-    public FigureTypeGroupVO create(Long userId, FigureTypeGroupVO vo) {
-        String trimmed = vo.getName().trim();
-
-        try {
-            figureTypeGroupMapper.insert(userId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        FigureTypeGroupVO parent = figureTypeGroupMapper.selectByName(userId, trimmed);
-
-        figureTypeMapper.insert(userId, parent.getId(), CategoryConstant.DEFAULT_NAME, null);
-
-        List<FigureTypeVO> children = new ArrayList<>();
-
-        children.add(figureTypeMapper.selectByParentAndName(userId, parent.getId(), CategoryConstant.DEFAULT_NAME));
-        parent.setChildren(children);
-
-        return parent;
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long figureTypeGroupId, FigureTypeGroupVO vo) {
-        FigureTypeGroupVO parent = find(userId, figureTypeGroupId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(parent.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            figureTypeGroupMapper.update(userId, figureTypeGroupId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override

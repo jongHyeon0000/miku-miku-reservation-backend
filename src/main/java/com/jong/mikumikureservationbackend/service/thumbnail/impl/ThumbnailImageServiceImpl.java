@@ -5,16 +5,7 @@ import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.constant.UploadConstant;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.figure.FigureMapper;
-import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterMapper;
-import com.jong.mikumikureservationbackend.mapper.maker.MakerMapper;
-import com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.series.SeriesMapper;
-import com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.shop.ShopMapper;
 import com.jong.mikumikureservationbackend.mapper.thumbnail.ThumbnailImageMapper;
-import com.jong.mikumikureservationbackend.mapper.type.FigureTypeGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.type.FigureTypeMapper;
 import com.jong.mikumikureservationbackend.mapper.user.UserMapper;
 import com.jong.mikumikureservationbackend.service.common.ImageFileStore;
 import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
@@ -39,15 +30,6 @@ public class ThumbnailImageServiceImpl implements ThumbnailImageService {
 
     // 대상이 내 것인지 확인할 때 쓰는 종류별 매퍼
     private final FigureMapper figureMapper;
-    private final ShopGroupMapper shopGroupMapper;
-    private final ShopMapper shopMapper;
-    private final FigureTypeGroupMapper figureTypeGroupMapper;
-    private final FigureTypeMapper figureTypeMapper;
-    private final SeriesGroupMapper seriesGroupMapper;
-    private final SeriesMapper seriesMapper;
-    private final GenreCharacterGroupMapper genreCharacterGroupMapper;
-    private final GenreCharacterMapper genreCharacterMapper;
-    private final MakerMapper makerMapper;
     private final UserMapper userMapper;
 
     @Override
@@ -127,39 +109,12 @@ public class ThumbnailImageServiceImpl implements ThumbnailImageService {
             case FIGURE:
                 exists = figureMapper.selectCurrentStatus(userId, targetId) != null;
                 break;
-            case SHOP_GROUP:
-                exists = shopGroupMapper.selectById(userId, targetId) != null;
-                break;
-            case SHOP:
-                exists = shopMapper.selectById(userId, targetId) != null;
-                break;
-            case FIGURE_TYPE_GROUP:
-                exists = figureTypeGroupMapper.selectById(userId, targetId) != null;
-                break;
-            case FIGURE_TYPE:
-                exists = figureTypeMapper.selectById(userId, targetId) != null;
-                break;
-            case SERIES_GROUP:
-                exists = seriesGroupMapper.selectById(userId, targetId) != null;
-                break;
-            case SERIES:
-                exists = seriesMapper.selectById(userId, targetId) != null;
-                break;
-            case GENRE_CHARACTER_GROUP:
-                exists = genreCharacterGroupMapper.selectById(userId, targetId) != null;
-                break;
-            case GENRE_CHARACTER:
-                exists = genreCharacterMapper.selectById(userId, targetId) != null;
-                break;
-            case MAKER:
-                exists = makerMapper.selectById(userId, targetId) != null;
-                break;
             case USER:
                 // 계정의 썸네일은 대상 id가 곧 내 userId다
                 exists = userMapper.selectById(userId) != null && userId.equals(targetId);
                 break;
             default:
-                // 템플릿 종류는 업로드 대상이 아니라 여기서 404가 된다
+                // 분류와 템플릿 종류는 업로드 대상이 아니라 여기서 404가 된다
                 exists = false;
         }
         if (!exists) {

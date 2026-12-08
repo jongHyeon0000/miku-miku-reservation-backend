@@ -17,16 +17,11 @@ public interface ShopMapper {
 
     ShopVO selectById(@Param("userId") Long userId, @Param("shopId") Long shopId);
 
-    ShopVO selectByParentAndName(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId,
-                                        @Param("name") String name);
-
     List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
     int countByParent(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
     int insert(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId, @Param("name") String name, @Param("description") String description, @Param("url") String url);
-
-    int update(@Param("userId") Long userId, @Param("shopId") Long shopId, @Param("name") String name, @Param("description") String description, @Param("url") String url);
 
     int delete(@Param("userId") Long userId, @Param("shopId") Long shopId);
 

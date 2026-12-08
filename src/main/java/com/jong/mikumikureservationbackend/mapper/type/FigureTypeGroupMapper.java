@@ -17,8 +17,6 @@ public interface FigureTypeGroupMapper {
 
     int insert(@Param("userId") Long userId, @Param("name") String name, @Param("description") String description);
 
-    int update(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId, @Param("name") String name, @Param("description") String description);
-
     int delete(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId);
 
     Long selectDefaultChildId(@Param("userId") Long userId, @Param("defaultName") String defaultName);

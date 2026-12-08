@@ -32,11 +32,6 @@
         VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
     </insert>
 
-    <update id="update">
-        UPDATE genre_character_group SET name = #{name}, description = #{description,jdbcType=VARCHAR}
-        WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId}
-    </update>
-
     <!-- 하위(genre_character)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
     <delete id="delete">
         DELETE FROM genre_character_group

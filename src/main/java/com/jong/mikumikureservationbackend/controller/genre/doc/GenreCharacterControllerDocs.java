@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /* GenreCharacterController의 Swagger 설명 전용 인터페이스. 로직은 GenreCharacterController에만 둔다 */
-@Tag(name = "캐릭터", description = "캐릭터 하위 분류(예: 하츠네 미쿠). 상품은 이 단위로 여러 개 고른다.")
+@Tag(name = "캐릭터", description = "캐릭터 하위 분류(예: 하츠네 미쿠). 상품은 이 단위로 여러 개 고른다. 추가, 수정 API는 없고 템플릿 가져오기로만 들어온다.")
 public interface GenreCharacterControllerDocs {
 
     @Operation(
@@ -28,38 +28,6 @@ public interface GenreCharacterControllerDocs {
             @Parameter(description = "상위 장르 id (생략하면 전체)", example = "1") Long groupId,
             @Parameter(description = "페이지 번호 (1부터)", example = "1") int page,
             @Parameter(description = "한 페이지 개수 (기본 10)", example = "10") int size);
-
-    @Operation(
-            summary = "캐릭터 추가 (예: 하츠네 미쿠)",
-            description = "요청 본문: groupId: 상위 장르 id, name: 캐릭터 이름 (본문, 둘 다 필수, 이름은 100자 이하), description: 설명 (본문, 선택, 1000자 이하)\n\n"
-                    + "응답: 생성된 id, userId, groupId, name, description, thumbnailUrl(없으면 생략), createdAt, updatedAt")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
-            @ExampleObject(name = "추가 예",
-                    value = "{\"groupId\":1,\"name\":\"하츠네 미쿠\",\"description\":\"설명(선택)\"}")
-    }))
-    @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "생성된 id, userId, groupId, name, description, thumbnailUrl(없으면 생략), createdAt, updatedAt"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "이름 중복, 입력값 오류"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "상위 장르 없음")
-    })
-    ApiResponse<GenreCharacterVO> create(GenreCharacterVO request);
-
-    @Operation(
-            summary = "캐릭터 이름과 설명 수정 (예: 하츠네 미쿠)",
-            description = "요청 본문: name: 새 이름 (본문, 필수, 100자 이하), description: 새 설명 (본문, 선택, 1000자 이하, 생략하면 설명 삭제)\n\n"
-                    + "응답: 성공 시 data 없음")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
-            @ExampleObject(name = "수정 예",
-                    value = "{\"name\":\"새 이름\",\"description\":\"새 설명\"}")
-    }))
-    @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공 시 data 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "기타 이름 변경 불가, 이름 중복, 입력값 오류"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "대상 없음")
-    })
-    ApiResponse<Void> update(
-            @Parameter(description = "수정할 캐릭터 id", example = "1") Long genreCharacterId,
-            GenreCharacterVO request);
 
     @Operation(
             summary = "캐릭터 삭제, 쓰던 상품은 '기타'로 이동 (예: 하츠네 미쿠)",

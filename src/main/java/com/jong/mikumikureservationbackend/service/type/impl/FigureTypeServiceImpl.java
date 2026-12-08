@@ -12,7 +12,6 @@ import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,45 +42,6 @@ public class FigureTypeServiceImpl implements FigureTypeService {
         List<FigureTypeVO> items = figureTypeMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
-    }
-
-    @Override
-    @Transactional
-    public FigureTypeVO create(Long userId, FigureTypeVO vo) {
-        Long figureTypeGroupId = vo.getGroupId();
-
-        if (figureTypeGroupId == null) {
-            throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "figureTypeGroupId: 필수 값입니다");
-        }
-        if (figureTypeGroupMapper.selectById(userId, figureTypeGroupId) == null) {
-            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
-        }
-
-        String trimmed = vo.getName().trim();
-
-        try {
-            figureTypeMapper.insert(userId, figureTypeGroupId, trimmed, vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
-
-        return figureTypeMapper.selectByParentAndName(userId, figureTypeGroupId, trimmed);
-    }
-
-    @Override
-    @Transactional
-    public void update(Long userId, Long figureTypeId, FigureTypeVO vo) {
-        FigureTypeVO child = find(userId, figureTypeId);
-
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())
-                && !CategoryConstant.DEFAULT_NAME.equals(vo.getName().trim())) {
-            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
-        }
-        try {
-            figureTypeMapper.update(userId, figureTypeId, vo.getName().trim(), vo.getDescription());
-        } catch (DuplicateKeyException e) {
-            throw new BusinessException(GlobalExceptionCode.DUPLICATE_NAME);
-        }
     }
 
     @Override
