@@ -1,5 +1,6 @@
 package com.jong.mikumikureservationbackend.controller.template.doc;
 
+import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
 import com.jong.mikumikureservationbackend.common.response.ApiResponse;
 import com.jong.mikumikureservationbackend.vo.template.TemplateImportResponseVO;
@@ -16,17 +17,21 @@ import java.util.List;
 public interface TemplateControllerDocs {
 
     @Operation(
-            summary = "템플릿 목록 조회 (예: 동방프로젝트)",
-            description = "정렬: 종류 → 이름 순.\n\n"
-                    + "응답: templateId, templateType, name, description, itemCount(가져오면 만들어지는 하위 항목 수, 상위 그룹 제외), thumbnailUrl(대표 이미지)\n\n"
+            summary = "템플릿 목록 조회, 검색 (예: 동방프로젝트, 시라유키 히나로 검색)",
+            description = "쿼리: templateType: 템플릿 종류 (없으면 전체), searchType: 검색 대상 (NAME_ITEM 템플릿 이름+항목 이름, NAME 템플릿 이름, ITEM 항목 이름, 없으면 NAME_ITEM), keyword: 검색어 (앞뒤 공백을 뺀다, 없거나 비면 검색 없이 전체 목록)\n\n"
+                    + "검색: 부분 일치. 항목 이름은 하위 항목(캐릭터, 스토어, 형태, 시리즈, 제조사)만 대상이고 상위 그룹 이름은 제외한다\n\n"
+                    + "정렬: 종류 → 이름 순.\n\n"
+                    + "응답: templateId, templateType, name, description, itemCount(가져오면 만들어지는 하위 항목 수, 상위 그룹 제외), thumbnailUrl(대표 이미지), matched(검색어가 걸린 하위 항목 이름 배열. 항목이 걸린 템플릿에만 있고 없으면 생략)\n\n"
                     + "templateType: SHOP 판매처, FIGURE_TYPE 형태, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "템플릿 목록 (없으면 빈 배열)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "templateType이 정해진 값이 아님"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "templateType 또는 searchType이 정해진 값이 아님"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "토큰 없음, 만료")
     })
     ApiResponse<List<TemplateVO>> getList(
-            @Parameter(description = "템플릿 종류 (생략하면 전체)", example = "GENRE_CHARACTER") TemplateType templateType);
+            @Parameter(description = "템플릿 종류 (생략하면 전체)", example = "GENRE_CHARACTER") TemplateType templateType,
+            @Parameter(description = "검색 대상 (NAME_ITEM, NAME, ITEM)", example = "ITEM") TemplateSearchType searchType,
+            @Parameter(description = "검색어", example = "시라유키 히나") String keyword);
 
     @Operation(
             summary = "템플릿 가져오기 미리보기, DB 변경 없음 (예: 동방프로젝트)",

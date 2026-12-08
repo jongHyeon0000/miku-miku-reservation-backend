@@ -2,6 +2,7 @@ package com.jong.mikumikureservationbackend.service.template.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
+import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateFigureTypeMapper;
@@ -12,6 +13,7 @@ import com.jong.mikumikureservationbackend.mapper.template.TemplateSeriesMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateShopMapper;
 import com.jong.mikumikureservationbackend.service.template.TemplateService;
 import com.jong.mikumikureservationbackend.vo.template.TemplateImportResponseVO;
+import com.jong.mikumikureservationbackend.vo.template.TemplateMatchedItemVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateSkippedGroupVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateSkippedItemResponseVO;
@@ -39,8 +41,32 @@ public class TemplateServiceImpl implements TemplateService {
     private final TemplateMakerMapper templateMakerMapper;
 
     @Override
-    public List<TemplateVO> getList(TemplateType templateType) {
-        return templateMapper.selectAll(templateType);
+    public List<TemplateVO> getList(TemplateType templateType, TemplateSearchType searchType, String keyword) {
+        String word = keyword == null ? "" : keyword.trim();
+        TemplateSearchType type = searchType == null ? TemplateSearchType.NAME_ITEM : searchType;
+
+        if (word.isEmpty()) {
+            return templateMapper.selectAll(templateType, type, null);
+        }
+
+        word = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        List<TemplateVO> templates = templateMapper.selectAll(templateType, type, word);
+
+        if (type == TemplateSearchType.NAME || templates.isEmpty()) {
+            return templates;
+        }
+
+        Map<Long, List<String>> matchedByTemplate = new LinkedHashMap<>();
+
+        for (TemplateMatchedItemVO item : templateMapper.selectMatchedItems(word)) {
+            matchedByTemplate.computeIfAbsent(item.getTemplateId(), k -> new ArrayList<>()).add(item.getName());
+        }
+
+        for (TemplateVO template : templates) {
+            template.setMatched(matchedByTemplate.get(template.getTemplateId()));
+        }
+
+        return templates;
     }
 
     @Override

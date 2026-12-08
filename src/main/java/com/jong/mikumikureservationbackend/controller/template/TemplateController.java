@@ -1,5 +1,6 @@
 package com.jong.mikumikureservationbackend.controller.template;
 
+import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
 import com.jong.mikumikureservationbackend.common.response.ApiResponse;
 import com.jong.mikumikureservationbackend.common.security.CurrentUser;
@@ -28,8 +29,10 @@ public class TemplateController implements TemplateControllerDocs {
     @Override
     @GetMapping
     public ApiResponse<List<TemplateVO>> getList(
-            @RequestParam(required = false) TemplateType templateType) {
-        return ApiResponse.ok("조회가 완료되었습니다.", templateService.getList(templateType));
+            @RequestParam(required = false) TemplateType templateType,
+            @RequestParam(required = false) TemplateSearchType searchType,
+            @RequestParam(required = false) String keyword) {
+        return ApiResponse.ok("조회가 완료되었습니다.", templateService.getList(templateType, searchType, keyword));
     }
 
     @Override

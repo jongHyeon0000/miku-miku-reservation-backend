@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 /**
  * 분류 템플릿 (테이블 template)
  * 목록 응답, 매퍼 조회 결과에 같이 쓴다. [테이블명 joined](조인한 테이블), [response](응답 전용) 표시가 붙은 필드는 컬럼이 아니다.
@@ -41,4 +43,8 @@ public class TemplateVO {
     /** [thumbnail_image joined] 대표 이미지 주소 */
     @Schema(description = "대표 이미지 주소 (없으면 응답에서 빠진다)", example = "/uploads/template/thumbnail-image/template/2026/10/abc.png")
     private String thumbnailUrl;
+
+    /** [response] 항목 이름 검색에서 검색어가 걸린 하위 항목 이름 (걸린 항목이 없으면 null) */
+    @Schema(description = "항목 이름 검색(ITEM, NAME_ITEM)에서 검색어가 걸린 하위 항목 이름. 걸린 항목이 없으면 응답에서 빠진다", example = "[\"시라유키 히나\"]")
+    private List<String> matched;
 }
