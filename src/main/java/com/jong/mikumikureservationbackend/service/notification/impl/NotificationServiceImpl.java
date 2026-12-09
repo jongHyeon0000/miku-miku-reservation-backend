@@ -88,7 +88,7 @@ public class NotificationServiceImpl implements NotificationService {
             return;
         }
 
-        createDeadline(userId, figureId, figureName, status, daysBefore, baseDate);
+        createDeadline(userId, figureId, figureName, status, daysBefore);
     }
 
     @Override
@@ -103,14 +103,12 @@ public class NotificationServiceImpl implements NotificationService {
         for (NotificationDeadlineTargetVO target : notificationMapper.selectDeadlineTargets(baseDates)) {
             int daysBefore = (int) ChronoUnit.DAYS.between(today, target.getBaseDate());
 
-            createDeadline(target.getUserId(), target.getFigureId(), target.getName(), target.getStatus(),
-                    daysBefore, target.getBaseDate());
+            createDeadline(target.getUserId(), target.getFigureId(), target.getName(), target.getStatus(), daysBefore);
         }
     }
 
     /* 미구매는 예약마감일, 예약완료는 잔금 기한 알림. 그 밖의 상태는 만들지 않는다 */
-    private void createDeadline(Long userId, Long figureId, String figureName, FigureStatus status,
-                                int daysBefore, LocalDate baseDate) {
+    private void createDeadline(Long userId, Long figureId, String figureName, FigureStatus status, int daysBefore) {
         NotificationType type;
 
         if (status == FigureStatus.UNPURCHASED) {
@@ -123,7 +121,7 @@ public class NotificationServiceImpl implements NotificationService {
 
         Long notificationId = insert(userId, type, "/figures/" + figureId);
 
-        notificationMapper.insertFigure(notificationId, figureId, figureName, daysBefore, baseDate);
+        notificationMapper.insertFigure(notificationId, figureId, figureName, daysBefore);
     }
 
     private Long insert(Long userId, NotificationType type, String url) {

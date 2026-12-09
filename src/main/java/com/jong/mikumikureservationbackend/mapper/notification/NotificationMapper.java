@@ -30,8 +30,7 @@ public interface NotificationMapper {
     int insertComment(@Param("notificationId") Long notificationId, @Param("postCommentId") Long postCommentId);
 
     int insertFigure(@Param("notificationId") Long notificationId, @Param("figureId") Long figureId,
-                     @Param("figureName") String figureName, @Param("daysBefore") int daysBefore,
-                     @Param("baseDate") LocalDate baseDate);
+                     @Param("figureName") String figureName, @Param("daysBefore") int daysBefore);
 
     int insertBudget(@Param("notificationId") Long notificationId, @Param("budgetPeriodId") Long budgetPeriodId);
 

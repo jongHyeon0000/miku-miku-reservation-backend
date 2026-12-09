@@ -15,11 +15,8 @@
         <association property="figure" javaType="NotificationFigureVO">
             <result property="figureName" column="figure_name"/>
             <result property="daysBefore" column="figure_days_before"/>
-            <result property="baseDate" column="figure_base_date"/>
         </association>
         <association property="budget" javaType="NotificationBudgetVO">
-            <result property="startDate" column="budget_start_date"/>
-            <result property="endDate" column="budget_end_date"/>
             <result property="amount" column="budget_amount"/>
         </association>
     </resultMap>
@@ -38,8 +35,8 @@
                IF(p.status = 'NORMAL', p.title, NULL) AS comment_post_title,
                IF(c.status = 'NORMAL', c.content, NULL) AS comment_content,
                p.status AS comment_post_status, c.status AS comment_status,
-               nf.figure_name, nf.days_before AS figure_days_before, nf.base_date AS figure_base_date,
-               bp.start_date AS budget_start_date, bp.end_date AS budget_end_date, bp.amount AS budget_amount
+               nf.figure_name, nf.days_before AS figure_days_before,
+               bp.amount AS budget_amount
         FROM notification n
         LEFT JOIN notification_comment nc ON nc.notification_id = n.notification_id
         LEFT JOIN post_comment c ON c.post_comment_id = nc.post_comment_id
@@ -81,8 +78,8 @@
     </insert>
 
     <insert id="insertFigure">
-        INSERT INTO notification_figure (notification_id, figure_id, figure_name, days_before, base_date)
-        VALUES (#{notificationId}, #{figureId}, #{figureName}, #{daysBefore}, #{baseDate})
+        INSERT INTO notification_figure (notification_id, figure_id, figure_name, days_before)
+        VALUES (#{notificationId}, #{figureId}, #{figureName}, #{daysBefore})
     </insert>
 
     <insert id="insertBudget">

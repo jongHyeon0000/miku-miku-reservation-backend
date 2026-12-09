@@ -27,9 +27,9 @@ public interface NotificationControllerDocs {
             summary = "최신 알림 99개 (예: 알림 버튼을 눌러 목록 열기)",
             description = "최신순으로 읽은 것과 안 읽은 것 모두 최대 99개를 돌려준다.\n\n"
                     + "- `notificationType`으로 문구를 고르고, 보여 줄 값은 종류에 따라 `comment`, `figure`, `budget` 중 하나에 들어 있다.\n"
-                    + "  - `DEADLINE_UNPURCHASED`, `DEADLINE_RESERVED`: `figure` (상품 이름, 며칠 전 60·30·14·7·1, 기준일). 모두 알림을 만든 순간의 값\n"
+                    + "  - `DEADLINE_UNPURCHASED`, `DEADLINE_RESERVED`: `figure` (상품 이름, 며칠 전 60·30·14·7·1). 모두 알림을 만든 순간의 값\n"
                     + "  - `COMMENT_MENTION`: `comment` (보낸 사람, 글 제목, 답글 전문, 글·답글 상태). 원본의 지금 값이고, 삭제, 탈퇴된 글은 제목, 답글은 내용이 빠진다\n"
-                    + "  - `BUDGET_PERIOD`: `budget` (기간 시작일, 종료일, 기본 예산)\n"
+                    + "  - `BUDGET_PERIOD`: `budget` (기본 예산)\n"
                     + "- `url`: 누르면 이동할 화면. 대상이 지워졌어도 이동만 하고, 그 뒤(404 등)는 도착 화면이 맡는다.\n"
                     + "- `targetType`, `targetId`: 이동한 뒤 추가 동작. 지금은 `COMMENT`(그 답글 위치까지 내려감)뿐이고 없으면 빠진다.")
     @ApiResponses({

@@ -6,11 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
 /**
  * 마감 임박 알림 (테이블 notification_figure)
- * 상품은 지우면 행이 없어지므로 이름을 알림을 만들 때 남긴다. 단계와 기준일은 알림 자체의 정보다.
+ * 상품은 지우면 행이 없어지므로 이름을 알림을 만들 때 남긴다. 단계는 알림 자체의 정보다.
  */
 @Schema(description = "마감 임박 알림의 보여 줄 값 (모두 알림을 만든 순간의 값)")
 @Getter
@@ -34,8 +32,4 @@ public class NotificationFigureVO {
     /** 며칠 전 단계 (60, 30, 14, 7, 1) */
     @Schema(description = "며칠 전 단계: 60, 30, 14, 7, 1 (1이면 내일)", example = "7")
     private Integer daysBefore;
-
-    /** 알림을 만들 때의 기준일 (미구매는 예약마감일, 예약완료는 잔금 기한) */
-    @Schema(description = "기준일. 미구매는 예약마감일, 예약완료는 잔금 기한", example = "2026-12-15")
-    private LocalDate baseDate;
 }
