@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jong.mikumikureservationbackend.mapper.notification.NotificationMapper">
+
+    <!-- 종류별 값은 접두사(comment_, figure_, budget_)로 구분한다. 해당 칸이 모두 NULL이면 그 객체는 null이 되어 응답에서 빠진다 -->
+    <resultMap id="recentMap" type="NotificationResponseVO" autoMapping="true">
+        <id property="notificationId" column="notification_id"/>
+        <association property="comment" javaType="NotificationCommentVO">
+            <result property="senderName" column="comment_sender_name"/>
+            <result property="postTitle" column="comment_post_title"/>
+            <result property="content" column="comment_content"/>
+            <result property="postStatus" column="comment_post_status"/>
+            <result property="commentStatus" column="comment_status"/>
+        </association>
+        <association property="figure" javaType="NotificationFigureVO">
+            <result property="figureName" column="figure_name"/>
+            <result property="daysBefore" column="figure_days_before"/>
+            <result property="baseDate" column="figure_base_date"/>
+        </association>
+        <association property="budget" javaType="NotificationBudgetVO">
+            <result property="startDate" column="budget_start_date"/>
+            <result property="endDate" column="budget_end_date"/>
+            <result property="amount" column="budget_amount"/>
+        </association>
+    </resultMap>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*)
+        FROM notification
+        WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <!-- 삭제, 탈퇴한 글과 답글은 커뮤니티 API처럼 제목, 내용을 가린다(상태는 준다) -->
+    <select id="selectRecent" resultMap="recentMap">
+        SELECT n.notification_id, n.notification_type, n.url, n.is_read, n.created_at,
+               IF(nc.post_comment_id IS NULL, NULL, 'COMMENT') AS target_type, nc.post_comment_id AS target_id,
+               u.name AS comment_sender_name,
+               IF(p.status = 'NORMAL', p.title, NULL) AS comment_post_title,
+               IF(c.status = 'NORMAL', c.content, NULL) AS comment_content,
+               p.status AS comment_post_status, c.status AS comment_status,
+               nf.figure_name, nf.days_before AS figure_days_before, nf.base_date AS figure_base_date,
+               bp.start_date AS budget_start_date, bp.end_date AS budget_end_date, bp.amount AS budget_amount
+        FROM notification n
+        LEFT JOIN notification_comment nc ON nc.notification_id = n.notification_id
+        LEFT JOIN post_comment c ON c.post_comment_id = nc.post_comment_id
+        LEFT JOIN post p ON p.post_id = c.post_id
+        LEFT JOIN users u ON u.user_id = c.user_id
+        LEFT JOIN notification_figure nf ON nf.notification_id = n.notification_id
+        LEFT JOIN notification_budget nb ON nb.notification_id = n.notification_id
+        LEFT JOIN budget_period bp ON bp.budget_period_id = nb.budget_period_id
+        WHERE n.user_id = #{userId}
+        ORDER BY n.notification_id DESC
+        LIMIT #{size}
+    </select>
+
+    <update id="updateRead">
+        UPDATE notification
+        SET is_read = 1
+        WHERE notification_id = #{notificationId} AND user_id = #{userId}
+    </update>
+
+    <update id="updateReadAll">
+        UPDATE notification
+        SET is_read = 1
+        WHERE user_id = #{userId} AND is_read = 0
+    </update>
+
+    <insert id="insert">
+        INSERT INTO notification (user_id, notification_type, url)
+        VALUES (#{userId}, #{notificationType}, #{url})
+    </insert>
+
+    <!-- 같은 트랜잭션(같은 커넥션)에서 방금 넣은 행의 id -->
+    <select id="selectLastInsertId" resultType="long">
+        SELECT LAST_INSERT_ID()
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO notification_comment (notification_id, post_comment_id)
+        VALUES (#{notificationId}, #{postCommentId})
+    </insert>
+
+    <insert id="insertFigure">
+        INSERT INTO notification_figure (notification_id, figure_id, figure_name, days_before, base_date)
+        VALUES (#{notificationId}, #{figureId}, #{figureName}, #{daysBefore}, #{baseDate})
+    </insert>
+
+    <insert id="insertBudget">
+        INSERT INTO notification_budget (notification_id, budget_period_id)
+        VALUES (#{notificationId}, #{budgetPeriodId})
+    </insert>
+
+    <!-- 두 SELECT가 각각 idx_figure_status_deadline, idx_figure_status_balance_due를 쓴다 -->
+    <select id="selectDeadlineTargets" resultType="NotificationDeadlineTargetVO">
+        SELECT f.figure_id, f.user_id, f.name, f.status, f.reservation_deadline AS base_date
+        FROM figure f
+        JOIN users u ON u.user_id = f.user_id AND u.status = 'ACTIVE'
+        WHERE f.status = 'UNPURCHASED'
+          AND f.reservation_deadline IN
+        <foreach collection="baseDates" item="baseDate" open="(" separator="," close=")">
+            #{baseDate}
+        </foreach>
+        UNION ALL
+        SELECT f.figure_id, f.user_id, f.name, f.status, f.balance_due_date AS base_date
+        FROM figure f
+        JOIN users u ON u.user_id = f.user_id AND u.status = 'ACTIVE'
+        WHERE f.status = 'RESERVED'
+          AND f.balance_due_date IN
+        <foreach collection="baseDates" item="baseDate" open="(" separator="," close=")">
+            #{baseDate}
+        </foreach>
+    </select>
+</mapper>

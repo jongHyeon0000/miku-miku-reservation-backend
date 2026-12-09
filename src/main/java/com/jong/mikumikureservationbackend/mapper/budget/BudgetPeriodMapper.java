@@ -22,6 +22,8 @@ public interface BudgetPeriodMapper {
     int insert(@Param("userId") Long userId, @Param("startDate") LocalDate startDate,
                @Param("endDate") LocalDate endDate, @Param("amount") Integer amount);
 
+    Long selectLastInsertId();
+
     /* 예산을 쓰는 활성 사용자 중 마지막 기간이 오늘 이전에 끝난 사용자 */
     List<BudgetPeriodTargetVO> selectEndedTargets(@Param("today") LocalDate today);
 

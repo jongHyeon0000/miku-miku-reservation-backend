@@ -2,6 +2,7 @@ package com.jong.mikumikureservationbackend.service.budget.impl;
 
 import com.jong.mikumikureservationbackend.mapper.budget.BudgetPeriodMapper;
 import com.jong.mikumikureservationbackend.service.budget.BudgetPeriodService;
+import com.jong.mikumikureservationbackend.service.notification.NotificationService;
 import com.jong.mikumikureservationbackend.vo.budget.BudgetPeriodTargetVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 public class BudgetPeriodServiceImpl implements BudgetPeriodService {
 
     private final BudgetPeriodMapper budgetPeriodMapper;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -31,6 +33,7 @@ public class BudgetPeriodServiceImpl implements BudgetPeriodService {
         }
 
         budgetPeriodMapper.insert(userId, start, periodEnd(start, startDay), amount);
+        notificationService.createBudgetPeriod(userId, budgetPeriodMapper.selectLastInsertId());
     }
 
     @Override
@@ -43,6 +46,7 @@ public class BudgetPeriodServiceImpl implements BudgetPeriodService {
 
             budgetPeriodMapper.insert(target.getUserId(), start,
                     periodEnd(start, target.getBudgetStartDay()), target.getDefaultBudget());
+            notificationService.createBudgetPeriod(target.getUserId(), budgetPeriodMapper.selectLastInsertId());
         }
     }
 

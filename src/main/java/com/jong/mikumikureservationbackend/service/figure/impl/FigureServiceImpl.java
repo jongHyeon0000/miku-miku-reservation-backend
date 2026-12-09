@@ -15,7 +15,9 @@ import com.jong.mikumikureservationbackend.mapper.shop.ShopMapper;
 import com.jong.mikumikureservationbackend.mapper.type.FigureTypeMapper;
 import com.jong.mikumikureservationbackend.service.editor.EditorImageService;
 import com.jong.mikumikureservationbackend.service.figure.FigureService;
+import com.jong.mikumikureservationbackend.service.notification.NotificationService;
 import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
+import com.jong.mikumikureservationbackend.vo.figure.FigureVO;
 import com.jong.mikumikureservationbackend.vo.figure.response.FigureResponseVO;
 import com.jong.mikumikureservationbackend.vo.figure.request.FigureSaveRequestVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
@@ -31,6 +33,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +51,7 @@ public class FigureServiceImpl implements FigureService {
     private final GenreCharacterMapper genreCharacterMapper;
     private final EditorImageService editorImageService;
     private final ThumbnailImageService thumbnailImageService;
+    private final NotificationService notificationService;
 
     @Override
     public List<FigureResponseVO> getList(Long userId) {
@@ -140,13 +144,19 @@ public class FigureServiceImpl implements FigureService {
         figureCharacterMapper.insertAll(userId, figureId, characterIds);
         linkEditorImages(userId, figureId, request.getDescription());
 
+        if (status == FigureStatus.UNPURCHASED) {
+            notificationService.createDeadlineIfStageToday(userId, figureId, request.getName(), status, request.getReservationDeadline());
+        }
+
         return getListItem(userId, figureId);
     }
 
     @Override
     @Transactional
     public FigureResponseVO update(Long userId, Long figureId, FigureSaveRequestVO request) {
-        if (figureMapper.selectCurrentStatus(userId, figureId) == null) {
+        FigureVO current = figureMapper.selectCurrentStatus(userId, figureId);
+
+        if (current == null) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
 
@@ -166,6 +176,13 @@ public class FigureServiceImpl implements FigureService {
         figureCharacterMapper.insertAll(userId, figureId, characterIds);
         figureEditorImageMapper.deleteByFigure(userId, figureId);
         linkEditorImages(userId, figureId, request.getDescription());
+
+        // 예약마감일이 실제로 바뀐 미구매 상품만. 그대로인데 다시 만들면 그날 새벽 스케줄러가 만든 알림과 겹친다
+        if (current.getStatus() == FigureStatus.UNPURCHASED
+                && !Objects.equals(current.getReservationDeadline(), request.getReservationDeadline())) {
+            notificationService.createDeadlineIfStageToday(userId, figureId, request.getName(), current.getStatus(),
+                    request.getReservationDeadline());
+        }
 
         return getListItem(userId, figureId);
     }

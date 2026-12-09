@@ -7,6 +7,7 @@ import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.figure.FigureMapper;
 import com.jong.mikumikureservationbackend.service.figure.FigureService;
 import com.jong.mikumikureservationbackend.service.figure.FigureStatusService;
+import com.jong.mikumikureservationbackend.service.notification.NotificationService;
 import com.jong.mikumikureservationbackend.vo.figure.response.FigureResponseVO;
 import com.jong.mikumikureservationbackend.vo.figure.request.FigureStatusRequestVO;
 import com.jong.mikumikureservationbackend.vo.figure.FigureVO;
@@ -28,6 +29,7 @@ public class FigureStatusServiceImpl implements FigureStatusService {
 
     private final FigureMapper figureMapper;
     private final FigureService figureService;
+    private final NotificationService notificationService;
 
     @Override
     @Transactional
@@ -44,7 +46,17 @@ public class FigureStatusServiceImpl implements FigureStatusService {
 
         figureMapper.updateStatus(param);
 
-        return figureService.getListItem(userId, figureId);
+        FigureResponseVO changed = figureService.getListItem(userId, figureId);
+
+        if (changed.getStatus() == FigureStatus.UNPURCHASED) {
+            notificationService.createDeadlineIfStageToday(userId, figureId, changed.getName(), changed.getStatus(),
+                    changed.getReservationDeadline());
+        } else if (changed.getStatus() == FigureStatus.RESERVED) {
+            notificationService.createDeadlineIfStageToday(userId, figureId, changed.getName(), changed.getStatus(),
+                    changed.getBalanceDueDate());
+        }
+
+        return changed;
     }
 
     @Override
@@ -87,6 +99,14 @@ public class FigureStatusServiceImpl implements FigureStatusService {
         }
         for (FigureVO param : params) {
             figureMapper.updateStatus(param);
+        }
+        if (request.getStatus() == FigureStatus.UNPURCHASED) {
+            for (Long figureId : figureIds) {
+                FigureVO current = currentById.get(figureId);
+
+                notificationService.createDeadlineIfStageToday(userId, figureId, current.getName(), FigureStatus.UNPURCHASED,
+                        current.getReservationDeadline());
+            }
         }
 
         return figureIds;

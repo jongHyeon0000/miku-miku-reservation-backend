@@ -21,6 +21,11 @@
         VALUES (#{userId}, #{startDate}, #{endDate}, #{amount})
     </insert>
 
+    <!-- 같은 트랜잭션(같은 커넥션)에서 방금 넣은 행의 id -->
+    <select id="selectLastInsertId" resultType="long">
+        SELECT LAST_INSERT_ID()
+    </select>
+
     <select id="selectEndedTargets" resultType="BudgetPeriodTargetVO">
         SELECT u.user_id, u.budget_start_day, u.default_budget, MAX(p.end_date) AS last_end_date
         FROM users u

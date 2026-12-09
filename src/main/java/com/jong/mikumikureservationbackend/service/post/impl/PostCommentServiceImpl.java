@@ -7,6 +7,7 @@ import com.jong.mikumikureservationbackend.mapper.post.PostCommentImageMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostCommentMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostMapper;
 import com.jong.mikumikureservationbackend.mapper.user.UserMapper;
+import com.jong.mikumikureservationbackend.service.notification.NotificationService;
 import com.jong.mikumikureservationbackend.service.post.PostCommentService;
 import com.jong.mikumikureservationbackend.vo.post.PostCommentImageVO;
 import com.jong.mikumikureservationbackend.vo.post.PostCommentVO;
@@ -31,6 +32,7 @@ public class PostCommentServiceImpl implements PostCommentService {
     private final PostCommentImageMapper postCommentImageMapper;
     private final PostMapper postMapper;
     private final UserMapper userMapper;
+    private final NotificationService notificationService;
 
     @Override
     public List<PostCommentVO> getList(Long userId, Long postId) {
@@ -84,6 +86,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         Long postCommentId = postCommentMapper.selectLastInsertId();
 
         attachImageIds(userId, postCommentId, imageIds);
+        notificationService.createCommentMention(request.getMentionUserId(), userId, postId, postCommentId);
 
         return getOne(userId, postCommentId);
     }

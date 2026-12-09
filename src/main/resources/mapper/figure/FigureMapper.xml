@@ -153,13 +153,13 @@
     </delete>
 
     <select id="selectCurrentStatus" resultType="FigureVO">
-        SELECT figure_id, status, payment_type
+        SELECT figure_id, status, payment_type, name, reservation_deadline
         FROM figure
         WHERE user_id = #{userId} AND figure_id = #{figureId}
     </select>
 
     <select id="selectCurrentStatusByIds" resultType="FigureVO">
-        SELECT figure_id, status, payment_type
+        SELECT figure_id, status, payment_type, name, reservation_deadline
         FROM figure
         WHERE user_id = #{userId}
           AND figure_id IN
