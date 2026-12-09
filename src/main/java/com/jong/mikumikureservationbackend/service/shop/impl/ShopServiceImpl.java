@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.shop.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.shop.ShopMapper;
 import com.jong.mikumikureservationbackend.service.shop.ShopService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,7 +26,6 @@ public class ShopServiceImpl implements ShopService {
 
     private final ShopMapper shopMapper;
     private final ShopGroupMapper shopGroupMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public PageResponseVO<ShopVO> getPage(Long userId, Long groupId, int page, int size) {
@@ -64,7 +60,6 @@ public class ShopServiceImpl implements ShopService {
 
         shopMapper.moveUsage(userId, shopId, fallbackId);
         shopMapper.delete(userId, shopId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SHOP, Collections.singletonList(shopId));
     }
 
     @Override
@@ -104,7 +99,6 @@ public class ShopServiceImpl implements ShopService {
 
         shopMapper.moveUsageByIds(userId, distinctIds, fallbackId);
         shopMapper.deleteByIds(userId, distinctIds);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SHOP, distinctIds);
     }
 
     @Override

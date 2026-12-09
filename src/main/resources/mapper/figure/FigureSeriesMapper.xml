@@ -6,8 +6,8 @@
     <select id="selectByFigureIds" resultType="SeriesVO">
         SELECT fs.figure_id, s.series_id AS id, s.name, g.series_group_id AS group_id, g.name AS group_name
         FROM figure_series_map fs
-        JOIN series s ON s.user_id = fs.user_id AND s.series_id = fs.series_id
-        JOIN series_group g ON g.user_id = s.user_id AND g.series_group_id = s.series_group_id
+        JOIN series s ON s.series_id = fs.series_id
+        JOIN series_group g ON g.series_group_id = s.series_group_id
         WHERE fs.user_id = #{userId}
           AND fs.figure_id IN
         <foreach collection="figureIds" item="figureId" open="(" separator="," close=")">

@@ -13,9 +13,7 @@ public interface FigureTypeGroupMapper {
 
     FigureTypeGroupVO selectById(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId);
 
-    FigureTypeGroupVO selectByName(@Param("userId") Long userId, @Param("name") String name);
-
-    int insert(@Param("userId") Long userId, @Param("name") String name, @Param("description") String description);
+    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 
     int delete(@Param("userId") Long userId, @Param("figureTypeGroupId") Long figureTypeGroupId);
 

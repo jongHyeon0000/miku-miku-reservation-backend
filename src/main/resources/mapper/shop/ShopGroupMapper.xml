@@ -3,47 +3,47 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper">
 
     <select id="selectAll" resultType="ShopGroupVO">
-        SELECT e.shop_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.shop_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
-        WHERE e.user_id = #{userId}
+        JOIN user_shop_group_map u ON u.shop_group_id = e.shop_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
+        WHERE u.user_id = #{userId}
         ORDER BY e.shop_group_id
     </select>
 
     <select id="selectById" resultType="ShopGroupVO">
-        SELECT e.shop_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.shop_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
-        WHERE e.user_id = #{userId} AND e.shop_group_id = #{shopGroupId}
+        JOIN user_shop_group_map u ON u.shop_group_id = e.shop_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
+        WHERE u.user_id = #{userId} AND e.shop_group_id = #{shopGroupId}
     </select>
 
-    <select id="selectByName" resultType="ShopGroupVO">
-        SELECT e.shop_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM shop_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
-        WHERE e.user_id = #{userId} AND e.name = #{name}
-    </select>
-
-    <insert id="insert">
-        INSERT INTO shop_group (user_id, name, description)
-        VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO user_shop_group_map (user_id, shop_group_id)
+        SELECT #{userId}, shop_group_id
+        FROM shop_group
+        WHERE name = #{defaultName}
     </insert>
 
-    <!-- 하위(shop)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
     <delete id="delete">
-        DELETE FROM shop_group
-        WHERE user_id = #{userId} AND shop_group_id = #{shopGroupId}
+        DELETE u, uc
+        FROM user_shop_group_map u
+        LEFT JOIN shop c ON c.shop_group_id = u.shop_group_id
+        LEFT JOIN user_shop_map uc ON uc.user_id = u.user_id AND uc.shop_id = c.shop_id
+        WHERE u.user_id = #{userId} AND u.shop_group_id = #{shopGroupId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 -->
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
     <select id="selectDefaultChildId" resultType="long">
         SELECT c.shop_id
         FROM shop c
-        JOIN shop_group p ON p.shop_group_id = c.shop_group_id AND p.user_id = c.user_id
-        WHERE c.user_id = #{userId} AND p.name = #{defaultName} AND c.name = #{defaultName}
+        JOIN shop_group p ON p.shop_group_id = c.shop_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </select>
 
     <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
@@ -51,14 +51,14 @@
         SELECT COUNT(DISTINCT figure_id)
         FROM figure
         WHERE user_id = #{userId}
-          AND shop_id IN (SELECT shop_id FROM shop WHERE user_id = #{userId} AND shop_group_id = #{shopGroupId})
+          AND shop_id IN (SELECT shop_id FROM shop WHERE shop_group_id = #{shopGroupId})
     </select>
 
     <!-- 이 상위에 속한 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
     <update id="moveUsage">
         UPDATE figure SET shop_id = #{fallbackId}
         WHERE user_id = #{userId}
-          AND shop_id IN (SELECT shop_id FROM shop WHERE user_id = #{userId} AND shop_group_id = #{shopGroupId})
+          AND shop_id IN (SELECT shop_id FROM shop WHERE shop_group_id = #{shopGroupId})
     </update>
 
 </mapper>

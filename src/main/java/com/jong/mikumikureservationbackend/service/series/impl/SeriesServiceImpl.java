@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.series.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesMapper;
 import com.jong.mikumikureservationbackend.service.series.SeriesService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,7 +26,6 @@ public class SeriesServiceImpl implements SeriesService {
 
     private final SeriesMapper seriesMapper;
     private final SeriesGroupMapper seriesGroupMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public PageResponseVO<SeriesVO> getPage(Long userId, Long groupId, int page, int size) {
@@ -65,7 +61,6 @@ public class SeriesServiceImpl implements SeriesService {
         seriesMapper.moveInsertFallback(userId, seriesId, fallbackId);
         seriesMapper.moveDeleteLinks(userId, seriesId);
         seriesMapper.delete(userId, seriesId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SERIES, Collections.singletonList(seriesId));
     }
 
     @Override
@@ -106,7 +101,6 @@ public class SeriesServiceImpl implements SeriesService {
         seriesMapper.moveInsertFallbackByIds(userId, distinctIds, fallbackId);
         seriesMapper.moveDeleteLinksByIds(userId, distinctIds);
         seriesMapper.deleteByIds(userId, distinctIds);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SERIES, distinctIds);
     }
 
     @Override

@@ -39,7 +39,7 @@ public interface TemplateControllerDocs {
                     + "응답: templateId, name, addCount(새로 추가될 하위 항목 수), skippedCount(제외될 수), "
                     + "added(새로 추가될 항목, skipped와 같은 모양, 없으면 빈 배열), "
                     + "skipped(제외될 항목을 상위 그룹별로 묶음: groupName, items[{name, description, thumbnailUrl}]. 설명, 이미지는 템플릿의 값이고 없으면 생략. 제조사는 상위가 없어 groupName 생략, 제외 항목이 없으면 빈 배열)\n\n"
-                    + "제외 기준: 내 분류에서 같은 상위 안에 같은 이름이 이미 있는 항목 (등록할 때 '이미 같은 이름이 있습니다'로 막히는 기준과 같다)")
+                    + "제외 기준: 템플릿에 든 항목(전역 마스터) 중 이미 내 목록에 연결된 항목")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addCount, skippedCount, added, skipped"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "토큰 없음, 만료"),
@@ -50,10 +50,10 @@ public interface TemplateControllerDocs {
 
     @Operation(
             summary = "템플릿 가져오기 (예: 동방프로젝트)",
-            description = "요청 본문 없음. 템플릿을 통째로 내 분류에 복사한다. 전부 성공하거나 전부 취소된다.\n\n"
-                    + "상위 그룹: 같은 이름이 있으면 합치고 없으면 새로 만든다. '기타' 하위가 없는 상위에는 기본 '기타' 하위를 만든다.\n\n"
-                    + "하위 항목: 같은 이름이 있으면 건너뛰고 없으면 추가한다. 판매처는 바로가기 주소(url)도 함께 복사한다.\n\n"
-                    + "이미지: 템플릿의 공용 이미지를 새로 추가된 상위, 하위에만 연결한다(파일 복사 없음). 이미 있던 항목은 건드리지 않는다.\n\n"
+            description = "요청 본문 없음. 템플릿에 든 분류(전역 마스터 항목)를 내 목록에 연결한다(복사하지 않는다). 전부 성공하거나 전부 취소된다.\n\n"
+                    + "상위 그룹: 내 목록에 없으면 연결한다. 그 상위의 기본 '기타' 하위도 함께 연결한다.\n\n"
+                    + "하위 항목: 이미 내 목록에 있으면 건너뛰고 없으면 연결한다.\n\n"
+                    + "이미지, 설명, 판매처 주소: 마스터의 값을 모든 사용자가 같이 본다.\n\n"
                     + "응답: addedCount(추가된 하위 항목 수), skippedCount(건너뛴 수)")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addedCount, skippedCount (모두 이미 있으면 addedCount 0, 그래도 200)"),

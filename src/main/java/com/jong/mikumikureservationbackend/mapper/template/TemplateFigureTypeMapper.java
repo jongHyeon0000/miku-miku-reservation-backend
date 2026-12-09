@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 형태 템플릿을 내 분류(figure_type_group, figure_type)로 가져온다 */
+/* 형태 템플릿에 든 마스터 항목(형태 상위, 하위)을 내 목록(user_figure_type_group_map, user_figure_type_map)에 연결한다 */
 @Mapper
 public interface TemplateFigureTypeMapper {
 
@@ -16,17 +16,9 @@ public interface TemplateFigureTypeMapper {
 
     List<TemplateSkippedItemVO> selectAdded(@Param("userId") Long userId, @Param("templateId") Long templateId);
 
-    long selectMaxGroupId(@Param("userId") Long userId);
-
-    long selectMaxItemId(@Param("userId") Long userId);
-
     int insertGroups(@Param("userId") Long userId, @Param("templateId") Long templateId);
 
     int insertDefaultItems(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("defaultName") String defaultName);
 
     int insertItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
-
-    int insertGroupThumbnails(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("maxGroupId") long maxGroupId);
-
-    int insertItemThumbnails(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("maxItemId") long maxItemId);
 }

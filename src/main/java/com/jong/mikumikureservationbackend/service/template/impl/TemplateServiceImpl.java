@@ -130,78 +130,51 @@ public class TemplateServiceImpl implements TemplateService {
         }
     }
 
-    /* 상위가 있는 종류는 순서가 같다: 없는 상위 생성 → 새 상위의 기본 하위(기타) → 새 상위 이미지 → 제외 목록 → 없는 하위 추가 → 새 하위 이미지.
-       이미지는 기준 id보다 큰(이번에 만든) 행에만 연결한다 */
+    /* 가져오기는 복사가 아니라 템플릿에 든 마스터 항목을 내 목록에 연결하는 것이다.
+       상위가 있는 종류는 순서가 같다: 상위 연결 → 상위의 기본 하위(기타) 연결 → 제외 목록 → 없는 하위 연결 */
     private TemplateImportResponseVO importShop(Long userId, Long templateId) {
-        long maxGroupId = templateShopMapper.selectMaxGroupId(userId);
-
         templateShopMapper.insertGroups(userId, templateId);
         templateShopMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
-        templateShopMapper.insertGroupThumbnails(userId, templateId, maxGroupId);
 
         int skippedCount = templateShopMapper.selectSkipped(userId, templateId).size();
-        long maxItemId = templateShopMapper.selectMaxItemId(userId);
         int addedCount = templateShopMapper.insertItems(userId, templateId);
-
-        templateShopMapper.insertItemThumbnails(userId, templateId, maxItemId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
     private TemplateImportResponseVO importFigureType(Long userId, Long templateId) {
-        long maxGroupId = templateFigureTypeMapper.selectMaxGroupId(userId);
-
         templateFigureTypeMapper.insertGroups(userId, templateId);
         templateFigureTypeMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
-        templateFigureTypeMapper.insertGroupThumbnails(userId, templateId, maxGroupId);
 
         int skippedCount = templateFigureTypeMapper.selectSkipped(userId, templateId).size();
-        long maxItemId = templateFigureTypeMapper.selectMaxItemId(userId);
         int addedCount = templateFigureTypeMapper.insertItems(userId, templateId);
-
-        templateFigureTypeMapper.insertItemThumbnails(userId, templateId, maxItemId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
     private TemplateImportResponseVO importSeries(Long userId, Long templateId) {
-        long maxGroupId = templateSeriesMapper.selectMaxGroupId(userId);
-
         templateSeriesMapper.insertGroups(userId, templateId);
         templateSeriesMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
-        templateSeriesMapper.insertGroupThumbnails(userId, templateId, maxGroupId);
 
         int skippedCount = templateSeriesMapper.selectSkipped(userId, templateId).size();
-        long maxItemId = templateSeriesMapper.selectMaxItemId(userId);
         int addedCount = templateSeriesMapper.insertItems(userId, templateId);
-
-        templateSeriesMapper.insertItemThumbnails(userId, templateId, maxItemId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
     private TemplateImportResponseVO importGenreCharacter(Long userId, Long templateId) {
-        long maxGroupId = templateGenreCharacterMapper.selectMaxGroupId(userId);
-
         templateGenreCharacterMapper.insertGroups(userId, templateId);
         templateGenreCharacterMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
-        templateGenreCharacterMapper.insertGroupThumbnails(userId, templateId, maxGroupId);
 
         int skippedCount = templateGenreCharacterMapper.selectSkipped(userId, templateId).size();
-        long maxItemId = templateGenreCharacterMapper.selectMaxItemId(userId);
         int addedCount = templateGenreCharacterMapper.insertItems(userId, templateId);
-
-        templateGenreCharacterMapper.insertItemThumbnails(userId, templateId, maxItemId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
     private TemplateImportResponseVO importMaker(Long userId, Long templateId) {
         int skippedCount = templateMakerMapper.selectSkipped(userId, templateId).size();
-        long maxItemId = templateMakerMapper.selectMaxItemId(userId);
         int addedCount = templateMakerMapper.insertItems(userId, templateId);
-
-        templateMakerMapper.insertItemThumbnails(userId, templateId, maxItemId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }

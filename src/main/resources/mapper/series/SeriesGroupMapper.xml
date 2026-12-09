@@ -3,47 +3,47 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper">
 
     <select id="selectAll" resultType="SeriesGroupVO">
-        SELECT e.series_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.series_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM series_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SERIES_GROUP' AND t.target_id = e.series_group_id
-        WHERE e.user_id = #{userId}
+        JOIN user_series_group_map u ON u.series_group_id = e.series_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SERIES_GROUP' AND t.target_id = e.series_group_id
+        WHERE u.user_id = #{userId}
         ORDER BY e.series_group_id
     </select>
 
     <select id="selectById" resultType="SeriesGroupVO">
-        SELECT e.series_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.series_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM series_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SERIES_GROUP' AND t.target_id = e.series_group_id
-        WHERE e.user_id = #{userId} AND e.series_group_id = #{seriesGroupId}
+        JOIN user_series_group_map u ON u.series_group_id = e.series_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SERIES_GROUP' AND t.target_id = e.series_group_id
+        WHERE u.user_id = #{userId} AND e.series_group_id = #{seriesGroupId}
     </select>
 
-    <select id="selectByName" resultType="SeriesGroupVO">
-        SELECT e.series_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM series_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'SERIES_GROUP' AND t.target_id = e.series_group_id
-        WHERE e.user_id = #{userId} AND e.name = #{name}
-    </select>
-
-    <insert id="insert">
-        INSERT INTO series_group (user_id, name, description)
-        VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO user_series_group_map (user_id, series_group_id)
+        SELECT #{userId}, series_group_id
+        FROM series_group
+        WHERE name = #{defaultName}
     </insert>
 
-    <!-- 하위(series)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
     <delete id="delete">
-        DELETE FROM series_group
-        WHERE user_id = #{userId} AND series_group_id = #{seriesGroupId}
+        DELETE u, uc
+        FROM user_series_group_map u
+        LEFT JOIN series c ON c.series_group_id = u.series_group_id
+        LEFT JOIN user_series_map uc ON uc.user_id = u.user_id AND uc.series_id = c.series_id
+        WHERE u.user_id = #{userId} AND u.series_group_id = #{seriesGroupId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 -->
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
     <select id="selectDefaultChildId" resultType="long">
         SELECT c.series_id
         FROM series c
-        JOIN series_group p ON p.series_group_id = c.series_group_id AND p.user_id = c.user_id
-        WHERE c.user_id = #{userId} AND p.name = #{defaultName} AND c.name = #{defaultName}
+        JOIN series_group p ON p.series_group_id = c.series_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </select>
 
     <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
@@ -51,7 +51,7 @@
         SELECT COUNT(DISTINCT figure_id)
         FROM figure_series_map
         WHERE user_id = #{userId}
-          AND series_id IN (SELECT series_id FROM series WHERE user_id = #{userId} AND series_group_id = #{seriesGroupId})
+          AND series_id IN (SELECT series_id FROM series WHERE series_group_id = #{seriesGroupId})
     </select>
 
     <!-- 1단계: 이 상위의 하위만 가지고 있던 상품에 기본 항목을 연결한다. 다른 항목이 남은 상품에는 추가하지 않는다 -->
@@ -60,11 +60,11 @@
         SELECT DISTINCT l.user_id, l.figure_id, #{fallbackId}
         FROM figure_series_map l
         WHERE l.user_id = #{userId}
-          AND l.series_id IN (SELECT series_id FROM series WHERE user_id = #{userId} AND series_group_id = #{seriesGroupId})
+          AND l.series_id IN (SELECT series_id FROM series WHERE series_group_id = #{seriesGroupId})
           AND NOT EXISTS (
               SELECT 1 FROM figure_series_map o
               WHERE o.user_id = l.user_id AND o.figure_id = l.figure_id
-                AND o.series_id NOT IN (SELECT series_id FROM series WHERE user_id = #{userId} AND series_group_id = #{seriesGroupId})
+                AND o.series_id NOT IN (SELECT series_id FROM series WHERE series_group_id = #{seriesGroupId})
           )
     </insert>
 
@@ -72,7 +72,7 @@
     <delete id="moveDeleteLinks">
         DELETE FROM figure_series_map
         WHERE user_id = #{userId}
-          AND series_id IN (SELECT series_id FROM series WHERE user_id = #{userId} AND series_group_id = #{seriesGroupId})
+          AND series_id IN (SELECT series_id FROM series WHERE series_group_id = #{seriesGroupId})
     </delete>
 
 </mapper>

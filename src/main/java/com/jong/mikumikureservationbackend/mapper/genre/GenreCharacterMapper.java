@@ -17,11 +17,9 @@ public interface GenreCharacterMapper {
 
     GenreCharacterVO selectById(@Param("userId") Long userId, @Param("genreCharacterId") Long genreCharacterId);
 
-    List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId);
-
     int countByParent(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId);
 
-    int insert(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId, @Param("name") String name, @Param("description") String description);
+    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 
     int delete(@Param("userId") Long userId, @Param("genreCharacterId") Long genreCharacterId);
 

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 제조사 템플릿을 내 분류(maker)로 가져온다. 제조사는 상위가 없다 */
+/* 제조사 템플릿에 든 마스터 제조사를 내 목록(user_maker_map)에 연결한다 */
 @Mapper
 public interface TemplateMakerMapper {
 
@@ -16,9 +16,5 @@ public interface TemplateMakerMapper {
 
     List<TemplateSkippedItemVO> selectAdded(@Param("userId") Long userId, @Param("templateId") Long templateId);
 
-    long selectMaxItemId(@Param("userId") Long userId);
-
     int insertItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
-
-    int insertItemThumbnails(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("maxItemId") long maxItemId);
 }

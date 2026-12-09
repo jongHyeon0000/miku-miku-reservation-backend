@@ -17,11 +17,9 @@ public interface ShopMapper {
 
     ShopVO selectById(@Param("userId") Long userId, @Param("shopId") Long shopId);
 
-    List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
-
     int countByParent(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
-    int insert(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId, @Param("name") String name, @Param("description") String description, @Param("url") String url);
+    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 
     int delete(@Param("userId") Long userId, @Param("shopId") Long shopId);
 

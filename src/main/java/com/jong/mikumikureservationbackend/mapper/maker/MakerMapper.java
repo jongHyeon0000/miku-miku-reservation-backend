@@ -17,7 +17,7 @@ public interface MakerMapper {
 
     MakerVO selectById(@Param("userId") Long userId, @Param("makerId") Long makerId);
 
-    int insert(@Param("userId") Long userId, @Param("name") String name, @Param("description") String description);
+    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 
     int delete(@Param("userId") Long userId, @Param("makerId") Long makerId);
 

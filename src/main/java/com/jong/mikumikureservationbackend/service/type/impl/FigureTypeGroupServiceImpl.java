@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.type.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.type.FigureTypeGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.type.FigureTypeMapper;
 import com.jong.mikumikureservationbackend.service.type.FigureTypeGroupService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeGroupVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -27,7 +24,6 @@ public class FigureTypeGroupServiceImpl implements FigureTypeGroupService {
 
     private final FigureTypeGroupMapper figureTypeGroupMapper;
     private final FigureTypeMapper figureTypeMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public List<FigureTypeGroupVO> getTree(Long userId) {
@@ -70,11 +66,7 @@ public class FigureTypeGroupServiceImpl implements FigureTypeGroupService {
 
         figureTypeGroupMapper.moveUsage(userId, figureTypeGroupId, fallbackId);
 
-        List<Long> childIds = figureTypeMapper.selectIdsByParent(userId, figureTypeGroupId);   // 상위를 지우면 하위도 CASCADE로 지워지므로 미리 모아 둔다
-
         figureTypeGroupMapper.delete(userId, figureTypeGroupId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.FIGURE_TYPE_GROUP, Collections.singletonList(figureTypeGroupId));
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.FIGURE_TYPE, childIds);
     }
 
     @Override

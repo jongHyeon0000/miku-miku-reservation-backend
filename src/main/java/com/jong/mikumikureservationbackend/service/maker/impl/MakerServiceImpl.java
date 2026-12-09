@@ -2,11 +2,9 @@ package com.jong.mikumikureservationbackend.service.maker.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.maker.MakerMapper;
 import com.jong.mikumikureservationbackend.service.maker.MakerService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.maker.MakerVO;
@@ -15,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -26,7 +23,6 @@ import java.util.List;
 public class MakerServiceImpl implements MakerService {
 
     private final MakerMapper makerMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public List<MakerVO> getAll(Long userId) {
@@ -68,7 +64,6 @@ public class MakerServiceImpl implements MakerService {
 
         makerMapper.moveUsage(userId, makerId, fallbackId);
         makerMapper.delete(userId, makerId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.MAKER, Collections.singletonList(makerId));
     }
 
     @Override
@@ -100,7 +95,6 @@ public class MakerServiceImpl implements MakerService {
 
         makerMapper.moveUsageByIds(userId, distinctIds, fallbackId);
         makerMapper.deleteByIds(userId, distinctIds);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.MAKER, distinctIds);
     }
 
     @Override

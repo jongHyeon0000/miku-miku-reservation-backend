@@ -258,22 +258,18 @@ public class AuthServiceImpl implements AuthService {
         userMapper.updatePassword(userId, passwordEncoder.encode(newPassword));
     }
 
+    /* 분류는 전역 마스터라 새로 만들지 않고, 기본 항목(기타)을 내 목록에 연결만 한다 */
     private void createDefaultCategories(Long userId) {
         String name = CategoryConstant.DEFAULT_NAME;
 
-        shopGroupMapper.insert(userId, name, null);
-        shopMapper.insert(userId, shopGroupMapper.selectByName(userId, name).getId(), name, null, null);
-
-        figureTypeGroupMapper.insert(userId, name, null);
-        figureTypeMapper.insert(userId, figureTypeGroupMapper.selectByName(userId, name).getId(), name, null);
-
-        seriesGroupMapper.insert(userId, name, null);
-        seriesMapper.insert(userId, seriesGroupMapper.selectByName(userId, name).getId(), name, null);
-
-        genreCharacterGroupMapper.insert(userId, name, null);
-        genreCharacterMapper.insert(userId,
-                genreCharacterGroupMapper.selectByName(userId, name).getId(), name, null);
-
-        makerMapper.insert(userId, name, null);
+        shopGroupMapper.insertDefault(userId, name);
+        shopMapper.insertDefault(userId, name);
+        figureTypeGroupMapper.insertDefault(userId, name);
+        figureTypeMapper.insertDefault(userId, name);
+        seriesGroupMapper.insertDefault(userId, name);
+        seriesMapper.insertDefault(userId, name);
+        genreCharacterGroupMapper.insertDefault(userId, name);
+        genreCharacterMapper.insertDefault(userId, name);
+        makerMapper.insertDefault(userId, name);
     }
 }

@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.genre.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterMapper;
 import com.jong.mikumikureservationbackend.service.genre.GenreCharacterGroupService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterGroupVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -27,7 +24,6 @@ public class GenreCharacterGroupServiceImpl implements GenreCharacterGroupServic
 
     private final GenreCharacterGroupMapper genreCharacterGroupMapper;
     private final GenreCharacterMapper genreCharacterMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public List<GenreCharacterGroupVO> getTree(Long userId) {
@@ -71,11 +67,7 @@ public class GenreCharacterGroupServiceImpl implements GenreCharacterGroupServic
         genreCharacterGroupMapper.moveInsertFallback(userId, genreCharacterGroupId, fallbackId);
         genreCharacterGroupMapper.moveDeleteLinks(userId, genreCharacterGroupId);
 
-        List<Long> childIds = genreCharacterMapper.selectIdsByParent(userId, genreCharacterGroupId);   // 상위를 지우면 하위도 CASCADE로 지워지므로 미리 모아 둔다
-
         genreCharacterGroupMapper.delete(userId, genreCharacterGroupId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.GENRE_CHARACTER_GROUP, Collections.singletonList(genreCharacterGroupId));
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.GENRE_CHARACTER, childIds);
     }
 
     @Override

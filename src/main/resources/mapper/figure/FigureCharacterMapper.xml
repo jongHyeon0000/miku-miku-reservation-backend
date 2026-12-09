@@ -6,8 +6,8 @@
     <select id="selectByFigureIds" resultType="GenreCharacterVO">
         SELECT fc.figure_id, c.genre_character_id AS id, c.name, g.genre_character_group_id AS group_id, g.name AS group_name
         FROM figure_character_map fc
-        JOIN genre_character c ON c.user_id = fc.user_id AND c.genre_character_id = fc.genre_character_id
-        JOIN genre_character_group g ON g.user_id = c.user_id AND g.genre_character_group_id = c.genre_character_group_id
+        JOIN genre_character c ON c.genre_character_id = fc.genre_character_id
+        JOIN genre_character_group g ON g.genre_character_group_id = c.genre_character_group_id
         WHERE fc.user_id = #{userId}
           AND fc.figure_id IN
         <foreach collection="figureIds" item="figureId" open="(" separator="," close=")">

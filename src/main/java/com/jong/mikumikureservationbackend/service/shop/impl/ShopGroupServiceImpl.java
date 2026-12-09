@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.shop.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.shop.ShopMapper;
 import com.jong.mikumikureservationbackend.service.shop.ShopGroupService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopGroupVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -27,7 +24,6 @@ public class ShopGroupServiceImpl implements ShopGroupService {
 
     private final ShopGroupMapper shopGroupMapper;
     private final ShopMapper shopMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public List<ShopGroupVO> getTree(Long userId) {
@@ -70,11 +66,7 @@ public class ShopGroupServiceImpl implements ShopGroupService {
 
         shopGroupMapper.moveUsage(userId, shopGroupId, fallbackId);
 
-        List<Long> childIds = shopMapper.selectIdsByParent(userId, shopGroupId);   // 상위를 지우면 하위도 CASCADE로 지워지므로 미리 모아 둔다
-
         shopGroupMapper.delete(userId, shopGroupId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SHOP_GROUP, Collections.singletonList(shopGroupId));
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SHOP, childIds);
     }
 
     @Override

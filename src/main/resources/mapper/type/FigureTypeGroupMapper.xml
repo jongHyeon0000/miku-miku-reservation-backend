@@ -3,47 +3,47 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.type.FigureTypeGroupMapper">
 
     <select id="selectAll" resultType="FigureTypeGroupVO">
-        SELECT e.figure_type_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.figure_type_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM figure_type_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'FIGURE_TYPE_GROUP' AND t.target_id = e.figure_type_group_id
-        WHERE e.user_id = #{userId}
+        JOIN user_figure_type_group_map u ON u.figure_type_group_id = e.figure_type_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'FIGURE_TYPE_GROUP' AND t.target_id = e.figure_type_group_id
+        WHERE u.user_id = #{userId}
         ORDER BY e.figure_type_group_id
     </select>
 
     <select id="selectById" resultType="FigureTypeGroupVO">
-        SELECT e.figure_type_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.figure_type_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM figure_type_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'FIGURE_TYPE_GROUP' AND t.target_id = e.figure_type_group_id
-        WHERE e.user_id = #{userId} AND e.figure_type_group_id = #{figureTypeGroupId}
+        JOIN user_figure_type_group_map u ON u.figure_type_group_id = e.figure_type_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'FIGURE_TYPE_GROUP' AND t.target_id = e.figure_type_group_id
+        WHERE u.user_id = #{userId} AND e.figure_type_group_id = #{figureTypeGroupId}
     </select>
 
-    <select id="selectByName" resultType="FigureTypeGroupVO">
-        SELECT e.figure_type_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM figure_type_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'FIGURE_TYPE_GROUP' AND t.target_id = e.figure_type_group_id
-        WHERE e.user_id = #{userId} AND e.name = #{name}
-    </select>
-
-    <insert id="insert">
-        INSERT INTO figure_type_group (user_id, name, description)
-        VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO user_figure_type_group_map (user_id, figure_type_group_id)
+        SELECT #{userId}, figure_type_group_id
+        FROM figure_type_group
+        WHERE name = #{defaultName}
     </insert>
 
-    <!-- 하위(figure_type)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
     <delete id="delete">
-        DELETE FROM figure_type_group
-        WHERE user_id = #{userId} AND figure_type_group_id = #{figureTypeGroupId}
+        DELETE u, uc
+        FROM user_figure_type_group_map u
+        LEFT JOIN figure_type c ON c.figure_type_group_id = u.figure_type_group_id
+        LEFT JOIN user_figure_type_map uc ON uc.user_id = u.user_id AND uc.figure_type_id = c.figure_type_id
+        WHERE u.user_id = #{userId} AND u.figure_type_group_id = #{figureTypeGroupId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 -->
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
     <select id="selectDefaultChildId" resultType="long">
         SELECT c.figure_type_id
         FROM figure_type c
-        JOIN figure_type_group p ON p.figure_type_group_id = c.figure_type_group_id AND p.user_id = c.user_id
-        WHERE c.user_id = #{userId} AND p.name = #{defaultName} AND c.name = #{defaultName}
+        JOIN figure_type_group p ON p.figure_type_group_id = c.figure_type_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </select>
 
     <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
@@ -51,14 +51,14 @@
         SELECT COUNT(DISTINCT figure_id)
         FROM figure
         WHERE user_id = #{userId}
-          AND figure_type_id IN (SELECT figure_type_id FROM figure_type WHERE user_id = #{userId} AND figure_type_group_id = #{figureTypeGroupId})
+          AND figure_type_id IN (SELECT figure_type_id FROM figure_type WHERE figure_type_group_id = #{figureTypeGroupId})
     </select>
 
     <!-- 이 상위에 속한 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
     <update id="moveUsage">
         UPDATE figure SET figure_type_id = #{fallbackId}
         WHERE user_id = #{userId}
-          AND figure_type_id IN (SELECT figure_type_id FROM figure_type WHERE user_id = #{userId} AND figure_type_group_id = #{figureTypeGroupId})
+          AND figure_type_id IN (SELECT figure_type_id FROM figure_type WHERE figure_type_group_id = #{figureTypeGroupId})
     </update>
 
 </mapper>

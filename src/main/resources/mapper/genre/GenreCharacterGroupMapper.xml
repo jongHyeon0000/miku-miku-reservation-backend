@@ -3,47 +3,47 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper">
 
     <select id="selectAll" resultType="GenreCharacterGroupVO">
-        SELECT e.genre_character_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.genre_character_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM genre_character_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'GENRE_CHARACTER_GROUP' AND t.target_id = e.genre_character_group_id
-        WHERE e.user_id = #{userId}
+        JOIN user_genre_character_group_map u ON u.genre_character_group_id = e.genre_character_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER_GROUP' AND t.target_id = e.genre_character_group_id
+        WHERE u.user_id = #{userId}
         ORDER BY e.genre_character_group_id
     </select>
 
     <select id="selectById" resultType="GenreCharacterGroupVO">
-        SELECT e.genre_character_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.genre_character_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM genre_character_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'GENRE_CHARACTER_GROUP' AND t.target_id = e.genre_character_group_id
-        WHERE e.user_id = #{userId} AND e.genre_character_group_id = #{genreCharacterGroupId}
+        JOIN user_genre_character_group_map u ON u.genre_character_group_id = e.genre_character_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER_GROUP' AND t.target_id = e.genre_character_group_id
+        WHERE u.user_id = #{userId} AND e.genre_character_group_id = #{genreCharacterGroupId}
     </select>
 
-    <select id="selectByName" resultType="GenreCharacterGroupVO">
-        SELECT e.genre_character_group_id AS id, e.user_id, e.name, e.description, e.created_at, e.updated_at,
-               CONCAT('/uploads/', t.file_path) AS thumbnail_url
-        FROM genre_character_group e
-        LEFT JOIN thumbnail_image t ON t.user_id = e.user_id AND t.target_type = 'GENRE_CHARACTER_GROUP' AND t.target_id = e.genre_character_group_id
-        WHERE e.user_id = #{userId} AND e.name = #{name}
-    </select>
-
-    <insert id="insert">
-        INSERT INTO genre_character_group (user_id, name, description)
-        VALUES (#{userId}, #{name}, #{description,jdbcType=VARCHAR})
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO user_genre_character_group_map (user_id, genre_character_group_id)
+        SELECT #{userId}, genre_character_group_id
+        FROM genre_character_group
+        WHERE name = #{defaultName}
     </insert>
 
-    <!-- 하위(genre_character)는 FK의 ON DELETE CASCADE로 함께 지워진다 -->
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
     <delete id="delete">
-        DELETE FROM genre_character_group
-        WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId}
+        DELETE u, uc
+        FROM user_genre_character_group_map u
+        LEFT JOIN genre_character c ON c.genre_character_group_id = u.genre_character_group_id
+        LEFT JOIN user_genre_character_map uc ON uc.user_id = u.user_id AND uc.genre_character_id = c.genre_character_id
+        WHERE u.user_id = #{userId} AND u.genre_character_group_id = #{genreCharacterGroupId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 -->
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
     <select id="selectDefaultChildId" resultType="long">
         SELECT c.genre_character_id
         FROM genre_character c
-        JOIN genre_character_group p ON p.genre_character_group_id = c.genre_character_group_id AND p.user_id = c.user_id
-        WHERE c.user_id = #{userId} AND p.name = #{defaultName} AND c.name = #{defaultName}
+        JOIN genre_character_group p ON p.genre_character_group_id = c.genre_character_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </select>
 
     <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
@@ -51,7 +51,7 @@
         SELECT COUNT(DISTINCT figure_id)
         FROM figure_character_map
         WHERE user_id = #{userId}
-          AND genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId})
+          AND genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE genre_character_group_id = #{genreCharacterGroupId})
     </select>
 
     <!-- 1단계: 이 상위의 하위만 가지고 있던 상품에 기본 항목을 연결한다. 다른 항목이 남은 상품에는 추가하지 않는다 -->
@@ -60,11 +60,11 @@
         SELECT DISTINCT l.user_id, l.figure_id, #{fallbackId}
         FROM figure_character_map l
         WHERE l.user_id = #{userId}
-          AND l.genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId})
+          AND l.genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE genre_character_group_id = #{genreCharacterGroupId})
           AND NOT EXISTS (
               SELECT 1 FROM figure_character_map o
               WHERE o.user_id = l.user_id AND o.figure_id = l.figure_id
-                AND o.genre_character_id NOT IN (SELECT genre_character_id FROM genre_character WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId})
+                AND o.genre_character_id NOT IN (SELECT genre_character_id FROM genre_character WHERE genre_character_group_id = #{genreCharacterGroupId})
           )
     </insert>
 
@@ -72,7 +72,7 @@
     <delete id="moveDeleteLinks">
         DELETE FROM figure_character_map
         WHERE user_id = #{userId}
-          AND genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE user_id = #{userId} AND genre_character_group_id = #{genreCharacterGroupId})
+          AND genre_character_id IN (SELECT genre_character_id FROM genre_character WHERE genre_character_group_id = #{genreCharacterGroupId})
     </delete>
 
 </mapper>

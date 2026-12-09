@@ -13,7 +13,7 @@ import java.util.List;
  * 분류 템플릿 (테이블 template)
  * 목록 응답, 매퍼 조회 결과에 같이 쓴다. [테이블명 joined](조인한 테이블), [response](응답 전용) 표시가 붙은 필드는 컬럼이 아니다.
  */
-@Schema(description = "분류 템플릿. 가져오면 시리즈, 캐릭터 등 분류가 내 계정에 복사된다")
+@Schema(description = "분류 템플릿. 가져오면 템플릿에 든 시리즈, 캐릭터 등 분류(전역 마스터)가 내 목록에 연결된다")
 @Getter
 @Setter
 @NoArgsConstructor

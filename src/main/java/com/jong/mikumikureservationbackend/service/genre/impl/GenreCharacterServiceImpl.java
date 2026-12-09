@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.genre.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterMapper;
 import com.jong.mikumikureservationbackend.service.genre.GenreCharacterService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,7 +26,6 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
 
     private final GenreCharacterMapper genreCharacterMapper;
     private final GenreCharacterGroupMapper genreCharacterGroupMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public PageResponseVO<GenreCharacterVO> getPage(Long userId, Long groupId, int page, int size) {
@@ -65,7 +61,6 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
         genreCharacterMapper.moveInsertFallback(userId, genreCharacterId, fallbackId);
         genreCharacterMapper.moveDeleteLinks(userId, genreCharacterId);
         genreCharacterMapper.delete(userId, genreCharacterId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.GENRE_CHARACTER, Collections.singletonList(genreCharacterId));
     }
 
     @Override
@@ -106,7 +101,6 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
         genreCharacterMapper.moveInsertFallbackByIds(userId, distinctIds, fallbackId);
         genreCharacterMapper.moveDeleteLinksByIds(userId, distinctIds);
         genreCharacterMapper.deleteByIds(userId, distinctIds);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.GENRE_CHARACTER, distinctIds);
     }
 
     @Override

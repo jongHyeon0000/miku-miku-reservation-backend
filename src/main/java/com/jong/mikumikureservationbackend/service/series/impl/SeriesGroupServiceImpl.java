@@ -2,12 +2,10 @@ package com.jong.mikumikureservationbackend.service.series.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
-import com.jong.mikumikureservationbackend.common.constant.ThumbnailTarget;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesMapper;
 import com.jong.mikumikureservationbackend.service.series.SeriesGroupService;
-import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageService;
 import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesGroupVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -27,7 +24,6 @@ public class SeriesGroupServiceImpl implements SeriesGroupService {
 
     private final SeriesGroupMapper seriesGroupMapper;
     private final SeriesMapper seriesMapper;
-    private final ThumbnailImageService thumbnailImageService;
 
     @Override
     public List<SeriesGroupVO> getTree(Long userId) {
@@ -71,11 +67,7 @@ public class SeriesGroupServiceImpl implements SeriesGroupService {
         seriesGroupMapper.moveInsertFallback(userId, seriesGroupId, fallbackId);
         seriesGroupMapper.moveDeleteLinks(userId, seriesGroupId);
 
-        List<Long> childIds = seriesMapper.selectIdsByParent(userId, seriesGroupId);   // 상위를 지우면 하위도 CASCADE로 지워지므로 미리 모아 둔다
-
         seriesGroupMapper.delete(userId, seriesGroupId);
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SERIES_GROUP, Collections.singletonList(seriesGroupId));
-        thumbnailImageService.deleteByTargets(userId, ThumbnailTarget.SERIES, childIds);
     }
 
     @Override

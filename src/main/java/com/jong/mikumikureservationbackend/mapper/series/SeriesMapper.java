@@ -17,11 +17,9 @@ public interface SeriesMapper {
 
     SeriesVO selectById(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 
-    List<Long> selectIdsByParent(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
-
     int countByParent(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
-    int insert(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId, @Param("name") String name, @Param("description") String description);
+    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 
     int delete(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 
