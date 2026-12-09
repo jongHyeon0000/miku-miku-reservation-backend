@@ -7,7 +7,6 @@
         <id property="notificationId" column="notification_id"/>
         <association property="comment" javaType="NotificationCommentVO">
             <result property="senderName" column="comment_sender_name"/>
-            <result property="postTitle" column="comment_post_title"/>
             <result property="content" column="comment_content"/>
             <result property="postStatus" column="comment_post_status"/>
             <result property="commentStatus" column="comment_status"/>
@@ -27,12 +26,11 @@
         WHERE user_id = #{userId} AND is_read = 0
     </select>
 
-    <!-- 삭제, 탈퇴한 글과 답글은 커뮤니티 API처럼 제목, 내용을 가린다(상태는 준다) -->
+    <!-- 삭제, 탈퇴한 답글은 커뮤니티 API처럼 내용을 가린다(상태는 준다) -->
     <select id="selectRecent" resultMap="recentMap">
         SELECT n.notification_id, n.notification_type, n.url, n.is_read, n.created_at,
                IF(nc.post_comment_id IS NULL, NULL, 'COMMENT') AS target_type, nc.post_comment_id AS target_id,
                u.name AS comment_sender_name,
-               IF(p.status = 'NORMAL', p.title, NULL) AS comment_post_title,
                IF(c.status = 'NORMAL', c.content, NULL) AS comment_content,
                p.status AS comment_post_status, c.status AS comment_status,
                nf.figure_name, nf.days_before AS figure_days_before,

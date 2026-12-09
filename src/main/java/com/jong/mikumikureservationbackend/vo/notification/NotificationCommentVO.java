@@ -30,10 +30,6 @@ public class NotificationCommentVO {
     @Schema(description = "보낸 사람 이름", example = "미쿠러버")
     private String senderName;
 
-    /** [post joined] 글 제목. 글이 정상이 아니면 빠진다 */
-    @Schema(description = "글 제목. 글이 삭제, 탈퇴 상태면 빠진다", example = "12월 예약 정리")
-    private String postTitle;
-
     /** [post_comment joined] 답글 전문. 답글이 정상이 아니면 빠진다 */
     @Schema(description = "답글 전문(최대 1000자). 답글이 삭제, 탈퇴 상태면 빠진다", example = "저도 그거 예약했어요")
     private String content;
