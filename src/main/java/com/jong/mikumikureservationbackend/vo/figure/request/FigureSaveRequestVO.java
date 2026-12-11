@@ -54,8 +54,8 @@ public class FigureSaveRequestVO {
     @Min(1)
     private Integer quantity;
 
-    /** 형태 하위 */
-    @Schema(description = "형태 하위 id (현재 사용자의 것)", example = "3", requiredMode = Schema.RequiredMode.REQUIRED)
+    /** 종류 하위 */
+    @Schema(description = "종류 하위 id (현재 사용자의 것)", example = "3", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull
     private Long figureTypeId;
 

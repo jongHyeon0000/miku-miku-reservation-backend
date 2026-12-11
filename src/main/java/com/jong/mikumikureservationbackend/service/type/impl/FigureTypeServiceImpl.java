@@ -68,7 +68,7 @@ public class FigureTypeServiceImpl implements FigureTypeService {
         List<Long> distinctIds = distinct(figureTypeIds);
 
         if (distinctIds.isEmpty()) {
-            throw new BusinessException(GlobalExceptionCode.BAD_REQUEST, "삭제할 형태 id가 필요합니다");
+            throw new BusinessException(GlobalExceptionCode.BAD_REQUEST, "삭제할 종류 id가 필요합니다");
         }
 
         List<FigureTypeVO> items = figureTypeMapper.selectByIds(userId, distinctIds);

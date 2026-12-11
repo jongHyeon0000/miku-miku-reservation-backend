@@ -20,7 +20,7 @@ public class FigureFormOptionsResponseVO {
 
     @Schema(description = "판매처 채널 > 스토어")
     private List<ShopGroupVO> shops;
-    @Schema(description = "형태 > 하위 형태")
+    @Schema(description = "종류 > 하위 종류")
     private List<FigureTypeGroupVO> types;
     @Schema(description = "시리즈 그룹 > 시리즈")
     private List<SeriesGroupVO> series;

@@ -1,0 +1,16 @@
+{
+  "template": "치이카와(ちいかわ)",
+  "genre": "치이카와(ちいかわ)",
+  "characters": [
+    { "name": "치이카와", "url": "https://namu.wiki/w/치이카와(먼작귀)" },
+    { "name": "하치와레", "url": "https://namu.wiki/w/가르마(먼작귀)" },
+    { "name": "우사기", "url": "https://namu.wiki/w/토끼(먼작귀)" },
+    { "name": "모몽가", "url": "https://namu.wiki/w/하늘다람쥐(먼작귀)" },
+    { "name": "쿠리만쥬", "url": "https://namu.wiki/w/밤만쥬(먼작귀)" },
+    { "name": "랏코", "url": "https://namu.wiki/w/해달(먼작귀)" },
+    { "name": "시사", "url": "https://namu.wiki/w/시사(먼작귀)" },
+    { "name": "후루혼야", "url": "https://namu.wiki/w/헌책방(먼작귀)" },
+    { "name": "세이렌", "url": "https://namu.wiki/w/세이렌(먼작귀)" },
+    { "name": "히토하와 후타바", "url": "https://namu.wiki/w/한잎과 두잎" }
+  ]
+}

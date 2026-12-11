@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 형태 상위 (테이블 figure_type_group)
+ * 종류 상위 (테이블 figure_type_group)
  * 요청, 응답, 매퍼 조회 결과에 같이 쓴다. [테이블명 joined](조인한 테이블), [request](요청 전용), [response](응답 전용) 표시가 붙은 필드는 컬럼이 아니다.
  */
-@Schema(description = "형태(상위). 요청, 응답에 같이 쓴다. 응답에는 하위 형태 목록(children)이 중첩된다")
+@Schema(description = "종류(상위). 요청, 응답에 같이 쓴다. 응답에는 하위 종류 목록(children)이 중첩된다")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,15 +21,15 @@ import java.util.List;
 public class FigureTypeGroupVO {
 
     /** PK (쿼리에서 figure_type_group_id AS id) */
-    @Schema(description = "형태 id", example = "1")
+    @Schema(description = "종류 id", example = "1")
     private Long id;
 
     /** 소유 계정 */
     @Schema(description = "소유 계정 id. 요청 본문에 보내도 읽지 않는다", example = "1")
     private Long userId;
 
-    /** 형태 상위명 (스케일, 넨도로이드) */
-    @Schema(description = "형태 상위명 (스케일, 넨도로이드)", example = "스케일", requiredMode = Schema.RequiredMode.REQUIRED)
+    /** 종류 상위명 (스케일, 넨도로이드) */
+    @Schema(description = "종류 상위명 (스케일, 넨도로이드)", example = "스케일", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
     /** 설명 (일반 텍스트) */
@@ -44,8 +44,8 @@ public class FigureTypeGroupVO {
     @Schema(description = "수정일시", example = "2026-10-12T21:30:00")
     private LocalDateTime updatedAt;
 
-    /** [response] 하위 형태 목록 */
-    @Schema(description = "하위 형태 목록 (응답에서만 나온다)")
+    /** [response] 하위 종류 목록 */
+    @Schema(description = "하위 종류 목록 (응답에서만 나온다)")
     private List<FigureTypeVO> children;
 
     /** [thumbnail_image joined] 썸네일 이미지 주소 (/uploads/ + file_path, 없으면 응답에서 빠진다) */

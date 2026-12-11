@@ -78,8 +78,8 @@ public class FigureVO {
     @Schema(description = "배송완료일", example = "2027-01-10", nullable = true)
     private LocalDate deliveredAt;
 
-    /** 형태 하위 */
-    @Schema(description = "형태 하위 id", example = "3")
+    /** 종류 하위 */
+    @Schema(description = "종류 하위 id", example = "3")
     private Long figureTypeId;
 
     /** 구매처(스토어) */

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-templates/ 폴더의 장르/캐릭터 템플릿 JSON 하나를 골라 나무위키 문서마다 대표 이미지를 고르고, 저장하면 로컬에 넣는다.
+templates/장르_캐릭터/ 폴더의 장르/캐릭터 템플릿 JSON 하나를 골라 나무위키 문서마다 대표 이미지를 고르고, 저장하면 로컬에 넣는다.
 
-사용법: python3 tools/namu-wiki-thumb-downloader/template_seed.py  (자세한 내용은 같은 폴더의 README.md)
+사용법: python3 tools/namu-wiki-thumb-downloader/장르_캐릭터.py  (자세한 내용은 같은 폴더의 README.md)
   1) 시작 화면에서 방향키로 JSON 하나를 고르면, 그 템플릿의 캐릭터 문서를 모두 받아 후보 사진을 점수로 고른다.
   2) 브라우저로 검토 화면(review.html)을 연다. 틀린 사진은 다른 후보로 바꾸거나 제외하고 저장을 누른다.
   3) 저장하면 output/에 1:1 PNG를 만들고, 로컬 업로드 폴더에 복사하고, doc/database/dml/에 SQL을 쓰고, 로컬 DB에 실행한다.
@@ -31,7 +31,7 @@ from pathlib import Path
 TOOLS_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = TOOLS_DIR / "output"
 REVIEW_PAGE = TOOLS_DIR / "review.html"
-TEMPLATES_DIR = TOOLS_DIR / "templates"
+TEMPLATES_DIR = TOOLS_DIR / "templates" / "장르_캐릭터"
 SQL_DIR = TOOLS_DIR.parents[1] / "doc" / "database" / "dml"
 UPLOAD_DIR = Path.home() / "dev-tools" / "dev-resource" / "miku-miku-reservation" / "uploads"
 IMAGE_SUB_DIR = "template/thumbnail-image/template-genre-character"
@@ -50,10 +50,14 @@ TITLE_WINDOW = 400
 ENGLISH_WINDOW = 120
 HIGH_SCORE = 8
 PROFILE_ALT_SCORE = 9
+FALLBACK_SCORE = 3
+FALLBACK_SKIP_ALT = re.compile(r"아이콘|국기|깃발|로고|CC-|icon|flag|logo", re.IGNORECASE)
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CONTAIN_FILL_PERCENT = 90
 ENGLISH_NAME = re.compile(r"[A-Z][A-Za-z']+(?: [A-Z][A-Za-z']+){0,3}")
 INFOBOX_LABELS = re.compile(r"본명|출생|생일|성우|종족|소속|국적|성별|신장|키|나이|데뷔|제작|출신|분류|모델|이명|별명|직업|능력|이름|활동|팬덤|구독자|혈액형|취미")
 URL_PREFIX = "https://namu.wiki/w/"
-CONTENT_TYPES = {"webp": "image/webp", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif"}
+CONTENT_TYPES = {"webp": "image/webp", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "svg": "image/svg+xml"}
 
 
 def fetch(url, referer=None):
@@ -227,6 +231,28 @@ def find_candidates(page, title):
     return ordered, english_name
 
 
+def find_fallback_candidates(page):
+    # 점수제로 후보를 하나도 못 찾았을 때만: 문서 앞쪽 사진 중 아이콘, 국기, 로고를 뺀 것 (확신 낮음, 크기 제한 없음, SVG 포함)
+    candidates = {}
+
+    for match in re.finditer(r"<img[^>]*data-src='([^']+)'[^>]*>", page):
+        source = match.group(1)
+        alt_match = re.search(r"alt='([^']*)'", match.group(0))
+        alt = html.unescape(alt_match.group(1)) if alt_match else ""
+
+        if FALLBACK_SKIP_ALT.search(alt):
+            continue
+
+        score = max(FALLBACK_SCORE - len(candidates), 1)
+        add_candidate(candidates, {"source": "https:" + source if source.startswith("//") else source, "alt": alt,
+                                   "side": placeholder_side(match.group(0))}, score, "문서 앞쪽 사진")
+
+        if len(candidates) >= MAX_CANDIDATES:
+            break
+
+    return sorted(candidates.values(), key=lambda candidate: -candidate["score"])
+
+
 def add_candidate(candidates, image, score, origin):
     current = candidates.get(image["source"])
 
@@ -251,7 +277,7 @@ def find_og_image(page):
 
 
 def build_item(item_id, entry):
-    # entry: templates/*.json의 캐릭터 한 명 (template, genre, name, url)
+    # entry: templates/장르_캐릭터/*.json의 캐릭터 한 명 (template, genre, name, url)
     url = entry["url"]
     item = {"id": item_id, "url": url, "title": "", "name": entry["name"], "template": entry["template"],
             "genre": entry["genre"], "file": "", "status": "new", "candidates": [], "confidence": "none", "error": None}
@@ -265,6 +291,11 @@ def build_item(item_id, entry):
 
         item["title"] = title
         candidates, english_name = find_candidates(page, title)
+
+        # 점수제로 못 찾으면 문서 앞쪽 사진이라도 후보로 올린다(확신 낮음). 사진이 하나도 없을 때만 후보 없음
+        if not candidates:
+            candidates = find_fallback_candidates(page)
+
         item["candidates"] = candidates
         item["file"] = to_slug(english_name) if english_name else "item-{:03d}".format(item_id + 1)
 
@@ -283,6 +314,26 @@ def sips_size(path):
     height = int(re.search(r"pixelHeight: (\d+)", result.stdout).group(1))
 
     return width, height
+
+
+def make_contain_png(source_path, target_path, work_dir):
+    # 크롬으로 투명 정사각형(MAX_SIDE) 가운데에 비율을 유지해 그린다. sips가 못 여는 SVG도 되고 잘리지 않는다
+    page_path = work_dir / (source_path.name + ".html")
+    page_path.write_text(
+        "<!doctype html><html><body style='margin:0;background:transparent'>"
+        "<div style='width:" + str(MAX_SIDE) + "px;height:" + str(MAX_SIDE) + "px;display:flex;align-items:center;justify-content:center'>"
+        "<img src='" + source_path.name + "' style='width:" + str(CONTAIN_FILL_PERCENT) + "%;height:" + str(CONTAIN_FILL_PERCENT) + "%;object-fit:contain'>"
+        "</div></body></html>", encoding="utf-8")
+    target_path.unlink(missing_ok=True)
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
+                    "--user-data-dir=" + str(work_dir / "chrome-profile"),
+                    "--window-size=" + str(MAX_SIDE) + "," + str(MAX_SIDE), "--screenshot=" + str(target_path),
+                    page_path.as_uri()], capture_output=True, timeout=60)
+
+    if not target_path.exists():
+        raise RuntimeError("크롬으로 PNG를 그리지 못했습니다")
+
+    return MAX_SIDE
 
 
 def make_square_png(source_path, target_path):
@@ -305,13 +356,13 @@ def make_square_png(source_path, target_path):
     return side
 
 
-def unique_upload_name(sub_dir, name, taken):
-    # 업로드 폴더에 같은 파일명이 있으면(다른 대상의 파일) -2, -3을 붙인다. taken은 이번 저장에서 이미 쓴 이름
+def unique_upload_name(sub_dir, name, taken, own=None):
+    # 업로드 폴더에 같은 파일명이 있으면(다른 대상의 파일) -2, -3을 붙인다. taken은 이번 저장에서 이미 쓴 이름, own은 이 캐릭터의 지금 파일명(덮어써도 됨)
     folder = UPLOAD_DIR / sub_dir
     candidate = name
     number = 2
 
-    while (folder / (candidate + ".png")).exists() or candidate in taken:
+    while ((folder / (candidate + ".png")).exists() and candidate + ".png" != own) or candidate in taken:
         candidate = name + "-" + str(number)
         number += 1
 
@@ -395,11 +446,12 @@ def load_db_state():
         "SELECT name FROM template WHERE template_type = 'GENRE_CHARACTER'"))
     characters = {}
 
-    for genre, name, has_image in run_mysql(
-            "SELECT g.name, c.name, EXISTS (SELECT 1 FROM thumbnail_image t WHERE t.user_id IS NULL"
-            " AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id)"
+    # 캐릭터 값: 지금 공식 이미지의 file_path (없으면 None)
+    for genre, name, file_path in run_mysql(
+            "SELECT g.name, c.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
+            " AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id LIMIT 1)"
             " FROM genre_character c JOIN genre_character_group g ON g.genre_character_group_id = c.genre_character_group_id"):
-        characters[(name_key(genre), name_key(name))] = has_image == "1"
+        characters[(name_key(genre), name_key(name))] = None if file_path == "NULL" else file_path
 
     return templates, characters
 
@@ -463,9 +515,9 @@ def pick_file(files, lines):
 def write_sql(template, genre, names, images, saved_at):
     # images: [(이름, 파일명, 바이트 수)]
     lines = [
-        "-- 장르/캐릭터 템플릿 데이터 (tools/namu-wiki-thumb-downloader/template_seed.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
+        "-- 장르/캐릭터 템플릿 데이터 (tools/namu-wiki-thumb-downloader/장르_캐릭터.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
         "-- 적용: mysql -uroot --default-character-set=utf8mb4 miku_miku_reservation < 이 파일",
-        "-- 여러 번 실행해도 결과가 같다(이미 있는 템플릿, 장르, 캐릭터, 연결, 이미지는 건너뜀). 설명은 넣지 않는다(NULL).",
+        "-- 여러 번 실행해도 결과가 같다(이미 있는 템플릿, 장르, 캐릭터, 연결은 건너뛰고 캐릭터 이미지는 교체). 설명은 넣지 않는다(NULL).",
         "-- 이미지 파일: {업로드 폴더}/" + IMAGE_SUB_DIR + "/ 아래 " + str(len(images)) + "개 (로컬 " + str(UPLOAD_DIR) + ")",
         "",
         "SET NAMES utf8mb4;",
@@ -490,15 +542,17 @@ def write_sql(template, genre, names, images, saved_at):
             "WHERE genre_character_group_id = @group_id AND name IN (" + ", ".join(sql_text(name) for name in names) + ");",
         ]
 
+    # 캐릭터 공식 이미지는 지우고 다시 넣는다(사진 교체). 여러 번 실행해도 결과가 같다
     for name, file_name, size in images:
         path = IMAGE_SUB_DIR + "/" + file_name
         lines += [
             "",
+            "DELETE t FROM thumbnail_image t JOIN genre_character c ON c.genre_character_id = t.target_id",
+            "WHERE t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER' AND c.genre_character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
             "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
             "SELECT NULL, 'GENRE_CHARACTER', c.genre_character_id, " + sql_text(path) + ", " + sql_text(file_name) + ", " + str(size),
             "FROM genre_character c",
-            "WHERE c.genre_character_group_id = @group_id AND c.name = " + sql_text(name),
-            "  AND NOT EXISTS (SELECT 1 FROM thumbnail_image t WHERE t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id);",
+            "WHERE c.genre_character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
         ]
 
     SQL_DIR.mkdir(parents=True, exist_ok=True)
@@ -522,6 +576,7 @@ class ReviewSession:
         self.saved = False
         self.save_lock = threading.Lock()
         self.report = None
+        self.old_files = []
 
     def candidate_image(self, item_id, candidate_index):
         item = self.items[item_id]
@@ -554,8 +609,8 @@ class ReviewSession:
             item = self.items[choice["id"]]
             result = {"name": item["name"], "file": None, "side": 0, "skipped": False, "error": None}
 
-            # 이미지가 이미 있는 캐릭터는 템플릿 연결만 한다
-            if item["status"] == "exists-image":
+            # 사진을 받지 못한 캐릭터 중 이미지가 이미 있는 캐릭터는 지금 사진을 두고 템플릿 연결만 한다
+            if item["status"] == "exists-image" and not item["candidates"]:
                 result["skipped"] = True
                 names.append(item["name"])
                 results.append(result)
@@ -563,11 +618,14 @@ class ReviewSession:
 
             try:
                 source, data = self.candidate_image(choice["id"], choice["candidate"])
-                source_path = self.work_dir / ("source-" + str(choice["id"]))
+                source_path = self.work_dir / ("source-" + str(choice["id"]) + "." + source.rsplit(".", 1)[-1].lower())
                 source_path.write_bytes(data)
-                name = unique_upload_name(IMAGE_SUB_DIR, to_slug(choice.get("file", "")) or "item-{:03d}".format(choice["id"] + 1), taken)
+                old = item.get("oldFile")
+                own = old.rsplit("/", 1)[-1] if old else None
+                name = unique_upload_name(IMAGE_SUB_DIR, to_slug(choice.get("file", "")) or "item-{:03d}".format(choice["id"] + 1), taken, own)
                 output_path = OUTPUT_DIR / (name + ".png")
-                side = make_square_png(source_path, output_path)
+                # SVG는 sips가 못 열어서 크롬으로 그린다(자르지 않고 정사각형 가운데)
+                side = make_contain_png(source_path, output_path, self.work_dir) if source_path.suffix == ".svg" else make_square_png(source_path, output_path)
                 upload_path = folder / output_path.name
                 shutil.copyfile(output_path, upload_path)
                 taken.add(name)
@@ -575,6 +633,11 @@ class ReviewSession:
                 names.append(item["name"])
                 result["file"] = output_path.name
                 result["side"] = side
+                result["replaced"] = bool(old)
+
+                # 사진을 바꾸면서 파일명이 달라진 옛 파일은 DB 실행이 성공한 뒤 지운다
+                if old and old != IMAGE_SUB_DIR + "/" + output_path.name:
+                    self.old_files.append(old)
             except Exception as error:
                 result["error"] = str(error)
 
@@ -594,6 +657,10 @@ class ReviewSession:
 
         report["dbOk"] = executed.returncode == 0
         report["dbError"] = executed.stderr.decode("utf-8", "ignore").strip() or None
+
+        if report["dbOk"]:
+            for old in self.old_files:
+                (UPLOAD_DIR / old).unlink(missing_ok=True)
 
         return report
 
@@ -700,10 +767,11 @@ def run(json_path, db_templates, db_characters):
 
     for index, entry in enumerate(entries):
         item = build_item(index, entry)
-        has_image = db_characters.get((name_key(entry["genre"]), name_key(entry["name"])))
+        key = (name_key(entry["genre"]), name_key(entry["name"]))
 
-        if has_image is not None:
-            item["status"] = "exists-image" if has_image else "exists"
+        if key in db_characters:
+            item["oldFile"] = db_characters[key]
+            item["status"] = "exists-image" if db_characters[key] else "exists"
 
         items.append(item)
         state = item["error"] if item["error"] else item["confidence"]
@@ -732,7 +800,7 @@ def run(json_path, db_templates, db_characters):
     failed = [r for r in report["results"] if r["error"]]
     print("저장했습니다 -> " + str(OUTPUT_DIR))
 
-    print("업로드 폴더에 복사: " + str(report["copied"]) + "개 (이미지가 이미 있어 건너뜀 " + str(report["skipped"]) + "개, 실패 " + str(len(failed)) + "개)")
+    print("업로드 폴더에 복사: " + str(report["copied"]) + "개 (사진을 받지 못해 지금 사진 유지 " + str(report["skipped"]) + "개, 실패 " + str(len(failed)) + "개)")
 
     for result in failed:
         print("  실패 " + result["name"] + " : " + result["error"])

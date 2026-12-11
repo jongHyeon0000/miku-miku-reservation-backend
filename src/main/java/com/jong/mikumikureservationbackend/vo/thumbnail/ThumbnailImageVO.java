@@ -24,7 +24,7 @@ public class ThumbnailImageVO {
     /** 소유 계정 */
     private Long userId;
 
-    /** 대상 종류: FIGURE 상품, SHOP_GROUP 판매처 채널, SHOP 판매처 스토어, FIGURE_TYPE_GROUP 형태 상위, FIGURE_TYPE 형태 하위, SERIES_GROUP 시리즈 상위, SERIES 시리즈 하위, GENRE_CHARACTER_GROUP 장르, GENRE_CHARACTER 캐릭터, MAKER 제조사 */
+    /** 대상 종류: FIGURE 상품, SHOP_GROUP 판매처 채널, SHOP 판매처 스토어, FIGURE_TYPE_GROUP 종류 상위, FIGURE_TYPE 종류 하위, SERIES_GROUP 시리즈 상위, SERIES 시리즈 하위, GENRE_CHARACTER_GROUP 장르, GENRE_CHARACTER 캐릭터, MAKER 제조사 */
     private ThumbnailTarget targetType;
 
     /** 대상 행의 id (target_type 테이블의 PK) */

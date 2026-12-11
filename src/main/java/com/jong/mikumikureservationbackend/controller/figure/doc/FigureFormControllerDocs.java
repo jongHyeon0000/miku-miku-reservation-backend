@@ -10,12 +10,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public interface FigureFormControllerDocs {
 
     @Operation(
-            summary = "상품 등록, 수정 폼의 선택지 5개 축을 한 번에 조회 (예: 판매처, 형태, 시리즈, 장르·캐릭터, 제조사)",
+            summary = "상품 등록, 수정 폼의 선택지 5개 축을 한 번에 조회 (예: 판매처, 종류, 시리즈, 장르·캐릭터, 제조사)",
             description = "폼 하나를 열 때 5번 요청하지 않도록 한 번에 돌려준다. 등록 폼은 이 1요청, 수정 폼은 상세 조회와 이 요청 2요청이다.\n\n"
                     + "| 키 | 내용 |\n"
                     + "|---|---|\n"
                     + "| `shops` | 판매처 채널 > 스토어 |\n"
-                    + "| `types` | 형태 > 하위 형태 |\n"
+                    + "| `types` | 종류 > 하위 종류 |\n"
                     + "| `series` | 시리즈 그룹 > 시리즈 |\n"
                     + "| `genres` | 장르 > 캐릭터 |\n"
                     + "| `makers` | 제조사 (상하위 없이 평면) |")

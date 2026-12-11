@@ -20,7 +20,7 @@ public interface FigureControllerDocs {
     @Operation(
             summary = "상품 전체 목록 조회, 설명(HTML) 제외 (예: 넨도로이드 하츠네 미쿠)",
             description = "현재 사용자의 상품 전체를 **최신 등록순**으로 돌려준다. 필터와 정렬은 프론트가 처리한다.\n\n"
-                    + "각 항목에는 상품 정보와 형태(`figureType`), 판매처(`shop`), 제조사(`maker`), 시리즈(`series`), "
+                    + "각 항목에는 상품 정보와 종류(`figureType`), 판매처(`shop`), 제조사(`maker`), 시리즈(`series`), "
                     + "캐릭터(`characters`, 상위 장르 포함)가 들어 있다. 상세 설명(`description`)은 제외한다.")
     ApiResponse<List<FigureResponseVO>> getList();
 

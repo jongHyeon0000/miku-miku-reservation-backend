@@ -56,6 +56,8 @@
   .warn { color: var(--bad); font-size: 0.8rem; }
   .templates { padding: 0.75rem 1.25rem 0; font-size: 0.9rem; color: var(--sub); }
   .templates b { color: var(--text); }
+  /* 로고(제조사)는 자르지 않고 전체를 보여 준다 (저장할 때도 자르지 않는다) */
+  .logo .thumb img, .logo .cand img { object-fit: contain; }
 </style>
 </head>
 <body>
@@ -78,7 +80,12 @@
 <script>
   var items = [];
   var choice = {};
-  var STATUS_TEXT = { 'new': '새 캐릭터', 'exists': '이미 있는 캐릭터', 'exists-image': '이미 있는 캐릭터 · 이미지 있음(사진은 건너뜀)' };
+  /* 대상 이름(캐릭터, 제조사)은 /api/items의 template.unit으로 받는다 */
+  var UNIT = '캐릭터';
+
+  function statusText(status) {
+    return { 'new': '새 ' + UNIT, 'exists': '이미 있는 ' + UNIT, 'exists-image': '이미 있는 ' + UNIT + ' · 사진 있음 (제외를 풀면 사진 교체)' }[status];
+  }
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -114,18 +121,18 @@
     return !item.error && item.candidates.length > 0;
   }
 
-  /* 사진이 없어도 이미지가 이미 있는 캐릭터는 템플릿 연결만 하므로 저장할 수 있다 */
+  /* 사진이 없어도 이미지가 이미 있는 항목은 템플릿 연결만, 문서가 없는 항목(nameOnly)은 이름만 넣으므로 저장할 수 있다 */
   function usable(item) {
-    return hasImage(item) || item.status === 'exists-image';
+    return hasImage(item) || item.status === 'exists-image' || item.nameOnly;
   }
 
-  /* 문서 제목이 JSON 이름과 다르면(다른 문서로 넘어감) 확인이 필요하다 */
+  /* 문서 제목이 JSON 이름과 다르면(다른 문서로 넘어감) 확인이 필요하다. 괄호 부분은 양쪽 다 빼고 비교한다 */
   function titleDiffers(item) {
-    return item.title && item.title.replace(/\(.*?\)/g, '').trim() !== item.name;
+    return item.title && item.title.replace(/\(.*?\)/g, '').trim() !== item.name.replace(/\(.*?\)/g, '').trim();
   }
 
   function needsCheck(item) {
-    return !usable(item) || (hasImage(item) && item.confidence !== 'high') || titleDiffers(item);
+    return !usable(item) || item.nameOnly || (hasImage(item) && item.confidence !== 'high') || titleDiffers(item);
   }
 
   function updateCard(card, item) {
@@ -171,14 +178,17 @@
     link.href = item.url;
     link.target = '_blank';
     card.appendChild(link);
-    meta.appendChild(el('span', item.status === 'new' ? 'status-new' : 'status-exists', STATUS_TEXT[item.status]));
+    meta.appendChild(el('span', item.status === 'new' ? 'status-new' : 'status-exists', statusText(item.status)));
     card.appendChild(meta);
 
     if (titleDiffers(item)) {
       card.appendChild(el('div', 'warn', '문서 제목이 다릅니다: ' + item.title));
     }
 
-    if (!hasImage(item)) {
+    if (item.nameOnly) {
+      card.appendChild(el('div', 'thumb', '문서 없음'));
+      card.appendChild(el('div', 'meta', '나무위키 문서가 없어 이름만 넣습니다 (사진은 따로 넣기)'));
+    } else if (!hasImage(item)) {
       card.appendChild(el('div', 'thumb', item.error ? '받기 실패' : '후보 없음'));
       card.appendChild(el('div', 'error', item.error ? item.error : '소개 상자에서 사진을 찾지 못했습니다'));
     } else {
@@ -189,9 +199,7 @@
       card.appendChild(badge);
       card.appendChild(el('div', 'cand-info'));
 
-      if (item.status !== 'exists-image') {
-        card.appendChild(makeField('파일명 (영문 소문자와 -)', state.file, function (value) { state.file = value; }));
-      }
+      card.appendChild(makeField('파일명 (영문 소문자와 -)', state.file, function (value) { state.file = value; }));
     }
 
     var cands = el('div', 'cands');
@@ -249,7 +257,7 @@
     var line = document.getElementById('templates');
 
     line.appendChild(el('b', '', info.template));
-    line.appendChild(document.createTextNode(' / 장르 ' + info.genre + ' · 캐릭터 ' + info.count + '명 · '));
+    line.appendChild(document.createTextNode((info.genre ? ' / 장르 ' + info.genre : '') + ' · ' + UNIT + ' ' + info.count + (info.counter || '명') + ' · '));
     line.appendChild(el('span', info.status === 'new' ? 'status-new' : 'status-exists', info.status === 'new' ? '새 템플릿' : '기존 템플릿에 추가'));
   }
 
@@ -278,8 +286,9 @@
       var text = result.name + ' → ';
 
       if (result.error) text += '실패 ' + result.error;
-      else if (result.skipped) text += '이미지가 이미 있어 건너뜀 (템플릿 연결만)';
-      else text += result.file + ' (원본 ' + result.side + 'px)';
+      else if (result.nameOnly) text += '이름만 넣음 (사진 없음)';
+      else if (result.skipped) text += '사진을 받지 못해 지금 사진 유지 (템플릿 연결만)';
+      else text += result.file + ' (원본 ' + result.side + 'px)' + (result.replaced ? ' · 사진 교체' : '');
 
       list.appendChild(el('li', result.error ? 'error' : '', text));
     });
@@ -292,7 +301,7 @@
       summary.appendChild(el('li', '', 'SQL 파일: ' + report.sqlFile));
       summary.appendChild(el('li', report.dbOk ? 'badge-high' : 'error', '로컬 DB 실행: ' + (report.dbOk ? '성공' : '실패 ' + (report.dbError || ''))));
     } else {
-      summary.appendChild(el('li', '', '넣을 캐릭터가 없어 SQL을 만들지 않았습니다'));
+      summary.appendChild(el('li', '', '넣을 ' + UNIT + '가 없어 SQL을 만들지 않았습니다'));
     }
 
     box.appendChild(summary);
@@ -319,7 +328,10 @@
     .then(function (response) { return response.json(); })
     .then(function (data) {
       items = data.items;
-      items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: false }; });
+      UNIT = data.template.unit || '캐릭터';
+      document.body.classList.toggle('logo', UNIT === '제조사');
+      /* 이미 사진이 있는 항목은 기본으로 제외(그대로 둠). 제외를 풀면 고른 사진으로 교체한다 */
+      items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: item.status === 'exists-image' }; });
       render(data.template);
     });
 </script>

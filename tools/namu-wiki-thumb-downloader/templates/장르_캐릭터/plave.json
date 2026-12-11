@@ -1,0 +1,11 @@
+{
+  "template": "플레이브(PLAVE)",
+  "genre": "플레이브(PLAVE)",
+  "characters": [
+    { "name": "예준", "url": "https://namu.wiki/w/예준(PLAVE)" },
+    { "name": "노아", "url": "https://namu.wiki/w/노아(PLAVE)" },
+    { "name": "밤비", "url": "https://namu.wiki/w/밤비(PLAVE)" },
+    { "name": "은호", "url": "https://namu.wiki/w/은호(PLAVE)" },
+    { "name": "하민", "url": "https://namu.wiki/w/하민(PLAVE)" }
+  ]
+}

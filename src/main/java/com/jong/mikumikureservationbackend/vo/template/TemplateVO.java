@@ -24,8 +24,8 @@ public class TemplateVO {
     @Schema(description = "템플릿 id (미리보기, 가져오기에 사용)", example = "1")
     private Long templateId;
 
-    /** 템플릿 종류: SHOP 판매처, FIGURE_TYPE 형태, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사 */
-    @Schema(description = "템플릿 종류: SHOP 판매처, FIGURE_TYPE 형태, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사", example = "GENRE_CHARACTER")
+    /** 템플릿 종류: SHOP 판매처, FIGURE_TYPE 종류, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사 */
+    @Schema(description = "템플릿 종류: SHOP 판매처, FIGURE_TYPE 종류, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사", example = "GENRE_CHARACTER")
     private TemplateType templateType;
 
     /** 템플릿 이름 (동방프로젝트, 기본 제조사 등) */

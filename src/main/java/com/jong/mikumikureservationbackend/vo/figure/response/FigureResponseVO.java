@@ -23,8 +23,8 @@ import java.util.List;
 @NoArgsConstructor
 public class FigureResponseVO extends FigureVO {
 
-    /** [figure_type joined] 형태 (figure_type_id로 조회, 상위 형태명 포함) */
-    @Schema(description = "형태 (상위 형태명 포함)")
+    /** [figure_type joined] 종류 (figure_type_id로 조회, 상위 종류명 포함) */
+    @Schema(description = "종류 (상위 종류명 포함)")
     private FigureTypeVO figureType;
 
     /** [shop joined] 판매처 (shop_id로 조회, 상위 채널명 포함) */

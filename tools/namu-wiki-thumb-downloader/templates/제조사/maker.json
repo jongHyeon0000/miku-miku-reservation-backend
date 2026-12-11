@@ -1,0 +1,31 @@
+{
+  "template": "기본 제조사",
+  "makers": [
+    { "name": "세가(SEGA)", "url": "https://namu.wiki/w/세가" },
+    { "name": "후류(FuRyu)", "url": "https://namu.wiki/w/FURYU" },
+    { "name": "타이토(TAITO)", "url": "https://namu.wiki/w/타이토" },
+    { "name": "반프레스토(BANPRESTO)", "url": "https://namu.wiki/w/반프레스토" },
+    { "name": "에이코(EIKOH)", "url": "" },
+    { "name": "코나미(KONAMI)", "url": "https://namu.wiki/w/코나미" },
+    { "name": "시스템 서비스(SystemService)", "url": "" },
+    { "name": "굿스마일 컴퍼니(Good Smile Company)", "url": "https://namu.wiki/w/굿스마일 컴퍼니" },
+    { "name": "맥스팩토리(Max Factory)", "url": "https://namu.wiki/w/맥스 팩토리" },
+    { "name": "코토부키야(KOTOBUKIYA)", "url": "https://namu.wiki/w/코토부키야" },
+    { "name": "알터(ALTER)", "url": "https://namu.wiki/w/알터" },
+    { "name": "프리잉(FREEing)", "url": "https://namu.wiki/w/FREEing" },
+    { "name": "메가하우스(MegaHouse)", "url": "https://namu.wiki/w/메가하우스" },
+    { "name": "애니플렉스(Aniplex)", "url": "https://namu.wiki/w/애니플렉스" },
+    { "name": "카도카와(KADOKAWA)", "url": "https://namu.wiki/w/KADOKAWA" },
+    { "name": "알파맥스(ALPHAMAX)", "url": "https://namu.wiki/w/알파맥스" },
+    { "name": "오랑주 루즈(Orange Rouge)", "url": "" },
+    { "name": "마기아츠(MAGI ARTS)", "url": "" },
+    { "name": "노벨 스텔라(Novel Stella)", "url": "" },
+    { "name": "반다이 스피리츠(BANDAI SPIRITS)", "url": "https://namu.wiki/w/반다이 스피리츠" },
+    { "name": "반다이(BANDAI)", "url": "https://namu.wiki/w/반다이" },
+    { "name": "타카라토미(TAKARA TOMY)", "url": "https://namu.wiki/w/타카라토미" },
+    { "name": "무비크(movic)", "url": "" },
+    { "name": "브로콜리(Broccoli)", "url": "https://namu.wiki/w/브로콜리(회사)" },
+    { "name": "코스파(COSPA)", "url": "" },
+    { "name": "비공식", "url": "" }
+  ]
+}

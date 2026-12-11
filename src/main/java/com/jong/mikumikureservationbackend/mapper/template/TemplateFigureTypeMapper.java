@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 형태 템플릿에 든 마스터 항목(형태 상위, 하위)을 내 목록(user_figure_type_group_map, user_figure_type_map)에 연결한다 */
+/* 종류 템플릿에 든 마스터 항목(종류 상위, 하위)을 내 목록(user_figure_type_group_map, user_figure_type_map)에 연결한다 */
 @Mapper
 public interface TemplateFigureTypeMapper {
 

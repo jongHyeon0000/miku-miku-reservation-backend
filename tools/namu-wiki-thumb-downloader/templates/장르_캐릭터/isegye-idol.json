@@ -1,0 +1,12 @@
+{
+  "template": "이세계아이돌",
+  "genre": "이세계아이돌",
+  "characters": [
+    { "name": "아이네", "url": "https://namu.wiki/w/아이네" },
+    { "name": "징버거", "url": "https://namu.wiki/w/징버거" },
+    { "name": "릴파", "url": "https://namu.wiki/w/릴파" },
+    { "name": "주르르", "url": "https://namu.wiki/w/주르르" },
+    { "name": "고세구", "url": "https://namu.wiki/w/고세구" },
+    { "name": "비챤", "url": "https://namu.wiki/w/비챤" }
+  ]
+}
