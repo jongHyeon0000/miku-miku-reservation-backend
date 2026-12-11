@@ -2,7 +2,7 @@ package com.jong.mikumikureservationbackend.service.figure.impl;
 
 import com.jong.mikumikureservationbackend.service.figure.FigureFormService;
 import com.jong.mikumikureservationbackend.service.genre.GenreCharacterGroupService;
-import com.jong.mikumikureservationbackend.service.maker.MakerService;
+import com.jong.mikumikureservationbackend.service.maker.MakerGroupService;
 import com.jong.mikumikureservationbackend.service.series.SeriesGroupService;
 import com.jong.mikumikureservationbackend.service.shop.ShopGroupService;
 import com.jong.mikumikureservationbackend.service.type.FigureTypeGroupService;
@@ -20,7 +20,7 @@ public class FigureFormServiceImpl implements FigureFormService {
     private final FigureTypeGroupService figureTypeGroupService;
     private final SeriesGroupService seriesGroupService;
     private final GenreCharacterGroupService genreCharacterGroupService;
-    private final MakerService makerService;
+    private final MakerGroupService makerGroupService;
 
     @Override
     public FigureFormOptionsResponseVO getOptions(Long userId) {
@@ -30,7 +30,7 @@ public class FigureFormServiceImpl implements FigureFormService {
         options.setTypes(figureTypeGroupService.getTree(userId));
         options.setSeries(seriesGroupService.getTree(userId));
         options.setGenres(genreCharacterGroupService.getTree(userId));
-        options.setMakers(makerService.getAll(userId));
+        options.setMakers(makerGroupService.getTree(userId));
 
         return options;
     }

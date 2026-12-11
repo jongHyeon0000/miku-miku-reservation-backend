@@ -8,11 +8,9 @@ import java.util.List;
 
 public interface MakerService {
 
-    List<MakerVO> getAll(Long userId);
+    PageResponseVO<MakerVO> getPage(Long userId, Long groupId, int page, int size);
 
-    PageResponseVO<MakerVO> getPage(Long userId, int page, int size);
-
-    /* 쓰던 상품을 기본 항목(기타)으로 옮긴 뒤 삭제한다 */
+    /* 쓰던 상품을 기본 항목(기타 > 기타)으로 옮긴 뒤 삭제한다 */
     void delete(Long userId, Long makerId);
 
     UsageResponseVO getUsage(Long userId, Long makerId);

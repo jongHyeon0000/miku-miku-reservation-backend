@@ -4,7 +4,8 @@ templates/제조사/ 폴더의 제조사 템플릿 JSON 하나를 골라 나무�
 
 사용법: python3 tools/namu-wiki-thumb-downloader/제조사.py  (자세한 내용은 같은 폴더의 README.md)
   흐름은 장르_캐릭터.py와 같다(방향키 선택, 스캔, 검토 화면, 저장, 업로드 폴더 복사, SQL 작성, 로컬 DB 실행).
-  다른 점: 저장 대상이 maker / template_maker_map / MAKER 이미지이고, url이 빈 제조사는 스캔하지 않고 이름만 넣는다.
+  다른 점: 저장 대상이 maker_group / maker / template_maker_map / MAKER 이미지이고, url이 빈 제조사는 스캔하지 않고 이름만 넣는다.
+  groups의 묶음 하나가 상위(maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 제조사는 묶음 하나에만 들어간다.
 
   로고는 대부분 가로로 긴 SVG라서 후보 찾기만 따로 하고(사진 설명에 '로고'가 있는 사진), 변환은 자르지 않는 크롬 방식(make_contain_png)만 쓴다.
 
@@ -91,7 +92,7 @@ def build_item(item_id, entry):
 
 
 def read_input(json_path):
-    # {"template": 이름, "makers": [{"name": 이름, "url": 나무위키 주소 또는 ""}]}
+    # {"template": 이름, "makers": [{"name": 이름, "url": 나무위키 주소 또는 ""}], "groups": [{"template": 상위 이름, "makers": [이름]}]}
     try:
         data = json.loads(json_path.read_text(encoding="utf-8"))
     except Exception as error:
@@ -131,10 +132,41 @@ def read_input(json_path):
         seen.add(base.name_key(name))
         entries.append({"template": template, "genre": "", "name": name, "url": url})
 
+    # 묶음: {"template": 상위 이름, "makers": [위 makers의 이름]}. 묶음 하나가 상위(maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다
+    groups = []
+    owner = {}
+
+    for group in data.get("groups") or []:
+        group_template = base.normalize(group.get("template", ""))
+        group_names = [base.normalize(name) for name in group.get("makers") or []]
+
+        if not group_template or group_template == template or group_template == base.DEFAULT_NAME:
+            problems.append("묶음 이름이 비어 있거나 전체 템플릿, '" + base.DEFAULT_NAME + "'과 같습니다")
+            continue
+
+        missing = [name for name in group_names if base.name_key(name) not in seen]
+
+        if not group_names or missing:
+            problems.append(group_template + ": makers에 없는 제조사 " + ", ".join(missing) if missing else group_template + ": 제조사가 비어 있습니다")
+            continue
+
+        # 제조사는 상위 하나에만 속한다
+        for name in group_names:
+            if base.name_key(name) in owner:
+                problems.append(name + ": 묶음 " + owner[base.name_key(name)] + ", " + group_template + "에 같이 있습니다(하나만)")
+            owner[base.name_key(name)] = group_template
+
+        groups.append({"template": group_template, "makers": group_names})
+
+    unassigned = [entry["name"] for entry in entries if base.name_key(entry["name"]) not in owner]
+
+    if unassigned:
+        problems.append("묶음에 없는 제조사 " + ", ".join(unassigned))
+
     if problems:
         raise RuntimeError(json_path.name + "\n  " + "\n  ".join(problems))
 
-    return {"template": template}, entries
+    return {"template": template, "groups": groups}, entries
 
 
 def load_db_state():
@@ -168,10 +200,10 @@ def describe_file(json_path, db_templates):
     info = template_info(block, len(entries), db_templates)
     state = "새 템플릿" if info["status"] == "new" else "기존 템플릿에 추가"
 
-    return block, block["template"] + " · 제조사 " + str(len(entries)) + "개 · " + state
+    return block, block["template"] + " · 제조사 " + str(len(entries)) + "개 · 묶음 템플릿 " + str(len(block["groups"])) + "개 · " + state
 
 
-def write_sql(template, names, images, saved_at):
+def write_sql(template, groups, names, images, saved_at):
     # images: [(이름, 파일명, 바이트 수)]
     lines = [
         "-- 제조사 템플릿 데이터 (tools/namu-wiki-thumb-downloader/제조사.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
@@ -184,15 +216,37 @@ def write_sql(template, names, images, saved_at):
         "-- ---------------------------------------------------------------- 템플릿 " + template,
         "INSERT IGNORE INTO template (template_type, name) VALUES ('MAKER', " + base.sql_text(template) + ");",
         "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'MAKER' AND name = " + base.sql_text(template) + ");",
-        "",
-        "-- 제조사와 템플릿 연결",
-        "INSERT IGNORE INTO maker (name) VALUES",
-        ",\n".join("  (" + base.sql_text(name) + ")" for name in names) + ";",
-        "INSERT IGNORE INTO template_maker_map (template_id, maker_id)",
-        "SELECT @template_id, maker_id",
-        "FROM maker",
-        "WHERE name IN (" + ", ".join(base.sql_text(name) for name in names) + ");",
     ]
+
+    # 상위마다: 상위와 기본 하위 기타, 하위, 전체 템플릿 연결, 같은 이름의 묶음 템플릿과 연결
+    # 묶음 템플릿은 DB에 있는 하위만 연결된다(이번에 제외해서 아직 없는 제조사는 다음 저장 때 연결)
+    for group in groups:
+        group_names = [name for name in group["makers"] if base.name_key(name) in set(base.name_key(n) for n in names)]
+        lines += [
+            "",
+            "-- ---------------------------------------------------------------- 상위 " + group["template"],
+            "INSERT IGNORE INTO maker_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
+            "SET @group_id = (SELECT maker_group_id FROM maker_group WHERE name = " + base.sql_text(group["template"]) + ");",
+            "INSERT IGNORE INTO maker (maker_group_id, name) VALUES (@group_id, " + base.sql_text(base.DEFAULT_NAME) + ");",
+        ]
+
+        if group_names:
+            lines += [
+                "INSERT IGNORE INTO maker (maker_group_id, name) VALUES",
+                ",\n".join("  (@group_id, " + base.sql_text(name) + ")" for name in group_names) + ";",
+                "INSERT IGNORE INTO template_maker_map (template_id, maker_id)",
+                "SELECT @template_id, maker_id",
+                "FROM maker",
+                "WHERE maker_group_id = @group_id AND name IN (" + ", ".join(base.sql_text(name) for name in group_names) + ");",
+            ]
+
+        lines += [
+            "INSERT IGNORE INTO template (template_type, name) VALUES ('MAKER', " + base.sql_text(group["template"]) + ");",
+            "INSERT IGNORE INTO template_maker_map (template_id, maker_id)",
+            "SELECT t.template_id, m.maker_id",
+            "FROM template t JOIN maker m ON m.maker_group_id = @group_id AND m.name IN (" + ", ".join(base.sql_text(name) for name in group["makers"]) + ")",
+            "WHERE t.template_type = 'MAKER' AND t.name = " + base.sql_text(group["template"]) + ";",
+        ]
 
     # 제조사 공식 이미지는 지우고 다시 넣는다(사진 교체). 여러 번 실행해도 결과가 같다
     for name, file_name, size in images:
@@ -279,7 +333,7 @@ class MakerReviewSession(base.ReviewSession):
         if not names:
             return report
 
-        sql_path = write_sql(self.block["template"], names, images, datetime.datetime.now())
+        sql_path = write_sql(self.block["template"], self.block["groups"], names, images, datetime.datetime.now())
         report["sqlFile"] = str(sql_path.relative_to(base.TOOLS_DIR.parents[1]))
 
         with sql_path.open("rb") as sql_file:

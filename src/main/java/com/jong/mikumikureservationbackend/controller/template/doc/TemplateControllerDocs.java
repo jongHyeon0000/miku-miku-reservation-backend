@@ -38,7 +38,7 @@ public interface TemplateControllerDocs {
             description = "가져오기 전에 확인창을 띄우려고 쓴다.\n\n"
                     + "응답: templateId, name, addCount(새로 추가될 하위 항목 수), skippedCount(제외될 수), "
                     + "added(새로 추가될 항목, skipped와 같은 모양, 없으면 빈 배열), "
-                    + "skipped(제외될 항목을 상위 그룹별로 묶음: groupName, items[{name, description, thumbnailUrl}]. 설명, 이미지는 템플릿의 값이고 없으면 생략. 제조사는 상위가 없어 groupName 생략, 제외 항목이 없으면 빈 배열)\n\n"
+                    + "skipped(제외될 항목을 상위 그룹별로 묶음: groupName, items[{name, description, thumbnailUrl}]. 설명, 이미지는 템플릿의 값이고 없으면 생략, 제외 항목이 없으면 빈 배열)\n\n"
                     + "제외 기준: 템플릿에 든 항목(전역 마스터) 중 이미 내 목록에 연결된 항목")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addCount, skippedCount, added, skipped"),

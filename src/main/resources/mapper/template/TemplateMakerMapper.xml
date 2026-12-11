@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.template.TemplateMakerMapper">
 
-    <!-- 가져오면 새로 추가될 제조사 수: 템플릿에 든 제조사 중 내 목록에 없는 것 -->
+    <!-- 가져오면 새로 추가될 항목 수: 템플릿에 든 하위 중 내 목록에 없는 것 -->
     <select id="selectAddCount" resultType="int">
         SELECT COUNT(*)
         FROM template_maker_map tm
@@ -10,31 +10,54 @@
           AND NOT EXISTS (SELECT 1 FROM user_maker_map u WHERE u.user_id = #{userId} AND u.maker_id = tm.maker_id)
     </select>
 
-    <!-- 가져오면 새로 추가될 제조사 (상위가 없어 group_name은 null) -->
+    <!-- 가져오면 새로 추가될 항목 (selectAddCount와 같은 조건) -->
     <select id="selectAdded" resultType="TemplateSkippedItemVO">
-        SELECT m.name AS name, m.description AS description,
+        SELECT g.name AS group_name, c.name AS name, c.description AS description,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM template_maker_map tm
-        JOIN maker m ON m.maker_id = tm.maker_id
-        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER' AND t.target_id = m.maker_id
+        JOIN maker c ON c.maker_id = tm.maker_id
+        JOIN maker_group g ON g.maker_group_id = c.maker_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER' AND t.target_id = c.maker_id
         WHERE tm.template_id = #{templateId}
           AND NOT EXISTS (SELECT 1 FROM user_maker_map u WHERE u.user_id = #{userId} AND u.maker_id = tm.maker_id)
-        ORDER BY m.maker_id
+        ORDER BY g.maker_group_id, c.maker_id
     </select>
 
-    <!-- 이미 내 목록에 있어서 제외될 제조사 (상위가 없어 group_name은 null) -->
+    <!-- 이미 내 목록에 있어서 제외될 항목 -->
     <select id="selectSkipped" resultType="TemplateSkippedItemVO">
-        SELECT m.name AS name, m.description AS description,
+        SELECT g.name AS group_name, c.name AS name, c.description AS description,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM template_maker_map tm
-        JOIN maker m ON m.maker_id = tm.maker_id
-        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER' AND t.target_id = m.maker_id
+        JOIN maker c ON c.maker_id = tm.maker_id
+        JOIN maker_group g ON g.maker_group_id = c.maker_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER' AND t.target_id = c.maker_id
         WHERE tm.template_id = #{templateId}
           AND EXISTS (SELECT 1 FROM user_maker_map u WHERE u.user_id = #{userId} AND u.maker_id = tm.maker_id)
-        ORDER BY m.maker_id
+        ORDER BY g.maker_group_id, c.maker_id
     </select>
 
-    <!-- 내 목록에 없는 제조사만 연결한다 -->
+    <!-- 1단계: 템플릿에 든 하위의 상위를 내 목록에 연결한다 (이미 있으면 건너뜀) -->
+    <insert id="insertGroups">
+        INSERT INTO user_maker_group_map (user_id, maker_group_id)
+        SELECT DISTINCT #{userId}, c.maker_group_id
+        FROM template_maker_map tm
+        JOIN maker c ON c.maker_id = tm.maker_id
+        WHERE tm.template_id = #{templateId}
+          AND NOT EXISTS (SELECT 1 FROM user_maker_group_map u WHERE u.user_id = #{userId} AND u.maker_group_id = c.maker_group_id)
+    </insert>
+
+    <!-- 2단계: 그 상위의 기본 하위(기타)도 내 목록에 연결한다 (상품을 옮겨 갈 곳) -->
+    <insert id="insertDefaultItems">
+        INSERT INTO user_maker_map (user_id, maker_id)
+        SELECT DISTINCT #{userId}, d.maker_id
+        FROM template_maker_map tm
+        JOIN maker c ON c.maker_id = tm.maker_id
+        JOIN maker d ON d.maker_group_id = c.maker_group_id AND d.name = #{defaultName}
+        WHERE tm.template_id = #{templateId}
+          AND NOT EXISTS (SELECT 1 FROM user_maker_map u WHERE u.user_id = #{userId} AND u.maker_id = d.maker_id)
+    </insert>
+
+    <!-- 3단계: 내 목록에 없는 하위만 연결한다 -->
     <insert id="insertItems">
         INSERT INTO user_maker_map (user_id, maker_id)
         SELECT #{userId}, tm.maker_id

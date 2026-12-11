@@ -11,11 +11,13 @@ public interface MakerMapper {
 
     List<MakerVO> selectAll(@Param("userId") Long userId);
 
-    List<MakerVO> selectPage(@Param("userId") Long userId, @Param("defaultName") String defaultName, @Param("offset") long offset, @Param("size") int size);
+    List<MakerVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("defaultName") String defaultName, @Param("offset") long offset, @Param("size") int size);
 
-    long countAll(@Param("userId") Long userId);
+    long countAll(@Param("userId") Long userId, @Param("groupId") Long groupId);
 
     MakerVO selectById(@Param("userId") Long userId, @Param("makerId") Long makerId);
+
+    int countByParent(@Param("userId") Long userId, @Param("makerGroupId") Long makerGroupId);
 
     int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
 

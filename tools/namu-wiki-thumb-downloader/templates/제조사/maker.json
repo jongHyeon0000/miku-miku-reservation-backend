@@ -1,5 +1,5 @@
 {
-  "template": "기본 제조사",
+  "template": "전체 제조사",
   "makers": [
     { "name": "세가(SEGA)", "url": "https://namu.wiki/w/세가" },
     { "name": "후류(FuRyu)", "url": "https://namu.wiki/w/FURYU" },
@@ -26,6 +26,13 @@
     { "name": "무비크(movic)", "url": "" },
     { "name": "브로콜리(Broccoli)", "url": "https://namu.wiki/w/브로콜리(회사)" },
     { "name": "코스파(COSPA)", "url": "" },
-    { "name": "비공식", "url": "" }
+    { "name": "개인 작가", "url": "" },
+    { "name": "동인 서클(同人サークル)", "url": "" }
+  ],
+  "groups": [
+    { "template": "경품(プライズ)", "makers": ["세가(SEGA)", "후류(FuRyu)", "타이토(TAITO)", "반프레스토(BANPRESTO)", "에이코(EIKOH)", "코나미(KONAMI)", "시스템 서비스(SystemService)"] },
+    { "template": "피규어", "makers": ["굿스마일 컴퍼니(Good Smile Company)", "맥스팩토리(Max Factory)", "코토부키야(KOTOBUKIYA)", "알터(ALTER)", "프리잉(FREEing)", "메가하우스(MegaHouse)", "애니플렉스(Aniplex)", "카도카와(KADOKAWA)", "알파맥스(ALPHAMAX)", "오랑주 루즈(Orange Rouge)", "마기아츠(MAGI ARTS)", "노벨 스텔라(Novel Stella)", "반다이 스피리츠(BANDAI SPIRITS)"] },
+    { "template": "완구·굿즈", "makers": ["반다이(BANDAI)", "타카라토미(TAKARA TOMY)", "무비크(movic)", "브로콜리(Broccoli)", "코스파(COSPA)"] },
+    { "template": "비공식", "makers": ["개인 작가", "동인 서클(同人サークル)"] }
   ]
 }

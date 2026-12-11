@@ -1,5 +1,5 @@
 {
-  "template": "기본",
+  "template": "전체 종류",
   "groups": [
     { "name": "스케일 피규어", "url": "", "types": [
         { "name": "1/4 스케일", "url": "" },

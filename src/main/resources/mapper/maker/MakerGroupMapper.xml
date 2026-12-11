@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jong.mikumikureservationbackend.mapper.maker.MakerGroupMapper">
+
+    <select id="selectAll" resultType="MakerGroupVO">
+        SELECT e.maker_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM maker_group e
+        JOIN user_maker_group_map u ON u.maker_group_id = e.maker_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER_GROUP' AND t.target_id = e.maker_group_id
+        WHERE u.user_id = #{userId}
+        ORDER BY e.maker_group_id
+    </select>
+
+    <select id="selectById" resultType="MakerGroupVO">
+        SELECT e.maker_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM maker_group e
+        JOIN user_maker_group_map u ON u.maker_group_id = e.maker_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER_GROUP' AND t.target_id = e.maker_group_id
+        WHERE u.user_id = #{userId} AND e.maker_group_id = #{makerGroupId}
+    </select>
+
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO user_maker_group_map (user_id, maker_group_id)
+        SELECT #{userId}, maker_group_id
+        FROM maker_group
+        WHERE name = #{defaultName}
+    </insert>
+
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
+    <delete id="delete">
+        DELETE u, uc
+        FROM user_maker_group_map u
+        LEFT JOIN maker c ON c.maker_group_id = u.maker_group_id
+        LEFT JOIN user_maker_map uc ON uc.user_id = u.user_id AND uc.maker_id = c.maker_id
+        WHERE u.user_id = #{userId} AND u.maker_group_id = #{makerGroupId}
+    </delete>
+
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
+    <select id="selectDefaultChildId" resultType="long">
+        SELECT c.maker_id
+        FROM maker c
+        JOIN maker_group p ON p.maker_group_id = c.maker_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
+    </select>
+
+    <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
+    <select id="countUsage" resultType="int">
+        SELECT COUNT(DISTINCT figure_id)
+        FROM figure
+        WHERE user_id = #{userId}
+          AND maker_id IN (SELECT maker_id FROM maker WHERE maker_group_id = #{makerGroupId})
+    </select>
+
+    <!-- 이 상위에 속한 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
+    <update id="moveUsage">
+        UPDATE figure SET maker_id = #{fallbackId}
+        WHERE user_id = #{userId}
+          AND maker_id IN (SELECT maker_id FROM maker WHERE maker_group_id = #{makerGroupId})
+    </update>
+
+</mapper>

@@ -28,9 +28,10 @@ public class MakerController implements MakerControllerDocs {
     @Override
     @GetMapping
     public ApiResponse<PageResponseVO<MakerVO>> getPage(
+            @RequestParam(required = false) Long groupId,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.ok("조회가 완료되었습니다.", makerService.getPage(currentUser.getId(), page, size));
+        return ApiResponse.ok("조회가 완료되었습니다.", makerService.getPage(currentUser.getId(), groupId, page, size));
     }
 
     @Override

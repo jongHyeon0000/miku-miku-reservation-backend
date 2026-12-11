@@ -3,7 +3,7 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.maker.MakerMapper">
 
     <select id="selectAll" resultType="MakerVO">
-        SELECT e.maker_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.maker_id AS id, u.user_id, e.maker_group_id AS group_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM maker e
         JOIN user_maker_map u ON u.maker_id = e.maker_id
@@ -13,12 +13,15 @@
     </select>
 
     <select id="selectPage" resultType="MakerVO">
-        SELECT e.maker_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.maker_id AS id, u.user_id, e.maker_group_id AS group_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM maker e
         JOIN user_maker_map u ON u.maker_id = e.maker_id
         LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'MAKER' AND t.target_id = e.maker_id
         WHERE u.user_id = #{userId}
+        <if test="groupId != null">
+            AND e.maker_group_id = #{groupId}
+        </if>
         ORDER BY (e.name = #{defaultName}), e.maker_id
         LIMIT #{size} OFFSET #{offset}
     </select>
@@ -28,10 +31,13 @@
         FROM maker e
         JOIN user_maker_map u ON u.maker_id = e.maker_id
         WHERE u.user_id = #{userId}
+        <if test="groupId != null">
+            AND e.maker_group_id = #{groupId}
+        </if>
     </select>
 
     <select id="selectById" resultType="MakerVO">
-        SELECT e.maker_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.maker_id AS id, u.user_id, e.maker_group_id AS group_id, e.name, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM maker e
         JOIN user_maker_map u ON u.maker_id = e.maker_id
@@ -39,12 +45,21 @@
         WHERE u.user_id = #{userId} AND e.maker_id = #{makerId}
     </select>
 
-    <!-- 가입할 때 기본 제조사(기타)를 내 목록에 연결한다 -->
+    <!-- 내 목록에서 이 상위에 속한 하위의 수 -->
+    <select id="countByParent" resultType="int">
+        SELECT COUNT(*)
+        FROM user_maker_map u
+        JOIN maker c ON c.maker_id = u.maker_id
+        WHERE u.user_id = #{userId} AND c.maker_group_id = #{makerGroupId}
+    </select>
+
+    <!-- 가입할 때 기본 항목(기타 > 기타)을 내 목록에 연결한다 -->
     <insert id="insertDefault">
         INSERT INTO user_maker_map (user_id, maker_id)
-        SELECT #{userId}, maker_id
-        FROM maker
-        WHERE name = #{defaultName}
+        SELECT #{userId}, c.maker_id
+        FROM maker c
+        JOIN maker_group p ON p.maker_group_id = c.maker_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </insert>
 
     <!-- 내 목록에서만 뺀다 (마스터는 남는다) -->
@@ -53,28 +68,29 @@
         WHERE user_id = #{userId} AND maker_id = #{makerId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 제조사 -->
+    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
     <select id="selectDefaultId" resultType="long">
-        SELECT maker_id
-        FROM maker
-        WHERE name = #{defaultName}
+        SELECT c.maker_id
+        FROM maker c
+        JOIN maker_group p ON p.maker_group_id = c.maker_group_id
+        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
     </select>
 
-    <!-- 이 제조사를 쓰는 상품의 수 -->
+    <!-- 이 하위를 쓰는 상품의 수 -->
     <select id="countUsage" resultType="int">
-        SELECT COUNT(*)
+        SELECT COUNT(DISTINCT figure_id)
         FROM figure
         WHERE user_id = #{userId} AND maker_id = #{makerId}
     </select>
 
-    <!-- 이 제조사를 쓰던 상품을 기본 항목으로 바꾼다 -->
+    <!-- 이 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
     <update id="moveUsage">
         UPDATE figure SET maker_id = #{fallbackId}
         WHERE user_id = #{userId} AND maker_id = #{makerId}
     </update>
 
     <select id="selectByIds" resultType="MakerVO">
-        SELECT e.maker_id AS id, u.user_id, e.name
+        SELECT e.maker_id AS id, u.user_id, e.maker_group_id AS group_id, e.name
         FROM maker e
         JOIN user_maker_map u ON u.maker_id = e.maker_id
         WHERE u.user_id = #{userId}

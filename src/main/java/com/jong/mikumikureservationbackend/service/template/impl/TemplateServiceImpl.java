@@ -173,6 +173,9 @@ public class TemplateServiceImpl implements TemplateService {
     }
 
     private TemplateImportResponseVO importMaker(Long userId, Long templateId) {
+        templateMakerMapper.insertGroups(userId, templateId);
+        templateMakerMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+
         int skippedCount = templateMakerMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateMakerMapper.insertItems(userId, templateId);
 
@@ -189,7 +192,7 @@ public class TemplateServiceImpl implements TemplateService {
         return template;
     }
 
-    /* 추가, 제외 항목을 상위 그룹 이름별로 묶는다 (조회 순서 유지, 제조사는 상위가 없어 groupName이 null 하나로 묶인다) */
+    /* 추가, 제외 항목을 상위 그룹 이름별로 묶는다 (조회 순서 유지) */
     private List<TemplateSkippedGroupVO> groupItems(List<TemplateSkippedItemVO> rows) {
         Map<String, List<TemplateSkippedItemResponseVO>> grouped = new LinkedHashMap<>();
 

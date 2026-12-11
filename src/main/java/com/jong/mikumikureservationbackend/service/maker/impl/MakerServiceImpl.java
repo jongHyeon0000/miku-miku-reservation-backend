@@ -3,6 +3,7 @@ package com.jong.mikumikureservationbackend.service.maker.impl;
 import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
+import com.jong.mikumikureservationbackend.mapper.maker.MakerGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.maker.MakerMapper;
 import com.jong.mikumikureservationbackend.service.maker.MakerService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
@@ -13,9 +14,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -23,26 +25,17 @@ import java.util.List;
 public class MakerServiceImpl implements MakerService {
 
     private final MakerMapper makerMapper;
+    private final MakerGroupMapper makerGroupMapper;
 
     @Override
-    public List<MakerVO> getAll(Long userId) {
-        List<MakerVO> list = makerMapper.selectAll(userId);
-
-        // 아무 카테고리에도 해당되지 않는 미분류(기타)는 항상 맨 뒤로 보낸다(안정 정렬이라 나머지는 생성 순 유지)
-        list.sort(Comparator.comparing(v -> CategoryConstant.DEFAULT_NAME.equals(v.getName())));
-
-        return list;
-    }
-
-    @Override
-    public PageResponseVO<MakerVO> getPage(Long userId, int page, int size) {
+    public PageResponseVO<MakerVO> getPage(Long userId, Long groupId, int page, int size) {
         if (page < 1 || size < 1) {
             throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "page, size는 1 이상이어야 합니다");
         }
 
         long offset = (long) (page - 1) * size;
-        long totalCount = makerMapper.countAll(userId);
-        List<MakerVO> items = makerMapper.selectPage(userId, CategoryConstant.DEFAULT_NAME, offset, size);
+        long totalCount = makerMapper.countAll(userId, groupId);
+        List<MakerVO> items = makerMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
     }
@@ -50,10 +43,13 @@ public class MakerServiceImpl implements MakerService {
     @Override
     @Transactional
     public void delete(Long userId, Long makerId) {
-        MakerVO maker = find(userId, makerId);
+        MakerVO child = find(userId, makerId);
 
-        if (CategoryConstant.DEFAULT_NAME.equals(maker.getName())) {
+        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
+        }
+        if (makerMapper.countByParent(userId, child.getGroupId()) <= 1) {
+            throw new BusinessException(GlobalExceptionCode.LAST_CHILD_CATEGORY);
         }
 
         Long fallbackId = makerMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
@@ -81,9 +77,17 @@ public class MakerServiceImpl implements MakerService {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
 
+        Map<Long, Integer> selectedCounts = new HashMap<>();
+
         for (MakerVO item : items) {
             if (CategoryConstant.DEFAULT_NAME.equals(item.getName())) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
+            }
+            selectedCounts.merge(item.getGroupId(), 1, Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : selectedCounts.entrySet()) {
+            if (makerMapper.countByParent(userId, entry.getKey()) - entry.getValue() <= 0) {
+                throw new BusinessException(GlobalExceptionCode.LAST_CHILD_CATEGORY);
             }
         }
 
@@ -113,12 +117,12 @@ public class MakerServiceImpl implements MakerService {
     }
 
     private MakerVO find(Long userId, Long makerId) {
-        MakerVO maker = makerMapper.selectById(userId, makerId);
+        MakerVO child = makerMapper.selectById(userId, makerId);
 
-        if (maker == null) {
+        if (child == null) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
 
-        return maker;
+        return child;
     }
 }

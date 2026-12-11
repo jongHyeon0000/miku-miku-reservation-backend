@@ -14,6 +14,7 @@ public enum ThumbnailTarget {
     SERIES("series"),
     GENRE_CHARACTER_GROUP("genre-character-group"),
     GENRE_CHARACTER("genre-character"),
+    MAKER_GROUP("maker-group"),
     MAKER("maker"),
     USER("user"),
 
@@ -27,6 +28,7 @@ public enum ThumbnailTarget {
     TEMPLATE_SERIES("template-series"),
     TEMPLATE_GENRE_CHARACTER_GROUP("template-genre-character-group"),
     TEMPLATE_GENRE_CHARACTER("template-genre-character"),
+    TEMPLATE_MAKER_GROUP("template-maker-group"),
     TEMPLATE_MAKER("template-maker");
 
     private final String urlValue;

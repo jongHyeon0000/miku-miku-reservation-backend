@@ -1,7 +1,7 @@
 package com.jong.mikumikureservationbackend.vo.figure.response;
 
 import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterGroupVO;
-import com.jong.mikumikureservationbackend.vo.maker.MakerVO;
+import com.jong.mikumikureservationbackend.vo.maker.MakerGroupVO;
 import com.jong.mikumikureservationbackend.vo.series.SeriesGroupVO;
 import com.jong.mikumikureservationbackend.vo.shop.ShopGroupVO;
 import com.jong.mikumikureservationbackend.vo.type.FigureTypeGroupVO;
@@ -26,6 +26,6 @@ public class FigureFormOptionsResponseVO {
     private List<SeriesGroupVO> series;
     @Schema(description = "장르 > 캐릭터")
     private List<GenreCharacterGroupVO> genres;
-    @Schema(description = "제조사 (상하위 없이 평면)")
-    private List<MakerVO> makers;
+    @Schema(description = "제조사 > 하위 제조사")
+    private List<MakerGroupVO> makers;
 }

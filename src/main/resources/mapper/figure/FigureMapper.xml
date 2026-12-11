@@ -21,6 +21,8 @@
         <association property="maker" javaType="MakerVO">
             <id property="id" column="maker_id"/>
             <result property="name" column="maker_name"/>
+            <result property="groupId" column="maker_group_id"/>
+            <result property="groupName" column="maker_group_name"/>
         </association>
     </resultMap>
 
@@ -42,6 +44,8 @@
         <association property="maker" javaType="MakerVO">
             <id property="id" column="maker_id"/>
             <result property="name" column="maker_name"/>
+            <result property="groupId" column="maker_group_id"/>
+            <result property="groupName" column="maker_group_name"/>
         </association>
     </resultMap>
 
@@ -53,13 +57,15 @@
                ftg.figure_type_group_id, ftg.name AS figure_type_group_name,
                sh.shop_id, sh.name AS shop_name,
                sg.shop_group_id, sg.name AS shop_group_name,
-               m.maker_id, m.name AS maker_name
+               m.maker_id, m.name AS maker_name,
+               mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
         JOIN figure_type ft ON ft.figure_type_id = f.figure_type_id
         JOIN figure_type_group ftg ON ftg.figure_type_group_id = ft.figure_type_group_id
         JOIN shop sh ON sh.shop_id = f.shop_id
         JOIN shop_group sg ON sg.shop_group_id = sh.shop_group_id
         JOIN maker m ON m.maker_id = f.maker_id
+        JOIN maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId}
         ORDER BY f.figure_id DESC
@@ -73,13 +79,15 @@
                ftg.figure_type_group_id, ftg.name AS figure_type_group_name,
                sh.shop_id, sh.name AS shop_name,
                sg.shop_group_id, sg.name AS shop_group_name,
-               m.maker_id, m.name AS maker_name
+               m.maker_id, m.name AS maker_name,
+               mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
         JOIN figure_type ft ON ft.figure_type_id = f.figure_type_id
         JOIN figure_type_group ftg ON ftg.figure_type_group_id = ft.figure_type_group_id
         JOIN shop sh ON sh.shop_id = f.shop_id
         JOIN shop_group sg ON sg.shop_group_id = sh.shop_group_id
         JOIN maker m ON m.maker_id = f.maker_id
+        JOIN maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId} AND f.figure_id = #{figureId}
     </select>
@@ -93,13 +101,15 @@
                ftg.figure_type_group_id, ftg.name AS figure_type_group_name,
                sh.shop_id, sh.name AS shop_name,
                sg.shop_group_id, sg.name AS shop_group_name,
-               m.maker_id, m.name AS maker_name
+               m.maker_id, m.name AS maker_name,
+               mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
         JOIN figure_type ft ON ft.figure_type_id = f.figure_type_id
         JOIN figure_type_group ftg ON ftg.figure_type_group_id = ft.figure_type_group_id
         JOIN shop sh ON sh.shop_id = f.shop_id
         JOIN shop_group sg ON sg.shop_group_id = sh.shop_group_id
         JOIN maker m ON m.maker_id = f.maker_id
+        JOIN maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId} AND f.figure_id = #{figureId}
     </select>

@@ -8,6 +8,7 @@ import com.jong.mikumikureservationbackend.common.security.AuthUser;
 import com.jong.mikumikureservationbackend.common.security.JwtProvider;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterMapper;
+import com.jong.mikumikureservationbackend.mapper.maker.MakerGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.maker.MakerMapper;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesMapper;
@@ -50,6 +51,7 @@ public class AuthServiceImpl implements AuthService {
     private final SeriesMapper seriesMapper;
     private final GenreCharacterGroupMapper genreCharacterGroupMapper;
     private final GenreCharacterMapper genreCharacterMapper;
+    private final MakerGroupMapper makerGroupMapper;
     private final MakerMapper makerMapper;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -270,6 +272,7 @@ public class AuthServiceImpl implements AuthService {
         seriesMapper.insertDefault(userId, name);
         genreCharacterGroupMapper.insertDefault(userId, name);
         genreCharacterMapper.insertDefault(userId, name);
+        makerGroupMapper.insertDefault(userId, name);
         makerMapper.insertDefault(userId, name);
     }
 }

@@ -18,6 +18,6 @@ public interface FigureFormControllerDocs {
                     + "| `types` | 종류 > 하위 종류 |\n"
                     + "| `series` | 시리즈 그룹 > 시리즈 |\n"
                     + "| `genres` | 장르 > 캐릭터 |\n"
-                    + "| `makers` | 제조사 (상하위 없이 평면) |")
+                    + "| `makers` | 제조사 > 하위 제조사 |")
     ApiResponse<FigureFormOptionsResponseVO> getOptions();
 }
