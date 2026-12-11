@@ -52,6 +52,11 @@ public class UserVO {
     @Schema(description = "자기소개 (비어 있을 수 있음, 300자 이하). 가입 때는 받지 않고 PATCH /api/auth/profile로 설정한다", example = "안녕하세요! 미쿠 덕후입니다 💙")
     private String biography;
 
+    /** 권한 (USER 일반, ADMIN 관리자). DB에서만 지정하고 요청에서는 읽지 않는다 */
+    @Schema(description = "권한 (USER 일반, ADMIN 관리자). 프론트는 ADMIN일 때 관리자 메뉴를 보여 준다. 실제 차단은 서버가 /api/admin/**에서 한다 (내 정보 응답에서만 나오고 타인 프로필에는 없다)", example = "USER", accessMode = Schema.AccessMode.READ_ONLY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String role;
+
     /** [post joined] 정상 글 수 (삭제, 탈퇴한 글 제외, 내 정보 조회와 타인 프로필 조회에서만 나간다) */
     @Schema(description = "쓴 글 수 (정상 상태만, GET /api/auth/me, GET /api/user/{userId} 응답에서만 나간다)", example = "12", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer postCount;

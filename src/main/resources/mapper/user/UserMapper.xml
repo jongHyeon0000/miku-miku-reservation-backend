@@ -3,7 +3,7 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.user.UserMapper">
 
     <select id="selectByLoginId" resultType="UserVO">
-        SELECT user_id, login_id, email, name, password_hash, created_at, updated_at
+        SELECT user_id, login_id, email, name, role, password_hash, created_at, updated_at
         FROM users
         WHERE active_login_id = #{loginId}
     </select>
@@ -15,7 +15,7 @@
     </select>
 
     <select id="selectById" resultType="UserVO">
-        SELECT u.user_id, u.login_id, u.email, u.name, u.biography, u.created_at, u.updated_at,
+        SELECT u.user_id, u.login_id, u.email, u.name, u.biography, u.role, u.created_at, u.updated_at,
                (SELECT COUNT(*) FROM post p WHERE p.user_id = u.user_id AND p.status = 'NORMAL') AS post_count,
                (SELECT COUNT(*) FROM post_comment c JOIN post cp ON cp.post_id = c.post_id
                 WHERE c.user_id = u.user_id AND c.status = 'NORMAL' AND cp.status = 'NORMAL') AS comment_count,

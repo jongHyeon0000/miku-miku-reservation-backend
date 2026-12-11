@@ -46,3 +46,7 @@ src/main/resources/application-local.yaml
 
 ### Claude 지침 파일 ###
 /CLAUDE.md
+
+### 템플릿 이미지 도구 (실행 결과물, 파이썬 캐시) ###
+/tools/namu-wiki-thumb-downloader/output/
+__pycache__/

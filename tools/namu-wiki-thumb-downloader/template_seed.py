@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-나무위키 캐릭터 문서 URL에서 대표 이미지를 뽑아 1:1 PNG로 저장한다.
+templates/ 폴더의 장르/캐릭터 템플릿 JSON 하나를 골라 나무위키 문서마다 대표 이미지를 고르고, 저장하면 로컬에 넣는다.
 
-사용법: python3 tools/template_seed.py
-  1) URL> 에 나무위키 주소를 하나씩 붙여넣고, 다 넣었으면 exit 를 입력한다.
-  2) 도구가 문서마다 후보 사진을 점수로 고르고, 브라우저로 검토 화면(tools/review.html)을 연다.
-  3) 화면에서 틀린 사진은 다른 후보를 클릭해 바꾸거나 제외하고, 저장을 누르면 tools/output/ 에 저장한다.
+사용법: python3 tools/namu-wiki-thumb-downloader/template_seed.py  (자세한 내용은 같은 폴더의 README.md)
+  1) 시작 화면에서 방향키로 JSON 하나를 고르면, 그 템플릿의 캐릭터 문서를 모두 받아 후보 사진을 점수로 고른다.
+  2) 브라우저로 검토 화면(review.html)을 연다. 틀린 사진은 다른 후보로 바꾸거나 제외하고 저장을 누른다.
+  3) 저장하면 output/에 1:1 PNG를 만들고, 로컬 업로드 폴더에 복사하고, doc/database/dml/에 SQL을 쓰고, 로컬 DB에 실행한다.
 
-표준 라이브러리와 맥 내장 sips만 쓴다.
+표준 라이브러리, 맥 내장 sips, mysql 명령만 쓴다.
 """
 import base64
+import curses
 import html
 import json
+import locale
 import re
 import shutil
 import subprocess
@@ -19,6 +21,7 @@ import sys
 import tempfile
 import threading
 import time
+import datetime
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -28,6 +31,12 @@ from pathlib import Path
 TOOLS_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = TOOLS_DIR / "output"
 REVIEW_PAGE = TOOLS_DIR / "review.html"
+TEMPLATES_DIR = TOOLS_DIR / "templates"
+SQL_DIR = TOOLS_DIR.parents[1] / "doc" / "database" / "dml"
+UPLOAD_DIR = Path.home() / "dev-tools" / "dev-resource" / "miku-miku-reservation" / "uploads"
+IMAGE_SUB_DIR = "template/thumbnail-image/template-genre-character"
+MYSQL = ["mysql", "-uroot", "--default-character-set=utf8mb4", "miku_miku_reservation"]
+DEFAULT_NAME = "기타"
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36"
 REQUEST_INTERVAL_SECONDS = 1.5
 IMAGE_DOWNLOAD_PARALLEL = 4
@@ -241,9 +250,11 @@ def find_og_image(page):
     return "https:" + source if source.startswith("//") else source
 
 
-def build_item(item_id, url):
-    item = {"id": item_id, "url": url, "title": urllib.parse.unquote(url)[len(URL_PREFIX):], "name": "", "candidates": [],
-            "confidence": "none", "error": None}
+def build_item(item_id, entry):
+    # entry: templates/*.json의 캐릭터 한 명 (template, genre, name, url)
+    url = entry["url"]
+    item = {"id": item_id, "url": url, "title": "", "name": entry["name"], "template": entry["template"],
+            "genre": entry["genre"], "file": "", "status": "new", "candidates": [], "confidence": "none", "error": None}
 
     try:
         page = fetch(url).decode("utf-8", "ignore")
@@ -255,7 +266,7 @@ def build_item(item_id, url):
         item["title"] = title
         candidates, english_name = find_candidates(page, title)
         item["candidates"] = candidates
-        item["name"] = to_slug(english_name) if english_name else "item-{:03d}".format(item_id + 1)
+        item["file"] = to_slug(english_name) if english_name else "item-{:03d}".format(item_id + 1)
 
         if candidates:
             item["confidence"] = "high" if candidates[0]["score"] >= HIGH_SCORE else "low"
@@ -294,21 +305,215 @@ def make_square_png(source_path, target_path):
     return side
 
 
-def unique_path(name):
-    path = OUTPUT_DIR / (name + ".png")
+def unique_upload_name(sub_dir, name, taken):
+    # 업로드 폴더에 같은 파일명이 있으면(다른 대상의 파일) -2, -3을 붙인다. taken은 이번 저장에서 이미 쓴 이름
+    folder = UPLOAD_DIR / sub_dir
+    candidate = name
     number = 2
 
-    while path.exists():
-        path = OUTPUT_DIR / (name + "-" + str(number) + ".png")
+    while (folder / (candidate + ".png")).exists() or candidate in taken:
+        candidate = name + "-" + str(number)
         number += 1
 
-    return path
+    return candidate
+
+
+def normalize(text):
+    # 앞뒤 공백을 지우고 연속 공백은 한 칸으로 (DB는 앞 공백, 가운데 공백 차이를 다른 이름으로 본다)
+    return " ".join(str(text).split())
+
+
+def name_key(text):
+    # DB 비교 규칙(대소문자 무시, 뒤 공백 무시)에 맞춘 비교용 값
+    return normalize(text).casefold()
+
+
+def sql_text(text):
+    return "'" + text.replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+def run_mysql(sql):
+    result = subprocess.run(MYSQL + ["-N", "-B", "-e", sql], capture_output=True, text=True)
+
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip())
+
+    return [line.split("\t") for line in result.stdout.splitlines() if line]
+
+
+def read_input(json_path):
+    # {"template": 이름, "genre": 장르, "characters": [{"name": 이름, "url": 나무위키 주소}]}
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+    except Exception as error:
+        raise RuntimeError(json_path.name + ": JSON을 읽을 수 없습니다 (" + str(error) + ")")
+
+    if not isinstance(data, dict):
+        raise RuntimeError(json_path.name + ": 템플릿 하나({ ... })여야 합니다")
+
+    template = normalize(data.get("template", ""))
+    genre = normalize(data.get("genre", ""))
+    characters = data.get("characters") or []
+    entries = []
+    problems = []
+    seen = set()
+
+    if not template or not genre:
+        problems.append("template, genre가 비어 있습니다")
+
+    if not characters:
+        problems.append("characters가 비어 있습니다")
+
+    for character in characters:
+        name = normalize(character.get("name", ""))
+        url = urllib.parse.unquote(normalize(character.get("url", "")))
+
+        if not name or name == DEFAULT_NAME:
+            problems.append("이름이 비어 있거나 '" + DEFAULT_NAME + "'인 캐릭터가 있습니다")
+            continue
+
+        if not url.startswith(URL_PREFIX):
+            problems.append(name + ": 나무위키 주소(" + URL_PREFIX + "...)가 아닙니다")
+            continue
+
+        if name_key(name) in seen:
+            problems.append(name + ": 두 번 있습니다")
+            continue
+
+        seen.add(name_key(name))
+        entries.append({"template": template, "genre": genre, "name": name, "url": url})
+
+    if problems:
+        raise RuntimeError(json_path.name + "\n  " + "\n  ".join(problems))
+
+    return {"template": template, "genre": genre}, entries
+
+
+def load_db_state():
+    # 로컬 DB에 이미 있는 장르/캐릭터 템플릿과 캐릭터(공식 이미지 유무)
+    templates = set(name_key(row[0]) for row in run_mysql(
+        "SELECT name FROM template WHERE template_type = 'GENRE_CHARACTER'"))
+    characters = {}
+
+    for genre, name, has_image in run_mysql(
+            "SELECT g.name, c.name, EXISTS (SELECT 1 FROM thumbnail_image t WHERE t.user_id IS NULL"
+            " AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id)"
+            " FROM genre_character c JOIN genre_character_group g ON g.genre_character_group_id = c.genre_character_group_id"):
+        characters[(name_key(genre), name_key(name))] = has_image == "1"
+
+    return templates, characters
+
+
+def template_info(block, count, db_templates):
+    # 검토 화면 머리줄에 쓰는 값
+    return {"template": block["template"], "genre": block["genre"], "count": count,
+            "status": "exists" if name_key(block["template"]) in db_templates else "new"}
+
+
+def describe_file(json_path, db_templates):
+    # 시작 화면 목록 한 줄
+    try:
+        block, entries = read_input(json_path)
+    except Exception as error:
+        return None, "오류: " + str(error).splitlines()[0] + " (선택하면 자세히 보여 줍니다)"
+
+    info = template_info(block, len(entries), db_templates)
+    state = "새 템플릿" if info["status"] == "new" else "기존 템플릿에 추가"
+
+    return block, block["template"] + " · 캐릭터 " + str(len(entries)) + "명 · " + state
+
+
+def pick_file(files, lines):
+    # 방향키로 JSON 하나를 고른다. 고르지 않고 끝내면 None
+    def run(screen):
+        curses.curs_set(0)
+        current = 0
+
+        while True:
+            screen.erase()
+            screen.addstr(0, 0, "템플릿을 고르세요 (↑↓ 이동, Enter 선택, q 종료)")
+
+            for index, path in enumerate(files):
+                marker = "> " if index == current else "  "
+                text = marker + path.name.ljust(24) + lines[index]
+                attribute = curses.A_REVERSE if index == current else curses.A_NORMAL
+                screen.addnstr(index + 2, 0, text, max(screen.getmaxyx()[1] - 1, 1), attribute)
+
+            screen.refresh()
+            key = screen.getch()
+
+            # 터미널에 따라 화살표가 ESC [ A 또는 ESC O A 그대로 들어온다
+            if key == 27 and screen.getch() in (ord("["), ord("O")):
+                key = {ord("A"): curses.KEY_UP, ord("B"): curses.KEY_DOWN}.get(screen.getch(), -1)
+
+            if key in (curses.KEY_UP, ord("k")):
+                current = (current - 1) % len(files)
+            elif key in (curses.KEY_DOWN, ord("j")):
+                current = (current + 1) % len(files)
+            elif key in (curses.KEY_ENTER, 10, 13):
+                return current
+            elif key == ord("q"):
+                return None
+
+    locale.setlocale(locale.LC_ALL, "")
+
+    return curses.wrapper(run)
+
+
+def write_sql(template, genre, names, images, saved_at):
+    # images: [(이름, 파일명, 바이트 수)]
+    lines = [
+        "-- 장르/캐릭터 템플릿 데이터 (tools/namu-wiki-thumb-downloader/template_seed.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
+        "-- 적용: mysql -uroot --default-character-set=utf8mb4 miku_miku_reservation < 이 파일",
+        "-- 여러 번 실행해도 결과가 같다(이미 있는 템플릿, 장르, 캐릭터, 연결, 이미지는 건너뜀). 설명은 넣지 않는다(NULL).",
+        "-- 이미지 파일: {업로드 폴더}/" + IMAGE_SUB_DIR + "/ 아래 " + str(len(images)) + "개 (로컬 " + str(UPLOAD_DIR) + ")",
+        "",
+        "SET NAMES utf8mb4;",
+        "",
+        "-- ---------------------------------------------------------------- 템플릿 " + template + " / 장르 " + genre,
+        "INSERT IGNORE INTO template (template_type, name) VALUES ('GENRE_CHARACTER', " + sql_text(template) + ");",
+        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'GENRE_CHARACTER' AND name = " + sql_text(template) + ");",
+        "INSERT IGNORE INTO genre_character_group (name) VALUES (" + sql_text(genre) + ");",
+        "SET @group_id = (SELECT genre_character_group_id FROM genre_character_group WHERE name = " + sql_text(genre) + ");",
+        "INSERT IGNORE INTO genre_character (genre_character_group_id, name) VALUES (@group_id, " + sql_text(DEFAULT_NAME) + ");",
+    ]
+
+    if names:
+        lines += [
+            "",
+            "-- 캐릭터와 템플릿 연결",
+            "INSERT IGNORE INTO genre_character (genre_character_group_id, name) VALUES",
+            ",\n".join("  (@group_id, " + sql_text(name) + ")" for name in names) + ";",
+            "INSERT IGNORE INTO template_genre_character_map (template_id, genre_character_id)",
+            "SELECT @template_id, genre_character_id",
+            "FROM genre_character",
+            "WHERE genre_character_group_id = @group_id AND name IN (" + ", ".join(sql_text(name) for name in names) + ");",
+        ]
+
+    for name, file_name, size in images:
+        path = IMAGE_SUB_DIR + "/" + file_name
+        lines += [
+            "",
+            "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
+            "SELECT NULL, 'GENRE_CHARACTER', c.genre_character_id, " + sql_text(path) + ", " + sql_text(file_name) + ", " + str(size),
+            "FROM genre_character c",
+            "WHERE c.genre_character_group_id = @group_id AND c.name = " + sql_text(name),
+            "  AND NOT EXISTS (SELECT 1 FROM thumbnail_image t WHERE t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id);",
+        ]
+
+    SQL_DIR.mkdir(parents=True, exist_ok=True)
+    sql_path = SQL_DIR / ("seed-template-" + saved_at.strftime("%Y%m%d-%H%M%S") + ".sql")
+    sql_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    return sql_path
 
 
 class ReviewSession:
-    """검토 화면이 쓰는 상태: 문서별 후보, 받아 둔 사진, 저장 결과"""
+    """검토 화면이 쓰는 상태: 템플릿, 문서별 후보, 받아 둔 사진, 저장 결과"""
 
-    def __init__(self, items, work_dir):
+    def __init__(self, block, info, items, work_dir):
+        self.block = block
+        self.info = info
         self.items = items
         self.work_dir = work_dir
         self.image_cache = {}
@@ -316,6 +521,7 @@ class ReviewSession:
         self.download_slots = threading.Semaphore(IMAGE_DOWNLOAD_PARALLEL)
         self.saved = False
         self.save_lock = threading.Lock()
+        self.report = None
 
     def candidate_image(self, item_id, candidate_index):
         item = self.items[item_id]
@@ -334,25 +540,62 @@ class ReviewSession:
         return source, data
 
     def save(self, choices):
-        # choices: [{"id": 문서 번호, "candidate": 후보 번호, "name": 파일 이름}] 제외한 문서는 보내지 않는다
+        # choices: [{"id": 문서 번호, "candidate": 후보 번호, "file": 파일명}] 제외한 문서는 보내지 않는다
         results = []
+        images = []
+        names = []
+        taken = set()
+        folder = UPLOAD_DIR / IMAGE_SUB_DIR
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
+        report = {"results": results, "copied": 0, "skipped": 0, "sqlFile": None, "dbOk": False, "dbError": None}
 
         for choice in choices:
             item = self.items[choice["id"]]
+            result = {"name": item["name"], "file": None, "side": 0, "skipped": False, "error": None}
+
+            # 이미지가 이미 있는 캐릭터는 템플릿 연결만 한다
+            if item["status"] == "exists-image":
+                result["skipped"] = True
+                names.append(item["name"])
+                results.append(result)
+                continue
 
             try:
                 source, data = self.candidate_image(choice["id"], choice["candidate"])
                 source_path = self.work_dir / ("source-" + str(choice["id"]))
                 source_path.write_bytes(data)
-                name = to_slug(choice.get("name", "")) or "item-{:03d}".format(choice["id"] + 1)
-                target_path = unique_path(name)
-                side = make_square_png(source_path, target_path)
-                results.append({"title": item["title"], "file": target_path.name, "side": side, "error": None})
+                name = unique_upload_name(IMAGE_SUB_DIR, to_slug(choice.get("file", "")) or "item-{:03d}".format(choice["id"] + 1), taken)
+                output_path = OUTPUT_DIR / (name + ".png")
+                side = make_square_png(source_path, output_path)
+                upload_path = folder / output_path.name
+                shutil.copyfile(output_path, upload_path)
+                taken.add(name)
+                images.append((item["name"], output_path.name, upload_path.stat().st_size))
+                names.append(item["name"])
+                result["file"] = output_path.name
+                result["side"] = side
             except Exception as error:
-                results.append({"title": item["title"], "file": None, "side": 0, "error": str(error)})
+                result["error"] = str(error)
 
-        return results
+            results.append(result)
+
+        report["copied"] = len(images)
+        report["skipped"] = len([r for r in results if r["skipped"]])
+
+        if not names:
+            return report
+
+        sql_path = write_sql(self.block["template"], self.block["genre"], names, images, datetime.datetime.now())
+        report["sqlFile"] = str(sql_path.relative_to(TOOLS_DIR.parents[1]))
+
+        with sql_path.open("rb") as sql_file:
+            executed = subprocess.run(MYSQL, stdin=sql_file, capture_output=True)
+
+        report["dbOk"] = executed.returncode == 0
+        report["dbError"] = executed.stderr.decode("utf-8", "ignore").strip() or None
+
+        return report
 
 
 def make_handler(session, server_holder):
@@ -377,7 +620,7 @@ def make_handler(session, server_holder):
             if path == "/":
                 self.send_bytes(200, "text/html; charset=utf-8", REVIEW_PAGE.read_bytes())
             elif path == "/api/items":
-                self.send_json(200, session.items)
+                self.send_json(200, {"template": session.info, "items": session.items})
             elif path.startswith("/img/"):
                 self.send_image(path)
             else:
@@ -404,10 +647,10 @@ def make_handler(session, server_holder):
 
                 length = int(self.headers.get("Content-Length", "0"))
                 choices = json.loads(self.rfile.read(length).decode("utf-8"))
-                results = session.save(choices)
+                session.report = session.save(choices)
                 session.saved = True
 
-            self.send_json(200, results)
+            self.send_json(200, session.report)
             threading.Thread(target=server_holder["server"].shutdown).start()
 
     return Handler
@@ -437,61 +680,40 @@ def open_browser(url):
         webbrowser.open(url)
 
 
-def read_urls():
-    urls = []
+def choose_file(db_templates):
+    files = sorted(TEMPLATES_DIR.glob("*.json"))
 
-    print("나무위키 캐릭터 문서 주소를 한 줄에 하나씩 붙여넣고 엔터를 누르세요.")
-    print("다 넣었으면 exit 를 입력하세요. 그때 검토 화면이 브라우저로 열립니다.")
-    print("(취소하려면 Ctrl+C)")
+    if not files:
+        raise RuntimeError(str(TEMPLATES_DIR) + " 에 JSON 파일이 없습니다")
 
-    while True:
-        try:
-            line = input("URL> ").strip()
-        except EOFError:
-            break
+    lines = [describe_file(path, db_templates)[1] for path in files]
 
-        if not line:
-            continue
-
-        if line == "exit":
-            break
-
-        url = urllib.parse.unquote(line)
-
-        if not url.startswith(URL_PREFIX):
-            print("  나무위키 문서 주소(" + URL_PREFIX + "...)만 받습니다")
-            continue
-
-        if url in urls:
-            print("  이미 입력한 주소입니다")
-            continue
-
-        urls.append(url)
-        print("  " + str(len(urls)) + "개 입력됨")
-
-    return urls
+    return pick_file(files, lines)
 
 
-def main():
-    urls = read_urls()
-
-    if not urls:
-        print("입력한 주소가 없습니다")
-        return
-
+def run(json_path, db_templates, db_characters):
+    block, entries = read_input(json_path)
+    info = template_info(block, len(entries), db_templates)
+    state = "새 템플릿" if info["status"] == "new" else "기존 템플릿에 추가"
+    print("템플릿 " + block["template"] + " / 장르 " + block["genre"] + " : 캐릭터 " + str(len(entries)) + "명, " + state)
     items = []
 
-    for index, url in enumerate(urls):
-        item = build_item(index, url)
+    for index, entry in enumerate(entries):
+        item = build_item(index, entry)
+        has_image = db_characters.get((name_key(entry["genre"]), name_key(entry["name"])))
+
+        if has_image is not None:
+            item["status"] = "exists-image" if has_image else "exists"
+
         items.append(item)
         state = item["error"] if item["error"] else item["confidence"]
-        print("[" + str(index + 1) + "/" + str(len(urls)) + "] " + item["title"] + " : " + state)
+        print("[" + str(index + 1) + "/" + str(len(entries)) + "] " + entry["name"] + " : " + state)
         time.sleep(REQUEST_INTERVAL_SECONDS)
 
     work_dir = Path(tempfile.mkdtemp())
 
     try:
-        session = ReviewSession(items, work_dir)
+        session = ReviewSession(block, info, items, work_dir)
         server, port = start_server(session)
         address = "http://127.0.0.1:" + str(port) + "/"
         print("\n검토 화면: " + address + " (저장하면 자동으로 종료됩니다)")
@@ -501,10 +723,46 @@ def main():
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
 
-    if session.saved:
-        print("저장했습니다 -> " + str(OUTPUT_DIR))
-    else:
+    report = session.report
+
+    if not report:
         print("저장하지 않고 종료했습니다")
+        return
+
+    failed = [r for r in report["results"] if r["error"]]
+    print("저장했습니다 -> " + str(OUTPUT_DIR))
+
+    print("업로드 폴더에 복사: " + str(report["copied"]) + "개 (이미지가 이미 있어 건너뜀 " + str(report["skipped"]) + "개, 실패 " + str(len(failed)) + "개)")
+
+    for result in failed:
+        print("  실패 " + result["name"] + " : " + result["error"])
+
+    if report["sqlFile"]:
+        print("SQL 파일: " + report["sqlFile"])
+        print("로컬 DB 실행: " + ("성공" if report["dbOk"] else "실패\n" + str(report["dbError"])))
+
+
+def main():
+    try:
+        db_templates, db_characters = load_db_state()
+        index = choose_file(db_templates)
+    except Exception as error:
+        print("시작할 수 없습니다\n" + str(error))
+        return 1
+
+    if index is None:
+        print("고르지 않고 종료했습니다")
+        return 0
+
+    json_path = sorted(TEMPLATES_DIR.glob("*.json"))[index]
+
+    try:
+        run(json_path, db_templates, db_characters)
+    except Exception as error:
+        print("진행할 수 없습니다\n" + str(error))
+        return 1
+
+    return 0
 
 
 if __name__ == "__main__":

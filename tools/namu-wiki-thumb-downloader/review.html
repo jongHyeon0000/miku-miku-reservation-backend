@@ -49,6 +49,13 @@
   #result { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.7); }
   #result .box { width: min(36rem, 92vw); max-height: 80vh; overflow: auto; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; }
   #result li { font-size: 0.9rem; }
+  .field { display: flex; flex-direction: column; gap: 0.2rem; }
+  .field label { font-size: 0.75rem; color: var(--sub); }
+  .status-new { color: var(--ok); }
+  .status-exists { color: var(--gold); }
+  .warn { color: var(--bad); font-size: 0.8rem; }
+  .templates { padding: 0.75rem 1.25rem 0; font-size: 0.9rem; color: var(--sub); }
+  .templates b { color: var(--text); }
 </style>
 </head>
 <body>
@@ -57,6 +64,7 @@
   <div class="summary" id="summary">불러오는 중...</div>
   <button class="primary" id="saveButton" disabled>저장</button>
 </header>
+<div class="templates" id="templates"></div>
 <section>
   <h2 id="lowTitle"></h2>
   <div class="grid" id="lowGrid"></div>
@@ -70,6 +78,7 @@
 <script>
   var items = [];
   var choice = {};
+  var STATUS_TEXT = { 'new': '새 캐릭터', 'exists': '이미 있는 캐릭터', 'exists-image': '이미 있는 캐릭터 · 이미지 있음(사진은 건너뜀)' };
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -101,56 +110,89 @@
     return candidate.origin + ' · ' + candidate.score + '점 · ' + size;
   }
 
+  function hasImage(item) {
+    return !item.error && item.candidates.length > 0;
+  }
+
+  /* 사진이 없어도 이미지가 이미 있는 캐릭터는 템플릿 연결만 하므로 저장할 수 있다 */
+  function usable(item) {
+    return hasImage(item) || item.status === 'exists-image';
+  }
+
+  /* 문서 제목이 JSON 이름과 다르면(다른 문서로 넘어감) 확인이 필요하다 */
+  function titleDiffers(item) {
+    return item.title && item.title.replace(/\(.*?\)/g, '').trim() !== item.name;
+  }
+
+  function needsCheck(item) {
+    return !usable(item) || (hasImage(item) && item.confidence !== 'high') || titleDiffers(item);
+  }
+
   function updateCard(card, item) {
     var state = choice[item.id];
-    var thumb = card.querySelector('.thumb');
-    var info = card.querySelector('.cand-info');
-    var selected = item.candidates[state.candidate];
 
-    thumb.textContent = '';
-    thumb.appendChild(makeImage(item.id, state.candidate));
-    info.textContent = candidateLabel(selected) + (selected.alt ? ' · ' + selected.alt : '');
     card.classList.toggle('excluded', state.excluded);
 
-    card.querySelectorAll('.cand').forEach(function (button, index) {
-      button.classList.toggle('selected', index === state.candidate);
-    });
+    if (hasImage(item)) {
+      var thumb = card.querySelector('.thumb');
+      var info = card.querySelector('.cand-info');
+      var selected = item.candidates[state.candidate];
+
+      thumb.textContent = '';
+      thumb.appendChild(makeImage(item.id, state.candidate));
+      info.textContent = candidateLabel(selected) + (selected.alt ? ' · ' + selected.alt : '');
+      card.querySelectorAll('.cand').forEach(function (button, index) {
+        button.classList.toggle('selected', index === state.candidate);
+      });
+    }
 
     updateSummary();
   }
 
+  function makeField(labelText, value, onInput) {
+    var field = el('div', 'field');
+    var input = el('input');
+
+    input.type = 'text';
+    input.value = value;
+    input.oninput = function () { onInput(input.value); };
+    field.appendChild(el('label', '', labelText));
+    field.appendChild(input);
+
+    return field;
+  }
+
   function makeCard(item) {
-    var card = el('div', 'card' + (item.confidence === 'high' ? '' : ' low'));
-    var link = el('a', 'title', item.title);
+    var card = el('div', 'card' + (needsCheck(item) ? ' low' : ''));
+    var link = el('a', 'title', item.name);
+    var meta = el('div', 'meta');
+    var state = choice[item.id];
 
     link.href = item.url;
     link.target = '_blank';
     card.appendChild(link);
+    meta.appendChild(el('span', item.status === 'new' ? 'status-new' : 'status-exists', STATUS_TEXT[item.status]));
+    card.appendChild(meta);
 
-    if (item.error || item.candidates.length === 0) {
-      card.appendChild(el('div', 'thumb', item.error ? '받기 실패' : '후보 없음'));
-      card.appendChild(el('div', 'error', item.error ? item.error : '소개 상자에서 사진을 찾지 못했습니다'));
-
-      return card;
+    if (titleDiffers(item)) {
+      card.appendChild(el('div', 'warn', '문서 제목이 다릅니다: ' + item.title));
     }
 
-    var state = choice[item.id];
-    var badgeClass = item.confidence === 'high' ? 'badge-high' : 'badge-low';
-    var badgeText = item.confidence === 'high' ? '확신 높음' : '확신 낮음';
-    var meta = el('div', 'meta');
-    var badge = el('span', badgeClass, badgeText);
+    if (!hasImage(item)) {
+      card.appendChild(el('div', 'thumb', item.error ? '받기 실패' : '후보 없음'));
+      card.appendChild(el('div', 'error', item.error ? item.error : '소개 상자에서 사진을 찾지 못했습니다'));
+    } else {
+      var badge = el('div', 'meta');
 
-    card.appendChild(el('div', 'thumb'));
-    meta.appendChild(badge);
-    card.appendChild(meta);
-    card.appendChild(el('div', 'cand-info'));
+      badge.appendChild(el('span', item.confidence === 'high' ? 'badge-high' : 'badge-low', item.confidence === 'high' ? '확신 높음' : '확신 낮음'));
+      card.appendChild(el('div', 'thumb'));
+      card.appendChild(badge);
+      card.appendChild(el('div', 'cand-info'));
 
-    var nameInput = el('input');
-
-    nameInput.type = 'text';
-    nameInput.value = state.name;
-    nameInput.oninput = function () { state.name = nameInput.value; };
-    card.appendChild(nameInput);
+      if (item.status !== 'exists-image') {
+        card.appendChild(makeField('파일명 (영문 소문자와 -)', state.file, function (value) { state.file = value; }));
+      }
+    }
 
     var cands = el('div', 'cands');
 
@@ -168,19 +210,25 @@
     });
 
     var row = el('div', 'row');
-    var toggle = el('button', '', '다른 후보');
     var excludeLabel = el('label');
     var excludeBox = el('input');
 
-    toggle.onclick = function () { cands.hidden = !cands.hidden; };
+    if (hasImage(item)) {
+      var toggle = el('button', '', '다른 후보');
+
+      toggle.onclick = function () { cands.hidden = !cands.hidden; };
+      row.appendChild(toggle);
+    }
+
     excludeBox.type = 'checkbox';
+    excludeBox.checked = state.excluded;
+    excludeBox.disabled = !usable(item);
     excludeBox.onchange = function () {
       state.excluded = excludeBox.checked;
       updateCard(card, item);
     };
     excludeLabel.appendChild(excludeBox);
     excludeLabel.appendChild(document.createTextNode('제외'));
-    row.appendChild(toggle);
     row.appendChild(excludeLabel);
     card.appendChild(row);
     card.appendChild(cands);
@@ -189,22 +237,27 @@
     return card;
   }
 
-  function usable(item) {
-    return !item.error && item.candidates.length > 0;
-  }
-
   function updateSummary() {
     var total = items.length;
-    var low = items.filter(function (item) { return !usable(item) || item.confidence !== 'high'; }).length;
+    var check = items.filter(needsCheck).length;
     var excluded = items.filter(function (item) { return !usable(item) || choice[item.id].excluded; }).length;
 
-    document.getElementById('summary').textContent = '전체 ' + total + '개 · 확인 필요 ' + low + '개 · 저장 제외 ' + excluded + '개 · 저장 ' + (total - excluded) + '개';
+    document.getElementById('summary').textContent = '전체 ' + total + '개 · 확인 필요 ' + check + '개 · 저장 제외 ' + excluded + '개 · 저장 ' + (total - excluded) + '개';
   }
 
-  function render() {
-    var low = items.filter(function (item) { return !usable(item) || item.confidence !== 'high'; });
-    var high = items.filter(function (item) { return usable(item) && item.confidence === 'high'; });
+  function renderTemplate(info) {
+    var line = document.getElementById('templates');
 
+    line.appendChild(el('b', '', info.template));
+    line.appendChild(document.createTextNode(' / 장르 ' + info.genre + ' · 캐릭터 ' + info.count + '명 · '));
+    line.appendChild(el('span', info.status === 'new' ? 'status-new' : 'status-exists', info.status === 'new' ? '새 템플릿' : '기존 템플릿에 추가'));
+  }
+
+  function render(info) {
+    var low = items.filter(needsCheck);
+    var high = items.filter(function (item) { return !needsCheck(item); });
+
+    renderTemplate(info);
     document.getElementById('lowTitle').textContent = '확인 필요 (' + low.length + ')';
     document.getElementById('highTitle').textContent = '확신 높음 (' + high.length + ')';
     low.forEach(function (item) { document.getElementById('lowGrid').appendChild(makeCard(item)); });
@@ -213,32 +266,47 @@
     updateSummary();
   }
 
-  function showResult(results) {
+  function showResult(report) {
     var box = document.getElementById('resultBox');
-    var saved = results.filter(function (result) { return !result.error; });
+    var list = el('ul');
+    var summary = el('ul');
+    var failed = report.results.filter(function (result) { return result.error; });
 
     box.textContent = '';
-    box.appendChild(el('h2', '', '저장 완료: ' + saved.length + '개'));
+    box.appendChild(el('h2', '', '저장 완료'));
+    report.results.forEach(function (result) {
+      var text = result.name + ' → ';
 
-    var list = el('ul');
-
-    results.forEach(function (result) {
-      var text = result.error ? result.title + ' : 실패 ' + result.error : result.title + ' → ' + result.file + ' (원본 ' + result.side + 'px)';
+      if (result.error) text += '실패 ' + result.error;
+      else if (result.skipped) text += '이미지가 이미 있어 건너뜀 (템플릿 연결만)';
+      else text += result.file + ' (원본 ' + result.side + 'px)';
 
       list.appendChild(el('li', result.error ? 'error' : '', text));
     });
     box.appendChild(list);
-    box.appendChild(el('p', 'meta', 'tools/output/ 에 저장했습니다. 이 창은 닫아도 됩니다.'));
+
+
+    summary.appendChild(el('li', '', '업로드 폴더에 복사: ' + report.copied + '개 (건너뜀 ' + report.skipped + '개, 실패 ' + failed.length + '개)'));
+
+    if (report.sqlFile) {
+      summary.appendChild(el('li', '', 'SQL 파일: ' + report.sqlFile));
+      summary.appendChild(el('li', report.dbOk ? 'badge-high' : 'error', '로컬 DB 실행: ' + (report.dbOk ? '성공' : '실패 ' + (report.dbError || ''))));
+    } else {
+      summary.appendChild(el('li', '', '넣을 캐릭터가 없어 SQL을 만들지 않았습니다'));
+    }
+
+    box.appendChild(summary);
+    box.appendChild(el('p', 'meta', 'output/ 에도 저장했습니다. 이 창은 닫아도 됩니다.'));
     document.getElementById('result').style.display = 'flex';
   }
 
   document.getElementById('saveButton').onclick = function () {
     var button = document.getElementById('saveButton');
     var picks = items.filter(function (item) { return usable(item) && !choice[item.id].excluded; }).map(function (item) {
-      return { id: item.id, candidate: choice[item.id].candidate, name: choice[item.id].name };
+      return { id: item.id, candidate: choice[item.id].candidate, file: choice[item.id].file };
     });
 
-    if (!confirm(picks.length + '개를 저장할까요?')) return;
+    if (!confirm(picks.length + '개를 저장하고 로컬 DB에 넣을까요?')) return;
 
     button.disabled = true;
     fetch('/api/save', { method: 'POST', body: JSON.stringify(picks) })
@@ -250,9 +318,9 @@
   fetch('/api/items')
     .then(function (response) { return response.json(); })
     .then(function (data) {
-      items = data;
-      items.forEach(function (item) { choice[item.id] = { candidate: 0, name: item.name, excluded: false }; });
-      render();
+      items = data.items;
+      items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: false }; });
+      render(data.template);
     });
 </script>
 </body>

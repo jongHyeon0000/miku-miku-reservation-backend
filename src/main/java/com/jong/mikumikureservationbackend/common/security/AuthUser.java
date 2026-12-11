@@ -13,17 +13,17 @@ public class AuthUser implements UserDetails, CredentialsContainer {
 
     private static final long serialVersionUID = 1L;
 
-    private static final List<GrantedAuthority> AUTHORITIES =
-            Collections.<GrantedAuthority>singletonList(new SimpleGrantedAuthority("ROLE_USER"));
-
     private final Long userId;
     private final String loginId;
     private String passwordHash;
+    private final List<GrantedAuthority> authorities;
 
-    public AuthUser(Long userId, String loginId, String passwordHash) {
+    // hasRole("ADMIN")은 "ROLE_" 접두사가 붙은 권한만 찾는다 (users.role = ADMIN → ROLE_ADMIN)
+    public AuthUser(Long userId, String loginId, String passwordHash, String role) {
         this.userId = userId;
         this.loginId = loginId;
         this.passwordHash = passwordHash;
+        this.authorities = Collections.<GrantedAuthority>singletonList(new SimpleGrantedAuthority("ROLE_" + role));
     }
 
     public Long getUserId() {
@@ -32,7 +32,7 @@ public class AuthUser implements UserDetails, CredentialsContainer {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return AUTHORITIES;
+        return authorities;
     }
 
     @Override

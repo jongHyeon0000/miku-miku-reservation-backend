@@ -24,7 +24,7 @@ public class AuthUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("사용자를 찾을 수 없습니다");
         }
 
-        return new AuthUser(user.getUserId(), user.getLoginId(), user.getPasswordHash());
+        return new AuthUser(user.getUserId(), user.getLoginId(), user.getPasswordHash(), user.getRole());
     }
 
     public AuthUser loadUserById(Long userId) throws UsernameNotFoundException {
@@ -34,6 +34,6 @@ public class AuthUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("사용자를 찾을 수 없습니다");
         }
 
-        return new AuthUser(user.getUserId(), user.getLoginId(), null);
+        return new AuthUser(user.getUserId(), user.getLoginId(), null, user.getRole());
     }
 }

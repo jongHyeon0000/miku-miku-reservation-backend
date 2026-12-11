@@ -1,0 +1,20 @@
+{
+  "template": "스텔라이브",
+  "genre": "스텔라이브",
+  "characters": [
+    { "name": "아야츠노 유니", "url": "https://namu.wiki/w/아야츠노 유니" },
+    { "name": "사키하네 후야", "url": "https://namu.wiki/w/사키하네 후야" },
+    { "name": "시라유키 히나", "url": "https://namu.wiki/w/시라유키 히나" },
+    { "name": "네네코 마시로", "url": "https://namu.wiki/w/네네코 마시로" },
+    { "name": "아카네 리제", "url": "https://namu.wiki/w/아카네 리제" },
+    { "name": "아라하시 타비", "url": "https://namu.wiki/w/아라하시 타비" },
+    { "name": "텐코 시부키", "url": "https://namu.wiki/w/텐코 시부키" },
+    { "name": "아오쿠모 린", "url": "https://namu.wiki/w/아오쿠모 린" },
+    { "name": "하나코 나나", "url": "https://namu.wiki/w/하나코 나나" },
+    { "name": "유즈하 리코", "url": "https://namu.wiki/w/유즈하 리코" },
+    { "name": "시즈키 토아", "url": "https://namu.wiki/w/시즈키 토아" },
+    { "name": "코가네 랑", "url": "https://namu.wiki/w/코가네 랑" },
+    { "name": "하나요 히요리", "url": "https://namu.wiki/w/하나요 히요리" },
+    { "name": "토키노 메리", "url": "https://namu.wiki/w/토키노 메리" }
+  ]
+}
