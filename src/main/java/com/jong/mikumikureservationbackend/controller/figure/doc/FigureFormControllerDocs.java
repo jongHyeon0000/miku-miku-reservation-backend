@@ -18,6 +18,7 @@ public interface FigureFormControllerDocs {
                     + "| `types` | 종류 > 하위 종류 |\n"
                     + "| `series` | 시리즈 그룹 > 시리즈 |\n"
                     + "| `genres` | 장르 > 캐릭터 |\n"
-                    + "| `makers` | 제조사 > 하위 제조사 |")
+                    + "| `makers` | 제조사 > 하위 제조사 |\n\n"
+                    + "상위, 하위 모두 `isDefault`가 있다. `기타 > 기타`는 isDefault인 상위 안의 isDefault인 하위다. isDefault인 항목은 각 목록 맨 뒤에 온다.")
     ApiResponse<FigureFormOptionsResponseVO> getOptions();
 }

@@ -3,17 +3,17 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.shop.ShopMapper">
 
     <select id="selectAll" resultType="ShopVO">
-        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.description, e.url, e.created_at, e.updated_at,
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop e
         JOIN user_shop_map u ON u.shop_id = e.shop_id
         LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP' AND t.target_id = e.shop_id
         WHERE u.user_id = #{userId}
-        ORDER BY e.shop_id
+        ORDER BY e.is_default, e.shop_id
     </select>
 
     <select id="selectPage" resultType="ShopVO">
-        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.description, e.url, e.created_at, e.updated_at,
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop e
         JOIN user_shop_map u ON u.shop_id = e.shop_id
@@ -22,7 +22,7 @@
         <if test="groupId != null">
             AND e.shop_group_id = #{groupId}
         </if>
-        ORDER BY (e.name = #{defaultName}), e.shop_id
+        ORDER BY e.is_default, e.shop_id
         LIMIT #{size} OFFSET #{offset}
     </select>
 
@@ -37,7 +37,7 @@
     </select>
 
     <select id="selectById" resultType="ShopVO">
-        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.description, e.url, e.created_at, e.updated_at,
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop e
         JOIN user_shop_map u ON u.shop_id = e.shop_id
@@ -59,7 +59,7 @@
         SELECT #{userId}, c.shop_id
         FROM shop c
         JOIN shop_group p ON p.shop_group_id = c.shop_group_id
-        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
+        WHERE p.is_default = 1 AND c.is_default = 1
     </insert>
 
     <!-- 내 목록에서만 뺀다 (마스터는 남는다) -->
@@ -68,12 +68,12 @@
         WHERE user_id = #{userId} AND shop_id = #{shopId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
+    <!-- 상품을 옮겨 갈 기본 항목: 기본 상위 아래의 기본 하위, 즉 기타 > 기타 (마스터에 하나) -->
     <select id="selectDefaultId" resultType="long">
         SELECT c.shop_id
         FROM shop c
         JOIN shop_group p ON p.shop_group_id = c.shop_group_id
-        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
+        WHERE p.is_default = 1 AND c.is_default = 1
     </select>
 
     <!-- 이 하위를 쓰는 상품의 수 -->
@@ -90,7 +90,7 @@
     </update>
 
     <select id="selectByIds" resultType="ShopVO">
-        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default
         FROM shop e
         JOIN user_shop_map u ON u.shop_id = e.shop_id
         WHERE u.user_id = #{userId}

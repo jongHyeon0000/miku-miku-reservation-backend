@@ -31,9 +31,13 @@ public class MakerVO {
     @Schema(description = "상위 제조사", example = "1")
     private Long groupId;
 
-    /** 제조사 하위명 (세가, 기타 등) */
-    @Schema(description = "제조사 하위명 (세가, 기타 등)", example = "세가(SEGA)", requiredMode = Schema.RequiredMode.REQUIRED)
+    /** 제조사 하위명 (세가, 피규어 기타 등) */
+    @Schema(description = "제조사 하위명 (세가, 피규어 기타 등)", example = "세가(SEGA)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
+
+    /** 기본 항목(상위의 기타) 여부 */
+    @Schema(description = "기본 항목(상위의 기타) 여부. true면 삭제할 수 없고 목록 맨 뒤에 온다 (조회 응답에서만 나온다)", example = "false")
+    private Boolean isDefault;
 
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")

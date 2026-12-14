@@ -13,11 +13,11 @@ public interface SeriesGroupMapper {
 
     SeriesGroupVO selectById(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
-    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    int insertDefault(@Param("userId") Long userId);
 
     int delete(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
-    Long selectDefaultChildId(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    Long selectDefaultChildId(@Param("userId") Long userId);
 
     int countUsage(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 

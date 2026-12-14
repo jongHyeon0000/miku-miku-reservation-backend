@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.genre.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -29,10 +27,6 @@ public class GenreCharacterGroupServiceImpl implements GenreCharacterGroupServic
     public List<GenreCharacterGroupVO> getTree(Long userId) {
         List<GenreCharacterGroupVO> parents = genreCharacterGroupMapper.selectAll(userId);
         List<GenreCharacterVO> children = genreCharacterMapper.selectAll(userId);
-
-        // 아무 카테고리에도 해당되지 않는 미분류(기타)는 항상 맨 뒤로 보낸다(안정 정렬이라 나머지는 생성 순 유지)
-        parents.sort(Comparator.comparing(p -> CategoryConstant.DEFAULT_NAME.equals(p.getName())));
-        children.sort(Comparator.comparing(c -> CategoryConstant.DEFAULT_NAME.equals(c.getName())));
 
         for (GenreCharacterGroupVO parent : parents) {
             List<GenreCharacterVO> own = new ArrayList<>();
@@ -54,11 +48,11 @@ public class GenreCharacterGroupServiceImpl implements GenreCharacterGroupServic
     public void delete(Long userId, Long genreCharacterGroupId) {
         GenreCharacterGroupVO parent = find(userId, genreCharacterGroupId);
 
-        if (CategoryConstant.DEFAULT_NAME.equals(parent.getName())) {
+        if (Boolean.TRUE.equals(parent.getIsDefault())) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 
-        Long fallbackId = genreCharacterGroupMapper.selectDefaultChildId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = genreCharacterGroupMapper.selectDefaultChildId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);

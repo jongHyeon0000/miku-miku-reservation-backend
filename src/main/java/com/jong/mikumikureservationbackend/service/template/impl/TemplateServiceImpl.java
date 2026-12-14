@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.template.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
@@ -131,10 +130,10 @@ public class TemplateServiceImpl implements TemplateService {
     }
 
     /* 가져오기는 복사가 아니라 템플릿에 든 마스터 항목을 내 목록에 연결하는 것이다.
-       상위가 있는 종류는 순서가 같다: 상위 연결 → 상위의 기본 하위(기타) 연결 → 제외 목록 → 없는 하위 연결 */
+       상위가 있는 종류는 순서가 같다: 상위 연결 → 상위의 기본 하위({상위명} 기타) 연결 → 제외 목록 → 없는 하위 연결 */
     private TemplateImportResponseVO importShop(Long userId, Long templateId) {
         templateShopMapper.insertGroups(userId, templateId);
-        templateShopMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+        templateShopMapper.insertDefaultItems(userId, templateId);
 
         int skippedCount = templateShopMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateShopMapper.insertItems(userId, templateId);
@@ -144,7 +143,7 @@ public class TemplateServiceImpl implements TemplateService {
 
     private TemplateImportResponseVO importFigureType(Long userId, Long templateId) {
         templateFigureTypeMapper.insertGroups(userId, templateId);
-        templateFigureTypeMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+        templateFigureTypeMapper.insertDefaultItems(userId, templateId);
 
         int skippedCount = templateFigureTypeMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateFigureTypeMapper.insertItems(userId, templateId);
@@ -154,7 +153,7 @@ public class TemplateServiceImpl implements TemplateService {
 
     private TemplateImportResponseVO importSeries(Long userId, Long templateId) {
         templateSeriesMapper.insertGroups(userId, templateId);
-        templateSeriesMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+        templateSeriesMapper.insertDefaultItems(userId, templateId);
 
         int skippedCount = templateSeriesMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateSeriesMapper.insertItems(userId, templateId);
@@ -164,7 +163,7 @@ public class TemplateServiceImpl implements TemplateService {
 
     private TemplateImportResponseVO importGenreCharacter(Long userId, Long templateId) {
         templateGenreCharacterMapper.insertGroups(userId, templateId);
-        templateGenreCharacterMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+        templateGenreCharacterMapper.insertDefaultItems(userId, templateId);
 
         int skippedCount = templateGenreCharacterMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateGenreCharacterMapper.insertItems(userId, templateId);
@@ -174,7 +173,7 @@ public class TemplateServiceImpl implements TemplateService {
 
     private TemplateImportResponseVO importMaker(Long userId, Long templateId) {
         templateMakerMapper.insertGroups(userId, templateId);
-        templateMakerMapper.insertDefaultItems(userId, templateId, CategoryConstant.DEFAULT_NAME);
+        templateMakerMapper.insertDefaultItems(userId, templateId);
 
         int skippedCount = templateMakerMapper.selectSkipped(userId, templateId).size();
         int addedCount = templateMakerMapper.insertItems(userId, templateId);

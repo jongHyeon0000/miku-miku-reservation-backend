@@ -1,0 +1,384 @@
+{
+  "template": "전체 시리즈",
+  "source": "https://stellfesta.vercel.app/ 원문 제목 그대로(굿즈가 있는 행사, 재판매 제외, 온라인 판매·MD 2차 판매는 원래 행사에 합침). 사진은 thumbs/events/{slug}/poster-800.webp 가운데 정사각형",
+  "groups": [
+    {
+      "template": "하츠네 미쿠(初音ミク)",
+      "series": [
+        {
+          "name": "유키미쿠(雪ミク)",
+          "slug": ""
+        },
+        {
+          "name": "레이싱미쿠(レーシングミク)",
+          "slug": ""
+        },
+        {
+          "name": "사쿠라미쿠(桜ミク)",
+          "slug": ""
+        },
+        {
+          "name": "매지컬미라이(マジカルミライ)",
+          "slug": ""
+        },
+        {
+          "name": "미쿠 엑스포(MIKU EXPO)",
+          "slug": ""
+        }
+      ]
+    },
+    {
+      "template": "스텔라이브(StelLive)",
+      "series": [
+        {
+          "name": "2026 시즈키 토아 생일 굿즈",
+          "slug": "birthday-toa-2026"
+        },
+        {
+          "name": "스텔라이브 2026 크리스마스 한정 굿즈 <Our Little Christmas>",
+          "slug": "our-little-christmas-2026"
+        },
+        {
+          "name": "스텔라이브 파스텔 7기 공식 멤버십 카드",
+          "slug": "pastel-7th-membership-card-2026"
+        },
+        {
+          "name": "2026 STELLIVE POP-UP <STELLA MODE:ON>",
+          "slug": "stella-mode-on-popup-2026"
+        },
+        {
+          "name": "2026 아카네 리제 생일 굿즈",
+          "slug": "birthday-lize-2026"
+        },
+        {
+          "name": "스텔라이브 에버리스 1주년 아크릴 스탠드",
+          "slug": "everys-1st-anniversary"
+        },
+        {
+          "name": "2026 아라하시 타비 생일 굿즈",
+          "slug": "birthday-tabi-2026"
+        },
+        {
+          "name": "STELLIVE 여름 신의상 공개 기념 아크릴 스탠드",
+          "slug": "summer-outfits-acrylic-stand-2026"
+        },
+        {
+          "name": "2026 하나코 나나 생일 굿즈",
+          "slug": "birthday-nana-2026"
+        },
+        {
+          "name": "스텔라이브 파스텔 6기 멤버십 키트",
+          "slug": "pastel-6th-membership-kit-2026"
+        },
+        {
+          "name": "AKANE LIZE : OVT. FIRST SOLO CONCERT",
+          "slug": "akane-lize-1st-concert-ovt"
+        },
+        {
+          "name": "2026 사키하네 후야 생일 굿즈",
+          "slug": "birthday-fuya-2026"
+        },
+        {
+          "name": "SIX STAR STELLIVE 팝업스토어",
+          "slug": "six-star-stellive-popup-2026"
+        },
+        {
+          "name": "STELLIVE × Pulsar 콜라보 마우스",
+          "slug": "pulsar-stellive-x2-2026"
+        },
+        {
+          "name": "에버리스(Everys) × 버터와플 콜라보",
+          "slug": "everys-butterwaffle-2026"
+        },
+        {
+          "name": "2026 아야츠노 유니 생일 굿즈",
+          "slug": "birthday-yuni-2026"
+        },
+        {
+          "name": "STAR TRAIL 발매 기념 1:1 영상통화 팬사인회",
+          "slug": "star-trail-fansign-2026"
+        },
+        {
+          "name": "STELLIVE 1st EP 「STAR TRAIL」 발매",
+          "slug": "ep-star-trail-2026"
+        },
+        {
+          "name": "2026 아오쿠모 린 생일 굿즈",
+          "slug": "birthday-rin-2026"
+        },
+        {
+          "name": "스텔라이브 카카오톡 이모티콘 (에버리스·유니버스·클리셰)",
+          "slug": "stellive-kakao-emoticon-2026"
+        },
+        {
+          "name": "2026 유즈하 리코 생일 굿즈",
+          "slug": "birthday-riko-2026"
+        },
+        {
+          "name": "2026 텐코 시부키 생일 굿즈",
+          "slug": "birthday-shibuki-2026"
+        },
+        {
+          "name": "2026 네네코 마시로 생일 굿즈",
+          "slug": "birthday-mashiro-2026"
+        },
+        {
+          "name": "STELLIVE 2026 Valentine's Day 한정 굿즈",
+          "slug": "valentine-goods-2026"
+        },
+        {
+          "name": "STELLIVE TIME TRAVEL : TERMINAL 5 팝업스토어",
+          "slug": "time-travel-terminal5-popup-2026"
+        },
+        {
+          "name": "스텔라이브 파스텔 5기 멤버십 키트",
+          "slug": "pastel-5th-membership-kit-2026"
+        },
+        {
+          "name": "2026 시라유키 히나 생일 굿즈",
+          "slug": "birthday-hina-2026"
+        },
+        {
+          "name": "스텔라이브 클리셰 X 크라운제과 화이트하임·초코하임 콜라보",
+          "slug": "crown-heim-cliche-2025"
+        },
+        {
+          "name": "STELLIVE 3rd Anniversary 한정 굿즈",
+          "slug": "stellive-3rd-anniversary-goods"
+        },
+        {
+          "name": "2025 THE 1ST STELLIVE FESTIVAL [ STAR TRAIL ]",
+          "slug": "stellive-festival-star-trail-2025"
+        },
+        {
+          "name": "2025 AGF x 스텔라이브 부스 (애니플러스 MD)",
+          "slug": "agf-2025-stellive-aniplus-goods"
+        },
+        {
+          "name": "스텔라이브 2026 캘린더",
+          "slug": "stellive-2026-calendar"
+        },
+        {
+          "name": "아야츠노 유니 1st EP 「슈퍼삐질게하는법」 발매",
+          "slug": "yuni-ep-supajil-2025"
+        },
+        {
+          "name": "스텔라이브 클리셰 X 갤럭시 스토어 콜라보 패키지",
+          "slug": "galaxy-cliche-2025"
+        },
+        {
+          "name": "2025 아카네 리제 생일 굿즈",
+          "slug": "birthday-lize-2025"
+        },
+        {
+          "name": "스텔라이브 유니버스 X 크라운제과 쿠크다스 콜라보",
+          "slug": "crown-kukudas-universe-2025"
+        },
+        {
+          "name": "2025 아라하시 타비 생일 굿즈",
+          "slug": "birthday-tabi-2025"
+        },
+        {
+          "name": "2025 하나코 나나 생일 굿즈",
+          "slug": "birthday-nana-2025"
+        },
+        {
+          "name": "스텔라이브 파스텔 4기 멤버십 키트",
+          "slug": "pastel-4th-membership-kit-2025"
+        },
+        {
+          "name": "STELLIVE SUMMER GOODS 2025",
+          "slug": "summer-goods-2025"
+        },
+        {
+          "name": "【Stellive Cliché X ANIPLUS】 콜라보 카페",
+          "slug": "cliche-aniplus-cafe-2025"
+        },
+        {
+          "name": "SW(Swagkeys) X StelLive 아라하시 타비 콜라보",
+          "slug": "swagkeys-arahashi-tabi-collab-2025"
+        },
+        {
+          "name": "스텔라이브 X 애니메이트 FAIR & ONLY SHOP (2025)",
+          "slug": "animate-fair-2025"
+        },
+        {
+          "name": "2025 아야츠노 유니 생일 굿즈",
+          "slug": "birthday-yuni-2025"
+        },
+        {
+          "name": "스텔라이브 클리셰 1주년 아크릴 스탠드",
+          "slug": "cliche-1st-anniversary"
+        },
+        {
+          "name": "2025 STELLIVE POP-UP <봄빛데이트>",
+          "slug": "spring-date-popup-2025"
+        },
+        {
+          "name": "2025 아오쿠모 린 생일 굿즈",
+          "slug": "birthday-rin-2025"
+        },
+        {
+          "name": "[STELLIVE x TUNE] 멤버십 4기 팝업스토어",
+          "slug": "tune-membership4-popup-2025"
+        },
+        {
+          "name": "2025 유즈하 리코 생일 굿즈",
+          "slug": "birthday-riko-2025"
+        },
+        {
+          "name": "2025 텐코 시부키 생일 굿즈",
+          "slug": "birthday-shibuki-2025"
+        },
+        {
+          "name": "STELLIVE 화이트데이 기념 아크릴 키링 (2025)",
+          "slug": "white-day-keyring-2025"
+        },
+        {
+          "name": "2025 네네코 마시로 생일 굿즈",
+          "slug": "birthday-mashiro-2025"
+        },
+        {
+          "name": "스텔라이브 2025 설 굿즈 (한복 기념 아크릴 스탠드 + 설 보이스팩)",
+          "slug": "seollal-goods-2025"
+        },
+        {
+          "name": "2025 시라유키 히나 생일 굿즈",
+          "slug": "birthday-hina-2025"
+        },
+        {
+          "name": "스텔라이브 파스텔 3기 멤버십 키트",
+          "slug": "pastel-3rd-membership-kit-2024"
+        },
+        {
+          "name": "아야츠노 유니 1st solo concert 『Christmas On The Merry Go Round』",
+          "slug": "ayatsuno-yuni-1st-concert-2024"
+        },
+        {
+          "name": "스텔라이브 2025 캘린더",
+          "slug": "stellive-2025-calendar"
+        },
+        {
+          "name": "[스텔라이브X컴퓨존] 아야츠노 유니 스페셜 에디션 PC",
+          "slug": "compuzone-yuni-pc-2024"
+        },
+        {
+          "name": "【Stellive Universe X ANIPLUS】 콜라보 카페",
+          "slug": "universe-aniplus-cafe-2024"
+        },
+        {
+          "name": "2024 아카네 리제 생일 굿즈",
+          "slug": "birthday-lize-2024"
+        },
+        {
+          "name": "스텔라이브 공식 팬북 (01 MYSTIC / 02 UNIVERSE)",
+          "slug": "official-fanbook-2024"
+        },
+        {
+          "name": "2024 아라하시 타비 생일 굿즈",
+          "slug": "birthday-tabi-2024"
+        },
+        {
+          "name": "스텔라이브 멤버십 여권 (파스텔 3기 스토어 · 리뉴얼 여권)",
+          "slug": "stellive-membership-passport-2024"
+        },
+        {
+          "name": "스텔라이브 아티산 키캡 (STELLIVE × OGQ)",
+          "slug": "stellive-artisan-keycap-2024"
+        },
+        {
+          "name": "스텔라이브 X 애니메이트 여름 바캉스 FAIR & ONLY SHOP",
+          "slug": "animate-summer-2024"
+        },
+        {
+          "name": "2024 하나코 나나 생일 굿즈",
+          "slug": "birthday-nana-2024"
+        },
+        {
+          "name": "스텔라이브 유니버스 1주년 아크릴 스탠드",
+          "slug": "universe-1st-anniversary"
+        },
+        {
+          "name": "2024 아야츠노 유니 생일 굿즈",
+          "slug": "birthday-yuni-2024"
+        },
+        {
+          "name": "「Stars Align」 굿즈",
+          "slug": "stars-align-goods-2024"
+        },
+        {
+          "name": "「Dear My Fairy」 굿즈 (시라유키 히나 × 네네코 마시로)",
+          "slug": "dear-my-fairy-goods"
+        },
+        {
+          "name": "「Hit On Shot」 굿즈 (아이리 칸나 × 아카네 리제)",
+          "slug": "hit-on-shot-goods"
+        },
+        {
+          "name": "아이리 칸나 1st 콘서트 [KANNA] X WATCHA VOD",
+          "slug": "kanna-concert-watcha-2024"
+        },
+        {
+          "name": "STELLIVE x THE HYUNDAI 팝업스토어 <Milky Way>",
+          "slug": "milky-way-popup-2024"
+        },
+        {
+          "name": "2024 네네코 마시로 생일 굿즈",
+          "slug": "birthday-mashiro-2024"
+        },
+        {
+          "name": "스텔라이브 파스텔 2기 멤버십 스토어 (웰컴 키트 · 여권)",
+          "slug": "pastel-2nd-membership-kit-2024"
+        },
+        {
+          "name": "스텔라이브 미스틱 1주년",
+          "slug": "mystic-1st-anniversary"
+        },
+        {
+          "name": "2024 시라유키 히나 생일 굿즈",
+          "slug": "birthday-hina-2024"
+        },
+        {
+          "name": "스텔라이브 2023 크리스마스",
+          "slug": "christmas-2023"
+        },
+        {
+          "name": "2023 AGF x 스텔라이브 공식 부스 (윈터 굿즈)",
+          "slug": "agf-winter-booth-2023"
+        },
+        {
+          "name": "2023 아이리 칸나 생일 굿즈",
+          "slug": "birthday-kanna-2023"
+        },
+        {
+          "name": "스텔라이브 2024 캘린더",
+          "slug": "stellive-2024-calendar"
+        },
+        {
+          "name": "2023 아카네 리제 생일 굿즈",
+          "slug": "birthday-lize-2023"
+        },
+        {
+          "name": "Stellive Mystic X ANIPLUS 콜라보 카페",
+          "slug": "mystic-aniplus-cafe-2023"
+        },
+        {
+          "name": "2023 아라하시 타비 생일 굿즈",
+          "slug": "birthday-tabi-2023"
+        },
+        {
+          "name": "2023 서울코믹월드 x 스텔라이브 공식 부스 (썸머 굿즈)",
+          "slug": "scw-summer-booth-2023"
+        },
+        {
+          "name": "2023 아야츠노 유니 생일 굿즈",
+          "slug": "birthday-yuni-2023"
+        },
+        {
+          "name": "화이트데이 기념굿즈 (2023)",
+          "slug": "white-day-2023"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.auth.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.EmailVerificationPurpose;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
@@ -262,17 +261,15 @@ public class AuthServiceImpl implements AuthService {
 
     /* 분류는 전역 마스터라 새로 만들지 않고, 기본 항목(기타)을 내 목록에 연결만 한다 */
     private void createDefaultCategories(Long userId) {
-        String name = CategoryConstant.DEFAULT_NAME;
-
-        shopGroupMapper.insertDefault(userId, name);
-        shopMapper.insertDefault(userId, name);
-        figureTypeGroupMapper.insertDefault(userId, name);
-        figureTypeMapper.insertDefault(userId, name);
-        seriesGroupMapper.insertDefault(userId, name);
-        seriesMapper.insertDefault(userId, name);
-        genreCharacterGroupMapper.insertDefault(userId, name);
-        genreCharacterMapper.insertDefault(userId, name);
-        makerGroupMapper.insertDefault(userId, name);
-        makerMapper.insertDefault(userId, name);
+        shopGroupMapper.insertDefault(userId);
+        shopMapper.insertDefault(userId);
+        figureTypeGroupMapper.insertDefault(userId);
+        figureTypeMapper.insertDefault(userId);
+        seriesGroupMapper.insertDefault(userId);
+        seriesMapper.insertDefault(userId);
+        genreCharacterGroupMapper.insertDefault(userId);
+        genreCharacterMapper.insertDefault(userId);
+        makerGroupMapper.insertDefault(userId);
+        makerMapper.insertDefault(userId);
     }
 }

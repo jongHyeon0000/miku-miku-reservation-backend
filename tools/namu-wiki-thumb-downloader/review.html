@@ -56,7 +56,7 @@
   .warn { color: var(--bad); font-size: 0.8rem; }
   .templates { padding: 0.75rem 1.25rem 0; font-size: 0.9rem; color: var(--sub); }
   .templates b { color: var(--text); }
-  /* 로고(제조사)는 자르지 않고 전체를 보여 준다 (저장할 때도 자르지 않는다) */
+  /* 로고(제조사, 판매처)는 자르지 않고 전체를 보여 준다 (저장할 때도 자르지 않는다) */
   .logo .thumb img, .logo .cand img { object-fit: contain; }
 </style>
 </head>
@@ -329,7 +329,7 @@
     .then(function (data) {
       items = data.items;
       UNIT = data.template.unit || '캐릭터';
-      document.body.classList.toggle('logo', UNIT === '제조사');
+      document.body.classList.toggle('logo', UNIT === '제조사' || UNIT === '판매처');
       /* 이미 사진이 있는 항목은 기본으로 제외(그대로 둠). 제외를 풀면 고른 사진으로 교체한다 */
       items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: item.status === 'exists-image' }; });
       render(data.template);

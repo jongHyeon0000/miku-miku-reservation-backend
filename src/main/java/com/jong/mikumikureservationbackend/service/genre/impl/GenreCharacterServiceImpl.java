@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.genre.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterGroupMapper;
@@ -35,7 +34,7 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
 
         long offset = (long) (page - 1) * size;
         long totalCount = genreCharacterMapper.countAll(userId, groupId);
-        List<GenreCharacterVO> items = genreCharacterMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
+        List<GenreCharacterVO> items = genreCharacterMapper.selectPage(userId, groupId, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
     }
@@ -45,14 +44,14 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
     public void delete(Long userId, Long genreCharacterId) {
         GenreCharacterVO child = find(userId, genreCharacterId);
 
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())) {
+        if (Boolean.TRUE.equals(child.getIsDefault())) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (genreCharacterMapper.countByParent(userId, child.getGroupId()) <= 1) {
             throw new BusinessException(GlobalExceptionCode.LAST_CHILD_CATEGORY);
         }
 
-        Long fallbackId = genreCharacterMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = genreCharacterMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
@@ -81,7 +80,7 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (GenreCharacterVO item : items) {
-            if (CategoryConstant.DEFAULT_NAME.equals(item.getName())) {
+            if (Boolean.TRUE.equals(item.getIsDefault())) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);
@@ -92,7 +91,7 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
             }
         }
 
-        Long fallbackId = genreCharacterMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = genreCharacterMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);

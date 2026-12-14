@@ -11,7 +11,7 @@ public interface GenreCharacterMapper {
 
     List<GenreCharacterVO> selectAll(@Param("userId") Long userId);
 
-    List<GenreCharacterVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("defaultName") String defaultName, @Param("offset") long offset, @Param("size") int size);
+    List<GenreCharacterVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("offset") long offset, @Param("size") int size);
 
     long countAll(@Param("userId") Long userId, @Param("groupId") Long groupId);
 
@@ -19,11 +19,11 @@ public interface GenreCharacterMapper {
 
     int countByParent(@Param("userId") Long userId, @Param("genreCharacterGroupId") Long genreCharacterGroupId);
 
-    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    int insertDefault(@Param("userId") Long userId);
 
     int delete(@Param("userId") Long userId, @Param("genreCharacterId") Long genreCharacterId);
 
-    Long selectDefaultId(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    Long selectDefaultId(@Param("userId") Long userId);
 
     int countUsage(@Param("userId") Long userId, @Param("genreCharacterId") Long genreCharacterId);
 

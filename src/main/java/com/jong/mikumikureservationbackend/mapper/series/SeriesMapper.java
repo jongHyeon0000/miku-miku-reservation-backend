@@ -11,7 +11,7 @@ public interface SeriesMapper {
 
     List<SeriesVO> selectAll(@Param("userId") Long userId);
 
-    List<SeriesVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("defaultName") String defaultName, @Param("offset") long offset, @Param("size") int size);
+    List<SeriesVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("offset") long offset, @Param("size") int size);
 
     long countAll(@Param("userId") Long userId, @Param("groupId") Long groupId);
 
@@ -19,11 +19,11 @@ public interface SeriesMapper {
 
     int countByParent(@Param("userId") Long userId, @Param("seriesGroupId") Long seriesGroupId);
 
-    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    int insertDefault(@Param("userId") Long userId);
 
     int delete(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 
-    Long selectDefaultId(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    Long selectDefaultId(@Param("userId") Long userId);
 
     int countUsage(@Param("userId") Long userId, @Param("seriesId") Long seriesId);
 

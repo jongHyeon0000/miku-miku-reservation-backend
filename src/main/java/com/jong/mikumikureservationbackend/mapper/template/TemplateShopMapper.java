@@ -18,7 +18,7 @@ public interface TemplateShopMapper {
 
     int insertGroups(@Param("userId") Long userId, @Param("templateId") Long templateId);
 
-    int insertDefaultItems(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("defaultName") String defaultName);
+    int insertDefaultItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
 
     int insertItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
 }

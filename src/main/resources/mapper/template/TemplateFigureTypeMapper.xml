@@ -46,13 +46,13 @@
           AND NOT EXISTS (SELECT 1 FROM user_figure_type_group_map u WHERE u.user_id = #{userId} AND u.figure_type_group_id = c.figure_type_group_id)
     </insert>
 
-    <!-- 2단계: 그 상위의 기본 하위(기타)도 내 목록에 연결한다 (상품을 옮겨 갈 곳) -->
+    <!-- 2단계: 그 상위의 기본 하위({상위명} 기타)도 내 목록에 연결한다 -->
     <insert id="insertDefaultItems">
         INSERT INTO user_figure_type_map (user_id, figure_type_id)
         SELECT DISTINCT #{userId}, d.figure_type_id
         FROM template_figure_type_map tm
         JOIN figure_type c ON c.figure_type_id = tm.figure_type_id
-        JOIN figure_type d ON d.figure_type_group_id = c.figure_type_group_id AND d.name = #{defaultName}
+        JOIN figure_type d ON d.figure_type_group_id = c.figure_type_group_id AND d.is_default = 1
         WHERE tm.template_id = #{templateId}
           AND NOT EXISTS (SELECT 1 FROM user_figure_type_map u WHERE u.user_id = #{userId} AND u.figure_type_id = d.figure_type_id)
     </insert>

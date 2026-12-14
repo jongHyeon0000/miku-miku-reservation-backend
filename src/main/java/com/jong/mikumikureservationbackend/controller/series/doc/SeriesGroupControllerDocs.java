@@ -15,15 +15,15 @@ public interface SeriesGroupControllerDocs {
 
     @Operation(
             summary = "시리즈 그룹 목록 조회, 하위 시리즈 중첩 (예: 굿스마일 라인업)",
-            description = "응답: id, userId, name, description, thumbnailUrl(없으면 생략), createdAt, updatedAt, children(시리즈 목록: id, userId, groupId, name, description, thumbnailUrl(없으면 생략), createdAt, updatedAt)")
+            description = "응답: id, userId, name, isDefault, description, thumbnailUrl(없으면 생략), createdAt, updatedAt, children(시리즈 목록: id, userId, groupId, name, isDefault, description, thumbnailUrl(없으면 생략), createdAt, updatedAt). 상위, 하위 모두 isDefault가 true인 항목(기타)은 목록 맨 뒤")
     ApiResponse<List<SeriesGroupVO>> getTree();
 
     @Operation(
-            summary = "시리즈 그룹 삭제, 하위도 함께 삭제되고 쓰던 상품은 '기타'로 이동 (예: 굿스마일 라인업)",
+            summary = "시리즈 그룹 삭제, 하위도 함께 삭제되고 쓰던 상품은 '기타 > 기타'로 이동 (예: 굿스마일 라인업)",
             description = "응답: 성공 시 data 없음")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공 시 data 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "기타 삭제 불가"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "기본 항목(isDefault: true) 삭제 불가"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "대상 없음")
     })
     ApiResponse<Void> delete(

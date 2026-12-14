@@ -3,17 +3,17 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper">
 
     <select id="selectAll" resultType="ShopGroupVO">
-        SELECT e.shop_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.shop_group_id AS id, u.user_id, e.name, e.is_default, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop_group e
         JOIN user_shop_group_map u ON u.shop_group_id = e.shop_group_id
         LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP_GROUP' AND t.target_id = e.shop_group_id
         WHERE u.user_id = #{userId}
-        ORDER BY e.shop_group_id
+        ORDER BY e.is_default, e.shop_group_id
     </select>
 
     <select id="selectById" resultType="ShopGroupVO">
-        SELECT e.shop_group_id AS id, u.user_id, e.name, e.description, e.created_at, e.updated_at,
+        SELECT e.shop_group_id AS id, u.user_id, e.name, e.is_default, e.description, e.created_at, e.updated_at,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM shop_group e
         JOIN user_shop_group_map u ON u.shop_group_id = e.shop_group_id
@@ -26,7 +26,7 @@
         INSERT INTO user_shop_group_map (user_id, shop_group_id)
         SELECT #{userId}, shop_group_id
         FROM shop_group
-        WHERE name = #{defaultName}
+        WHERE is_default = 1
     </insert>
 
     <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
@@ -38,12 +38,12 @@
         WHERE u.user_id = #{userId} AND u.shop_group_id = #{shopGroupId}
     </delete>
 
-    <!-- 상품을 옮겨 갈 기본 항목: 이름이 기타인 상위 아래의 기타 하위 (마스터에 하나) -->
+    <!-- 상품을 옮겨 갈 기본 항목: 기본 상위 아래의 기본 하위, 즉 기타 > 기타 (마스터에 하나) -->
     <select id="selectDefaultChildId" resultType="long">
         SELECT c.shop_id
         FROM shop c
         JOIN shop_group p ON p.shop_group_id = c.shop_group_id
-        WHERE p.name = #{defaultName} AND c.name = #{defaultName}
+        WHERE p.is_default = 1 AND c.is_default = 1
     </select>
 
     <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->

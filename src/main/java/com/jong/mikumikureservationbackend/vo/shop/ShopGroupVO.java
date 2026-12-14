@@ -32,6 +32,10 @@ public class ShopGroupVO {
     @Schema(description = "채널명 (네이버 스토어, 일반 스토어)", example = "네이버 스토어", requiredMode = Schema.RequiredMode.REQUIRED)
     private String name;
 
+    /** 기본 항목(기타) 여부 */
+    @Schema(description = "기본 항목(기타) 여부. true면 삭제할 수 없고 목록 맨 뒤에 온다 (조회 응답에서만 나온다)", example = "false")
+    private Boolean isDefault;
+
     /** 설명 (일반 텍스트) */
     @Schema(description = "설명 (일반 텍스트)", example = "자유롭게 적는 설명")
     private String description;

@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.series.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.series.SeriesGroupMapper;
@@ -35,7 +34,7 @@ public class SeriesServiceImpl implements SeriesService {
 
         long offset = (long) (page - 1) * size;
         long totalCount = seriesMapper.countAll(userId, groupId);
-        List<SeriesVO> items = seriesMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
+        List<SeriesVO> items = seriesMapper.selectPage(userId, groupId, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
     }
@@ -45,14 +44,14 @@ public class SeriesServiceImpl implements SeriesService {
     public void delete(Long userId, Long seriesId) {
         SeriesVO child = find(userId, seriesId);
 
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())) {
+        if (Boolean.TRUE.equals(child.getIsDefault())) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (seriesMapper.countByParent(userId, child.getGroupId()) <= 1) {
             throw new BusinessException(GlobalExceptionCode.LAST_CHILD_CATEGORY);
         }
 
-        Long fallbackId = seriesMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = seriesMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
@@ -81,7 +80,7 @@ public class SeriesServiceImpl implements SeriesService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (SeriesVO item : items) {
-            if (CategoryConstant.DEFAULT_NAME.equals(item.getName())) {
+            if (Boolean.TRUE.equals(item.getIsDefault())) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);
@@ -92,7 +91,7 @@ public class SeriesServiceImpl implements SeriesService {
             }
         }
 
-        Long fallbackId = seriesMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = seriesMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);

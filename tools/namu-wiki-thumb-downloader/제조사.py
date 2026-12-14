@@ -144,6 +144,10 @@ def read_input(json_path):
             problems.append("묶음 이름이 비어 있거나 전체 템플릿, '" + base.DEFAULT_NAME + "'과 같습니다")
             continue
 
+        if base.name_key(base.default_child_name(group_template)) in [base.name_key(name) for name in group_names]:
+            problems.append(group_template + ": '" + base.default_child_name(group_template) + "'은 자동으로 만드는 기본 하위라 적지 않습니다")
+            continue
+
         missing = [name for name in group_names if base.name_key(name) not in seen]
 
         if not group_names or missing:
@@ -227,7 +231,7 @@ def write_sql(template, groups, names, images, saved_at):
             "-- ---------------------------------------------------------------- 상위 " + group["template"],
             "INSERT IGNORE INTO maker_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
             "SET @group_id = (SELECT maker_group_id FROM maker_group WHERE name = " + base.sql_text(group["template"]) + ");",
-            "INSERT IGNORE INTO maker (maker_group_id, name) VALUES (@group_id, " + base.sql_text(base.DEFAULT_NAME) + ");",
+            "INSERT IGNORE INTO maker (maker_group_id, name, is_default) VALUES (@group_id, " + base.sql_text(base.default_child_name(group["template"])) + ", 1);",
         ]
 
         if group_names:

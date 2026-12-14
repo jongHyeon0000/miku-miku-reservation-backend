@@ -13,11 +13,11 @@ public interface ShopGroupMapper {
 
     ShopGroupVO selectById(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
-    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    int insertDefault(@Param("userId") Long userId);
 
     int delete(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
-    Long selectDefaultChildId(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    Long selectDefaultChildId(@Param("userId") Long userId);
 
     int countUsage(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 

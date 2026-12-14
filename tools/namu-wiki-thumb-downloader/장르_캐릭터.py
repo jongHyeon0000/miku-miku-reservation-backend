@@ -392,6 +392,11 @@ def run_mysql(sql):
     return [line.split("\t") for line in result.stdout.splitlines() if line]
 
 
+def default_child_name(group_name):
+    # 상위마다 있는 기본 하위(is_default = 1)의 이름. 상위 '기타' 아래만 '기타'이고 그 밖은 '{상위명} 기타'
+    return group_name + " " + DEFAULT_NAME
+
+
 def read_input(json_path):
     # {"template": 이름, "genre": 장르, "characters": [{"name": 이름, "url": 나무위키 주소}]}
     try:
@@ -419,8 +424,8 @@ def read_input(json_path):
         name = normalize(character.get("name", ""))
         url = urllib.parse.unquote(normalize(character.get("url", "")))
 
-        if not name or name == DEFAULT_NAME:
-            problems.append("이름이 비어 있거나 '" + DEFAULT_NAME + "'인 캐릭터가 있습니다")
+        if not name or name == DEFAULT_NAME or name == default_child_name(genre):
+            problems.append("이름이 비어 있거나 '" + DEFAULT_NAME + "', '" + default_child_name(genre) + "'인 캐릭터가 있습니다")
             continue
 
         if not url.startswith(URL_PREFIX):
@@ -527,7 +532,7 @@ def write_sql(template, genre, names, images, saved_at):
         "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'GENRE_CHARACTER' AND name = " + sql_text(template) + ");",
         "INSERT IGNORE INTO genre_character_group (name) VALUES (" + sql_text(genre) + ");",
         "SET @group_id = (SELECT genre_character_group_id FROM genre_character_group WHERE name = " + sql_text(genre) + ");",
-        "INSERT IGNORE INTO genre_character (genre_character_group_id, name) VALUES (@group_id, " + sql_text(DEFAULT_NAME) + ");",
+        "INSERT IGNORE INTO genre_character (genre_character_group_id, name, is_default) VALUES (@group_id, " + sql_text(default_child_name(genre)) + ", 1);",
     ]
 
     if names:

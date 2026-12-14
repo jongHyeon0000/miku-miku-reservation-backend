@@ -11,7 +11,7 @@ public interface ShopMapper {
 
     List<ShopVO> selectAll(@Param("userId") Long userId);
 
-    List<ShopVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("defaultName") String defaultName, @Param("offset") long offset, @Param("size") int size);
+    List<ShopVO> selectPage(@Param("userId") Long userId, @Param("groupId") Long groupId, @Param("offset") long offset, @Param("size") int size);
 
     long countAll(@Param("userId") Long userId, @Param("groupId") Long groupId);
 
@@ -19,11 +19,11 @@ public interface ShopMapper {
 
     int countByParent(@Param("userId") Long userId, @Param("shopGroupId") Long shopGroupId);
 
-    int insertDefault(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    int insertDefault(@Param("userId") Long userId);
 
     int delete(@Param("userId") Long userId, @Param("shopId") Long shopId);
 
-    Long selectDefaultId(@Param("userId") Long userId, @Param("defaultName") String defaultName);
+    Long selectDefaultId(@Param("userId") Long userId);
 
     int countUsage(@Param("userId") Long userId, @Param("shopId") Long shopId);
 

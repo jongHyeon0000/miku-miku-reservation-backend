@@ -1,0 +1,56 @@
+{
+  "template": "전체 판매처",
+  "shops": [
+    { "name": "피규어프레소", "url": "https://namu.wiki/w/피규어프레소", "site": "https://www.figurepresso.com/", "file": "figurepresso" },
+    { "name": "코믹스아트", "url": "", "site": "https://www.comics-art.co.kr/", "file": "comics-art" },
+    { "name": "래빗츠컴퍼니", "url": "", "site": "https://rabbits.kr/", "file": "rabbits" },
+    { "name": "도키도키굿즈", "url": "", "site": "https://dokidokigoods.co.kr/", "file": "dokidokigoods" },
+    { "name": "피규어팜", "url": "", "site": "https://www.figurefarm.net/", "file": "figurefarm" },
+    { "name": "건담붐", "url": "", "site": "https://gundamboom.com/", "file": "gundamboom" },
+    { "name": "하비팩토리", "url": "https://namu.wiki/w/하비팩토리", "site": "https://hobbyfactory.kr/", "file": "hobbyfactory" },
+    { "name": "매니아하우스", "url": "", "site": "https://maniahouse.co.kr/", "file": "maniahouse" },
+    { "name": "히어로타임", "url": "", "site": "https://herotime.co.kr/", "file": "herotime" },
+    { "name": "겜우리", "url": "", "site": "https://www.gamewoori.com/", "file": "gamewoori" },
+
+    { "name": "굿스마일컴퍼니 by PW", "url": "https://namu.wiki/w/굿스마일 컴퍼니", "site": "https://smartstore.naver.com/gsc_korea_dt_pw", "file": "goodsmile-pw" },
+    { "name": "굿스마일컴퍼니 by BH", "url": "https://namu.wiki/w/굿스마일 컴퍼니", "site": "https://smartstore.naver.com/gsc_korea_dt_bh", "file": "goodsmile-bh" },
+    { "name": "굿스마일코리아", "url": "https://namu.wiki/w/굿스마일 컴퍼니", "site": "https://brand.naver.com/goodsmilekr", "file": "goodsmile-korea" },
+
+    { "name": "애니메이트", "url": "https://namu.wiki/w/애니메이트", "site": "https://www.animate-onlineshop.co.kr/", "file": "animate" },
+    { "name": "애니플러스샵", "url": "https://namu.wiki/w/애니플러스샵", "site": "https://shop.aniplustv.com/", "file": "aniplus-shop" },
+    { "name": "팬딩", "url": "https://namu.wiki/w/팬딩", "site": "https://fanding.kr/", "file": "fanding" },
+    { "name": "반다이남코몰", "url": "https://namu.wiki/w/반다이 남코 홀딩스", "site": "https://bnkrmall.co.kr/", "file": "bandainamco-mall" },
+    { "name": "건담베이스", "url": "https://namu.wiki/w/건담베이스", "site": "", "file": "gundam-base" },
+    { "name": "토이킹덤", "url": "https://namu.wiki/w/토이킹덤", "site": "", "file": "toy-kingdom" },
+
+    { "name": "아미아미(あみあみ)", "url": "https://namu.wiki/w/아미아미", "site": "https://www.amiami.com/", "file": "amiami" },
+    { "name": "굿스마일 온라인숍(GOODSMILE ONLINE SHOP)", "url": "https://namu.wiki/w/굿스마일 컴퍼니", "site": "https://goodsmileshop.com/", "file": "goodsmile-online-shop" },
+    { "name": "만다라케(まんだらけ)", "url": "https://namu.wiki/w/만다라케", "site": "https://www.mandarake.co.jp/", "file": "mandarake" },
+    { "name": "스루가야(駿河屋)", "url": "https://namu.wiki/w/스루가야", "site": "https://www.suruga-ya.jp/", "file": "suruga-ya" },
+    { "name": "하비서치(ホビーサーチ)", "url": "", "site": "https://www.1999.co.jp/", "file": "hobby-search" },
+    { "name": "아마존 재팬", "url": "https://namu.wiki/w/아마존 재팬", "site": "https://www.amazon.co.jp/", "file": "amazon-japan" },
+
+    { "name": "타오바오(淘宝)", "url": "https://namu.wiki/w/타오바오", "site": "https://www.taobao.com/", "file": "taobao" },
+    { "name": "알리익스프레스(AliExpress)", "url": "https://namu.wiki/w/알리익스프레스", "site": "https://www.aliexpress.com/", "file": "aliexpress" },
+
+    { "name": "번개장터", "url": "https://namu.wiki/w/번개장터", "site": "https://www.bunjang.co.kr/", "file": "bunjang" },
+    { "name": "당근", "url": "https://namu.wiki/w/당근(플랫폼)", "site": "https://www.daangn.com/", "file": "daangn" },
+    { "name": "중고나라", "url": "https://namu.wiki/w/중고나라", "site": "https://web.joongna.com/", "file": "joongna" },
+    { "name": "메루카리(メルカリ)", "url": "https://namu.wiki/w/메루카리", "site": "https://jp.mercari.com/", "file": "mercari" },
+
+    { "name": "서울코믹월드", "url": "https://namu.wiki/w/코믹월드", "site": "", "file": "seoul-comic-world" },
+    { "name": "부산코믹월드", "url": "https://namu.wiki/w/코믹월드", "site": "", "file": "busan-comic-world" },
+    { "name": "일러스타 페스", "url": "https://namu.wiki/w/일러스타 페스", "site": "", "file": "illustar-fes" },
+    { "name": "AGF(Anime X Game Festival)", "url": "https://namu.wiki/w/Anime X Game Festival", "site": "", "file": "agf" },
+    { "name": "팝업스토어", "url": "", "site": "", "file": "" }
+  ],
+  "groups": [
+    { "template": "국내 샵", "shops": ["피규어프레소", "코믹스아트", "래빗츠컴퍼니", "도키도키굿즈", "피규어팜", "건담붐", "하비팩토리", "매니아하우스", "히어로타임", "겜우리"] },
+    { "template": "네이버 스토어", "shops": ["굿스마일컴퍼니 by PW", "굿스마일컴퍼니 by BH", "굿스마일코리아"] },
+    { "template": "공식 매장", "shops": ["애니메이트", "애니플러스샵", "팬딩", "반다이남코몰", "건담베이스", "토이킹덤"] },
+    { "template": "일본 직구", "shops": ["아미아미(あみあみ)", "굿스마일 온라인숍(GOODSMILE ONLINE SHOP)", "만다라케(まんだらけ)", "스루가야(駿河屋)", "하비서치(ホビーサーチ)", "아마존 재팬"] },
+    { "template": "중국 직구", "shops": ["타오바오(淘宝)", "알리익스프레스(AliExpress)"] },
+    { "template": "중고 거래", "shops": ["번개장터", "당근", "중고나라", "메루카리(メルカリ)"] },
+    { "template": "행사·현장", "shops": ["서울코믹월드", "부산코믹월드", "일러스타 페스", "AGF(Anime X Game Festival)", "팝업스토어"] }
+  ]
+}

@@ -1,6 +1,5 @@
 package com.jong.mikumikureservationbackend.service.shop.impl;
 
-import com.jong.mikumikureservationbackend.common.constant.CategoryConstant;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.shop.ShopGroupMapper;
@@ -35,7 +34,7 @@ public class ShopServiceImpl implements ShopService {
 
         long offset = (long) (page - 1) * size;
         long totalCount = shopMapper.countAll(userId, groupId);
-        List<ShopVO> items = shopMapper.selectPage(userId, groupId, CategoryConstant.DEFAULT_NAME, offset, size);
+        List<ShopVO> items = shopMapper.selectPage(userId, groupId, offset, size);
 
         return new PageResponseVO<>(items, page, size, totalCount);
     }
@@ -45,14 +44,14 @@ public class ShopServiceImpl implements ShopService {
     public void delete(Long userId, Long shopId) {
         ShopVO child = find(userId, shopId);
 
-        if (CategoryConstant.DEFAULT_NAME.equals(child.getName())) {
+        if (Boolean.TRUE.equals(child.getIsDefault())) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (shopMapper.countByParent(userId, child.getGroupId()) <= 1) {
             throw new BusinessException(GlobalExceptionCode.LAST_CHILD_CATEGORY);
         }
 
-        Long fallbackId = shopMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = shopMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
@@ -80,7 +79,7 @@ public class ShopServiceImpl implements ShopService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (ShopVO item : items) {
-            if (CategoryConstant.DEFAULT_NAME.equals(item.getName())) {
+            if (Boolean.TRUE.equals(item.getIsDefault())) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);
@@ -91,7 +90,7 @@ public class ShopServiceImpl implements ShopService {
             }
         }
 
-        Long fallbackId = shopMapper.selectDefaultId(userId, CategoryConstant.DEFAULT_NAME);
+        Long fallbackId = shopMapper.selectDefaultId(userId);
 
         if (fallbackId == null) {
             throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);

@@ -46,13 +46,13 @@
           AND NOT EXISTS (SELECT 1 FROM user_maker_group_map u WHERE u.user_id = #{userId} AND u.maker_group_id = c.maker_group_id)
     </insert>
 
-    <!-- 2단계: 그 상위의 기본 하위(기타)도 내 목록에 연결한다 (상품을 옮겨 갈 곳) -->
+    <!-- 2단계: 그 상위의 기본 하위({상위명} 기타)도 내 목록에 연결한다 -->
     <insert id="insertDefaultItems">
         INSERT INTO user_maker_map (user_id, maker_id)
         SELECT DISTINCT #{userId}, d.maker_id
         FROM template_maker_map tm
         JOIN maker c ON c.maker_id = tm.maker_id
-        JOIN maker d ON d.maker_group_id = c.maker_group_id AND d.name = #{defaultName}
+        JOIN maker d ON d.maker_group_id = c.maker_group_id AND d.is_default = 1
         WHERE tm.template_id = #{templateId}
           AND NOT EXISTS (SELECT 1 FROM user_maker_map u WHERE u.user_id = #{userId} AND u.maker_id = d.maker_id)
     </insert>
