@@ -18,4 +18,7 @@ public interface TemplateService {
 
     /** 템플릿을 통째로 내 분류에 가져온다. 이미 있는 항목은 건너뛰고 나머지를 추가한다. 대상 규칙은 preview와 같다 */
     TemplateImportResponseVO importTemplate(Long userId, TemplateType templateType, Long templateId);
+
+    /** 템플릿에 든 항목 몇 개만(ids) 내 분류에 가져온다. 상위와 상위의 기본 기타는 통째 가져오기와 같이 연결한다. templateType이나 ids가 없으면 400, 그 종류의 템플릿에 없는 id가 하나라도 있으면 404(아무것도 가져오지 않음) */
+    TemplateImportResponseVO importItems(Long userId, TemplateType templateType, List<Long> ids);
 }

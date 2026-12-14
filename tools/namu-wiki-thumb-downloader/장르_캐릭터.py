@@ -336,24 +336,52 @@ def make_contain_png(source_path, target_path, work_dir):
     return MAX_SIDE
 
 
-def make_square_png(source_path, target_path):
+def make_top_square_png(source_path, target_path, work_dir, side):
+    # 크롬으로 정사각형(side)을 꽉 채우되 위쪽(얼굴)을 기준으로 그린다. sips -c는 --cropOffset을 무시하고 가운데를 자른다
+    page_path = work_dir / (source_path.name + ".top.html")
+    page_path.write_text(
+        "<!doctype html><html><body style='margin:0;background:transparent'>"
+        "<img src='" + source_path.name + "' style='display:block;width:" + str(side) + "px;height:" + str(side) + "px;"
+        "object-fit:cover;object-position:center top'>"
+        "</body></html>", encoding="utf-8")
+    target_path.unlink(missing_ok=True)
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
+                    "--user-data-dir=" + str(work_dir / "chrome-profile"),
+                    "--window-size=" + str(side) + "," + str(side), "--screenshot=" + str(target_path),
+                    page_path.as_uri()], capture_output=True, timeout=60)
+
+    if not target_path.exists():
+        raise RuntimeError("크롬으로 PNG를 그리지 못했습니다")
+
+
+def make_square_png(source_path, target_path, work_dir):
     subprocess.run(["sips", "-s", "format", "png", str(source_path), "--out", str(target_path)],
                    capture_output=True, check=True)
     width, height = sips_size(target_path)
+    side = min(width, height)
 
-    # 가로가 길면 가운데, 세로가 길면 위쪽(얼굴) 기준으로 자른다
+    # 세로가 길면 위쪽(얼굴) 기준, 가로가 길면 가운데 기준으로 자른다
+    if height > width:
+        converted_path = work_dir / (source_path.stem + "-converted.png")
+        shutil.move(str(target_path), str(converted_path))
+        make_top_square_png(converted_path, target_path, work_dir, min(side, MAX_SIDE))
+        return side
+
     if width > height:
         subprocess.run(["sips", "-c", str(height), str(height), str(target_path)], capture_output=True, check=True)
-    elif height > width:
-        subprocess.run(["sips", "-c", str(width), str(width), "--cropOffset", "0", "0", str(target_path)],
-                       capture_output=True, check=True)
-
-    side = min(width, height)
 
     if side > MAX_SIDE:
         subprocess.run(["sips", "-Z", str(MAX_SIDE), str(target_path)], capture_output=True, check=True)
 
     return side
+
+
+def make_png(source_path, target_path, work_dir, crop):
+    # 검토 화면의 자르기 버튼: 켜면 정사각형으로 자르고(make_square_png), 끄면(기본) 자르지 않고 투명 정사각형 가운데에 통째로 그린다. SVG는 sips가 못 열어서 항상 자르지 않는다
+    if crop and source_path.suffix != ".svg":
+        return make_square_png(source_path, target_path, work_dir)
+
+    return make_contain_png(source_path, target_path, work_dir)
 
 
 def unique_upload_name(sub_dir, name, taken, own=None):
@@ -629,8 +657,7 @@ class ReviewSession:
                 own = old.rsplit("/", 1)[-1] if old else None
                 name = unique_upload_name(IMAGE_SUB_DIR, to_slug(choice.get("file", "")) or "item-{:03d}".format(choice["id"] + 1), taken, own)
                 output_path = OUTPUT_DIR / (name + ".png")
-                # SVG는 sips가 못 열어서 크롬으로 그린다(자르지 않고 정사각형 가운데)
-                side = make_contain_png(source_path, output_path, self.work_dir) if source_path.suffix == ".svg" else make_square_png(source_path, output_path)
+                side = make_png(source_path, output_path, self.work_dir, choice.get("crop"))
                 upload_path = folder / output_path.name
                 shutil.copyfile(output_path, upload_path)
                 taken.add(name)

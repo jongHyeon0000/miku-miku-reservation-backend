@@ -305,7 +305,7 @@ class MakerReviewSession(base.ReviewSession):
                 own = old.rsplit("/", 1)[-1] if old else None
                 name = base.unique_upload_name(IMAGE_SUB_DIR, base.to_slug(choice.get("file", "")) or "maker-{:03d}".format(choice["id"] + 1), taken, own)
                 output_path = base.OUTPUT_DIR / (name + ".png")
-                side = base.make_contain_png(source_path, output_path, self.work_dir)
+                side = base.make_png(source_path, output_path, self.work_dir, choice.get("crop"))
                 upload_path = folder / output_path.name
                 shutil.copyfile(output_path, upload_path)
                 taken.add(name)

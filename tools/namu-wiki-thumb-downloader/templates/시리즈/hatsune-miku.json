@@ -1,0 +1,10 @@
+{
+  "template": "하츠네 미쿠(初音ミク)",
+  "series": [
+    { "name": "유키미쿠(雪ミク)", "url": "https://namu.wiki/w/유키미쿠", "file": "snow-miku" },
+    { "name": "레이싱미쿠(レーシングミク)", "url": "https://namu.wiki/w/레이싱 미쿠", "file": "racing-miku" },
+    { "name": "사쿠라미쿠(桜ミク)", "url": "", "file": "sakura-miku" },
+    { "name": "매지컬미라이(マジカルミライ)", "url": "https://namu.wiki/w/매지컬 미라이", "file": "magical-mirai" },
+    { "name": "미쿠 엑스포(MIKU EXPO)", "url": "https://namu.wiki/w/미쿠 엑스포", "file": "miku-expo" }
+  ]
+}

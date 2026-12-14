@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -77,29 +78,29 @@ public class TemplateServiceImpl implements TemplateService {
 
         switch (template.getTemplateType()) {
             case SHOP:
-                addCount = templateShopMapper.selectAddCount(userId, templateId);
-                added = templateShopMapper.selectAdded(userId, templateId);
-                skipped = templateShopMapper.selectSkipped(userId, templateId);
+                addCount = templateShopMapper.selectAddCount(userId, templateId, null);
+                added = templateShopMapper.selectAdded(userId, templateId, null);
+                skipped = templateShopMapper.selectSkipped(userId, templateId, null);
                 break;
             case PRODUCT_TYPE:
-                addCount = templateProductTypeMapper.selectAddCount(userId, templateId);
-                added = templateProductTypeMapper.selectAdded(userId, templateId);
-                skipped = templateProductTypeMapper.selectSkipped(userId, templateId);
+                addCount = templateProductTypeMapper.selectAddCount(userId, templateId, null);
+                added = templateProductTypeMapper.selectAdded(userId, templateId, null);
+                skipped = templateProductTypeMapper.selectSkipped(userId, templateId, null);
                 break;
             case SERIES:
-                addCount = templateSeriesMapper.selectAddCount(userId, templateId);
-                added = templateSeriesMapper.selectAdded(userId, templateId);
-                skipped = templateSeriesMapper.selectSkipped(userId, templateId);
+                addCount = templateSeriesMapper.selectAddCount(userId, templateId, null);
+                added = templateSeriesMapper.selectAdded(userId, templateId, null);
+                skipped = templateSeriesMapper.selectSkipped(userId, templateId, null);
                 break;
             case CHARACTER:
-                addCount = templateCharacterMapper.selectAddCount(userId, templateId);
-                added = templateCharacterMapper.selectAdded(userId, templateId);
-                skipped = templateCharacterMapper.selectSkipped(userId, templateId);
+                addCount = templateCharacterMapper.selectAddCount(userId, templateId, null);
+                added = templateCharacterMapper.selectAdded(userId, templateId, null);
+                skipped = templateCharacterMapper.selectSkipped(userId, templateId, null);
                 break;
             case MAKER:
-                addCount = templateMakerMapper.selectAddCount(userId, templateId);
-                added = templateMakerMapper.selectAdded(userId, templateId);
-                skipped = templateMakerMapper.selectSkipped(userId, templateId);
+                addCount = templateMakerMapper.selectAddCount(userId, templateId, null);
+                added = templateMakerMapper.selectAdded(userId, templateId, null);
+                skipped = templateMakerMapper.selectSkipped(userId, templateId, null);
                 break;
             default:
                 throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
@@ -112,18 +113,57 @@ public class TemplateServiceImpl implements TemplateService {
     @Transactional
     public TemplateImportResponseVO importTemplate(Long userId, TemplateType templateType, Long templateId) {
         TemplateVO template = findTarget(templateType, templateId);
+        return importByType(userId, template.getTemplateType(), templateId, null);
+    }
 
-        switch (template.getTemplateType()) {
+    @Override
+    @Transactional
+    public TemplateImportResponseVO importItems(Long userId, TemplateType templateType, List<Long> ids) {
+        if (templateType == null || ids == null || ids.isEmpty()) {
+            throw new BusinessException(GlobalExceptionCode.BAD_REQUEST);
+        }
+
+        /* 같은 id가 두 번 오면 템플릿에 든 개수와 비교가 어긋나므로 먼저 거른다 */
+        List<Long> distinctIds = new ArrayList<>(new LinkedHashSet<>(ids));
+
+        if (countTemplateItems(templateType, distinctIds) != distinctIds.size()) {
+            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
+        }
+
+        return importByType(userId, templateType, null, distinctIds);
+    }
+
+    /* 템플릿 하나(templateId), 종류 전체(둘 다 null), 항목 몇 개(ids)를 같은 순서로 가져온다 */
+    private TemplateImportResponseVO importByType(Long userId, TemplateType templateType, Long templateId, List<Long> ids) {
+        switch (templateType) {
             case SHOP:
-                return importShop(userId, templateId);
+                return importShop(userId, templateId, ids);
             case PRODUCT_TYPE:
-                return importProductType(userId, templateId);
+                return importProductType(userId, templateId, ids);
             case SERIES:
-                return importSeries(userId, templateId);
+                return importSeries(userId, templateId, ids);
             case CHARACTER:
-                return importCharacter(userId, templateId);
+                return importCharacter(userId, templateId, ids);
             case MAKER:
-                return importMaker(userId, templateId);
+                return importMaker(userId, templateId, ids);
+            default:
+                throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
+        }
+    }
+
+    /* 받은 ids 중 그 종류의 어느 템플릿에든 든 개수 */
+    private int countTemplateItems(TemplateType templateType, List<Long> ids) {
+        switch (templateType) {
+            case SHOP:
+                return templateShopMapper.selectTemplateItemCount(null, ids);
+            case PRODUCT_TYPE:
+                return templateProductTypeMapper.selectTemplateItemCount(null, ids);
+            case SERIES:
+                return templateSeriesMapper.selectTemplateItemCount(null, ids);
+            case CHARACTER:
+                return templateCharacterMapper.selectTemplateItemCount(null, ids);
+            case MAKER:
+                return templateMakerMapper.selectTemplateItemCount(null, ids);
             default:
                 throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
         }
@@ -131,52 +171,52 @@ public class TemplateServiceImpl implements TemplateService {
 
     /* 가져오기는 복사가 아니라 템플릿에 든 마스터 항목을 내 목록에 연결하는 것이다.
        상위가 있는 종류는 순서가 같다: 상위 연결 → 상위의 기본 하위({상위명} 기타) 연결 → 제외 목록 → 없는 하위 연결 */
-    private TemplateImportResponseVO importShop(Long userId, Long templateId) {
-        templateShopMapper.insertGroups(userId, templateId);
-        templateShopMapper.insertDefaultItems(userId, templateId);
+    private TemplateImportResponseVO importShop(Long userId, Long templateId, List<Long> ids) {
+        templateShopMapper.insertGroups(userId, templateId, ids);
+        templateShopMapper.insertDefaultItems(userId, templateId, ids);
 
-        int skippedCount = templateShopMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateShopMapper.insertItems(userId, templateId);
-
-        return new TemplateImportResponseVO(addedCount, skippedCount);
-    }
-
-    private TemplateImportResponseVO importProductType(Long userId, Long templateId) {
-        templateProductTypeMapper.insertGroups(userId, templateId);
-        templateProductTypeMapper.insertDefaultItems(userId, templateId);
-
-        int skippedCount = templateProductTypeMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateProductTypeMapper.insertItems(userId, templateId);
+        int skippedCount = templateShopMapper.selectSkipped(userId, templateId, ids).size();
+        int addedCount = templateShopMapper.insertItems(userId, templateId, ids);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
-    private TemplateImportResponseVO importSeries(Long userId, Long templateId) {
-        templateSeriesMapper.insertGroups(userId, templateId);
-        templateSeriesMapper.insertDefaultItems(userId, templateId);
+    private TemplateImportResponseVO importProductType(Long userId, Long templateId, List<Long> ids) {
+        templateProductTypeMapper.insertGroups(userId, templateId, ids);
+        templateProductTypeMapper.insertDefaultItems(userId, templateId, ids);
 
-        int skippedCount = templateSeriesMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateSeriesMapper.insertItems(userId, templateId);
-
-        return new TemplateImportResponseVO(addedCount, skippedCount);
-    }
-
-    private TemplateImportResponseVO importCharacter(Long userId, Long templateId) {
-        templateCharacterMapper.insertGroups(userId, templateId);
-        templateCharacterMapper.insertDefaultItems(userId, templateId);
-
-        int skippedCount = templateCharacterMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateCharacterMapper.insertItems(userId, templateId);
+        int skippedCount = templateProductTypeMapper.selectSkipped(userId, templateId, ids).size();
+        int addedCount = templateProductTypeMapper.insertItems(userId, templateId, ids);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
-    private TemplateImportResponseVO importMaker(Long userId, Long templateId) {
-        templateMakerMapper.insertGroups(userId, templateId);
-        templateMakerMapper.insertDefaultItems(userId, templateId);
+    private TemplateImportResponseVO importSeries(Long userId, Long templateId, List<Long> ids) {
+        templateSeriesMapper.insertGroups(userId, templateId, ids);
+        templateSeriesMapper.insertDefaultItems(userId, templateId, ids);
 
-        int skippedCount = templateMakerMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateMakerMapper.insertItems(userId, templateId);
+        int skippedCount = templateSeriesMapper.selectSkipped(userId, templateId, ids).size();
+        int addedCount = templateSeriesMapper.insertItems(userId, templateId, ids);
+
+        return new TemplateImportResponseVO(addedCount, skippedCount);
+    }
+
+    private TemplateImportResponseVO importCharacter(Long userId, Long templateId, List<Long> ids) {
+        templateCharacterMapper.insertGroups(userId, templateId, ids);
+        templateCharacterMapper.insertDefaultItems(userId, templateId, ids);
+
+        int skippedCount = templateCharacterMapper.selectSkipped(userId, templateId, ids).size();
+        int addedCount = templateCharacterMapper.insertItems(userId, templateId, ids);
+
+        return new TemplateImportResponseVO(addedCount, skippedCount);
+    }
+
+    private TemplateImportResponseVO importMaker(Long userId, Long templateId, List<Long> ids) {
+        templateMakerMapper.insertGroups(userId, templateId, ids);
+        templateMakerMapper.insertDefaultItems(userId, templateId, ids);
+
+        int skippedCount = templateMakerMapper.selectSkipped(userId, templateId, ids).size();
+        int addedCount = templateMakerMapper.insertItems(userId, templateId, ids);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
@@ -261,7 +301,7 @@ public class TemplateServiceImpl implements TemplateService {
                 grouped.put(row.getGroupName(), items);
             }
 
-            items.add(new TemplateSkippedItemResponseVO(row.getName(), row.getDescription(), row.getThumbnailUrl()));
+            items.add(new TemplateSkippedItemResponseVO(row.getId(), row.getName(), row.getDescription(), row.getThumbnailUrl()));
         }
 
         List<TemplateSkippedGroupVO> result = new ArrayList<>();

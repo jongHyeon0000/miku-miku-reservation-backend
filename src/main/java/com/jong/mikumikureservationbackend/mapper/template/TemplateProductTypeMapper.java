@@ -10,15 +10,17 @@ import java.util.List;
 @Mapper
 public interface TemplateProductTypeMapper {
 
-    int selectAddCount(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    int selectAddCount(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 
-    List<TemplateSkippedItemVO> selectSkipped(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    List<TemplateSkippedItemVO> selectSkipped(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 
-    List<TemplateSkippedItemVO> selectAdded(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    List<TemplateSkippedItemVO> selectAdded(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 
-    int insertGroups(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    int insertGroups(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 
-    int insertDefaultItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    int insertDefaultItems(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 
-    int insertItems(@Param("userId") Long userId, @Param("templateId") Long templateId);
+    int selectTemplateItemCount(@Param("templateId") Long templateId, @Param("ids") List<Long> ids);
+
+    int insertItems(@Param("userId") Long userId, @Param("templateId") Long templateId, @Param("ids") List<Long> ids);
 }

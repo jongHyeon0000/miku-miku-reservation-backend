@@ -10,6 +10,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TemplateSkippedItemVO {
 
+    private Long id;
     private String groupName;
     private String name;
     private String description;

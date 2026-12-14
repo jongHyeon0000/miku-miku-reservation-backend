@@ -30,7 +30,7 @@
   .card.excluded { opacity: 0.4; }
   .card.low { border-color: var(--bad); }
   .thumb { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #0f0d1c; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: 0.85rem; text-align: center; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; }
   .title { font-weight: 700; word-break: break-all; }
   .meta { font-size: 0.8rem; color: var(--sub); }
   .badge-high { color: var(--ok); }
@@ -43,7 +43,7 @@
   .cands[hidden] { display: none; }
   .cand { padding: 0; border: 2px solid transparent; border-radius: 0.4rem; overflow: hidden; aspect-ratio: 1 / 1; background: #0f0d1c; }
   .cand.selected { border-color: var(--gold); }
-  .cand img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cand img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .cand-info { font-size: 0.75rem; color: var(--sub); }
   a { color: var(--sub); }
   #result { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.7); }
@@ -56,8 +56,9 @@
   .warn { color: var(--bad); font-size: 0.8rem; }
   .templates { padding: 0.75rem 1.25rem 0; font-size: 0.9rem; color: var(--sub); }
   .templates b { color: var(--text); }
-  /* 로고(제조사, 판매처)는 자르지 않고 전체를 보여 준다 (저장할 때도 자르지 않는다) */
-  .logo .thumb img, .logo .cand img { object-fit: contain; }
+  /* 기본은 자르지 않고 통째로 보여 준다. 카드의 자르기 버튼을 켜면 저장할 때처럼 정사각형으로 잘라 보여 준다 */
+  .thumb img.crop { object-fit: cover; }
+  button.on { border-color: var(--gold); color: var(--gold); }
 </style>
 </head>
 <body>
@@ -101,11 +102,18 @@
     image.style.objectPosition = image.naturalWidth > image.naturalHeight ? 'center' : 'top';
   }
 
-  function makeImage(itemId, candidateIndex) {
+  function isSvg(candidate) {
+    return !!candidate && /\.svg$/i.test(candidate.source.split('?')[0]);
+  }
+
+  /* crop: 자르기 버튼이 켜져 있으면 저장 결과처럼 잘라 보여 준다(SVG는 저장할 때 자르지 않으므로 그대로) */
+  function makeImage(itemId, candidateIndex, crop) {
     var image = el('img');
+    var candidate = items[itemId] && items[itemId].candidates[candidateIndex];
 
     image.loading = 'lazy';
     image.src = '/img/' + itemId + '/' + candidateIndex;
+    image.classList.toggle('crop', !!crop && !isSvg(candidate));
     image.onload = function () { fitCrop(image); };
 
     return image;
@@ -146,7 +154,12 @@
       var selected = item.candidates[state.candidate];
 
       thumb.textContent = '';
-      thumb.appendChild(makeImage(item.id, state.candidate));
+      thumb.appendChild(makeImage(item.id, state.candidate, state.crop));
+      var cropButton = card.querySelector('.crop-button');
+
+      cropButton.textContent = state.crop ? '잘라서 넣기' : '안 잘라서 넣기';
+      cropButton.classList.toggle('on', state.crop);
+      cropButton.disabled = isSvg(selected);
       info.textContent = candidateLabel(selected) + (selected.alt ? ' · ' + selected.alt : '');
       card.querySelectorAll('.cand').forEach(function (button, index) {
         button.classList.toggle('selected', index === state.candidate);
@@ -224,8 +237,16 @@
     if (hasImage(item)) {
       var toggle = el('button', '', '다른 후보');
 
+      var cropButton = el('button', 'crop-button');
+
       toggle.onclick = function () { cands.hidden = !cands.hidden; };
+      cropButton.title = '안 잘라서 넣기: 투명 정사각형 가운데에 통째로 / 잘라서 넣기: 정사각형으로 자름(세로가 길면 위쪽, 가로가 길면 가운데)';
+      cropButton.onclick = function () {
+        state.crop = !state.crop;
+        updateCard(card, item);
+      };
       row.appendChild(toggle);
+      row.appendChild(cropButton);
     }
 
     excludeBox.type = 'checkbox';
@@ -312,7 +333,7 @@
   document.getElementById('saveButton').onclick = function () {
     var button = document.getElementById('saveButton');
     var picks = items.filter(function (item) { return usable(item) && !choice[item.id].excluded; }).map(function (item) {
-      return { id: item.id, candidate: choice[item.id].candidate, file: choice[item.id].file };
+      return { id: item.id, candidate: choice[item.id].candidate, file: choice[item.id].file, crop: choice[item.id].crop };
     });
 
     if (!confirm(picks.length + '개를 저장하고 로컬 DB에 넣을까요?')) return;
@@ -329,9 +350,9 @@
     .then(function (data) {
       items = data.items;
       UNIT = data.template.unit || '캐릭터';
-      document.body.classList.toggle('logo', UNIT === '제조사' || UNIT === '판매처');
       /* 이미 사진이 있는 항목은 기본으로 제외(그대로 둠). 제외를 풀면 고른 사진으로 교체한다 */
-      items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: item.status === 'exists-image' }; });
+      /* 자르기는 기본으로 꺼 둔다(자르지 않고 통째로 넣기) */
+      items.forEach(function (item) { choice[item.id] = { candidate: 0, file: item.file, excluded: item.status === 'exists-image', crop: false }; });
       render(data.template);
     });
 </script>

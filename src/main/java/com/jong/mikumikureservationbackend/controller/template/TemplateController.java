@@ -6,12 +6,14 @@ import com.jong.mikumikureservationbackend.common.response.ApiResponse;
 import com.jong.mikumikureservationbackend.common.security.CurrentUser;
 import com.jong.mikumikureservationbackend.controller.template.doc.TemplateControllerDocs;
 import com.jong.mikumikureservationbackend.service.template.TemplateService;
+import com.jong.mikumikureservationbackend.vo.template.TemplateImportItemsRequestVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateImportResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,5 +50,13 @@ public class TemplateController implements TemplateControllerDocs {
             @RequestParam(required = false) TemplateType templateType,
             @RequestParam(required = false) Long templateId) {
         return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importTemplate(currentUser.getId(), templateType, templateId));
+    }
+
+    @Override
+    @PostMapping("/import-items")
+    public ApiResponse<TemplateImportResponseVO> importItems(
+            @RequestParam(required = false) TemplateType templateType,
+            @RequestBody TemplateImportItemsRequestVO request) {
+        return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importItems(currentUser.getId(), templateType, request.getIds()));
     }
 }

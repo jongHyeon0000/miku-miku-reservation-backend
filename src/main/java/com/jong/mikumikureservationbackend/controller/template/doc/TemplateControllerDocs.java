@@ -3,6 +3,7 @@ package com.jong.mikumikureservationbackend.controller.template.doc;
 import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
 import com.jong.mikumikureservationbackend.common.response.ApiResponse;
+import com.jong.mikumikureservationbackend.vo.template.TemplateImportItemsRequestVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateImportResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateVO;
@@ -40,7 +41,7 @@ public interface TemplateControllerDocs {
                     + "쿼리: templateId가 있으면 그 템플릿, 없으면 templateType 종류의 모든 템플릿 항목의 합(중복 제외, 목록의 \"전체\" 줄)\n\n"
                     + "응답: templateId(전체면 null), name, addCount(새로 추가될 하위 항목 수), skippedCount(제외될 수), "
                     + "added(새로 추가될 항목, skipped와 같은 모양, 없으면 빈 배열), "
-                    + "skipped(제외될 항목을 상위 그룹별로 묶음: groupName, items[{name, description, thumbnailUrl}]. 설명, 이미지는 템플릿의 값이고 없으면 생략, 제외 항목이 없으면 빈 배열)\n\n"
+                    + "skipped(제외될 항목을 상위 그룹별로 묶음: groupName, items[{id, name, description, thumbnailUrl}]. id는 항목의 마스터 id로 항목 가져오기(import-items)에 보낸다. 설명, 이미지는 템플릿의 값이고 없으면 생략, 제외 항목이 없으면 빈 배열)\n\n"
                     + "제외 기준: 템플릿에 든 항목(전역 마스터) 중 이미 내 목록에 연결된 항목")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addCount, skippedCount, added, skipped"),
@@ -68,4 +69,20 @@ public interface TemplateControllerDocs {
     ApiResponse<TemplateImportResponseVO> importTemplate(
             @Parameter(description = "템플릿 종류 (templateId가 없을 때 필수)", example = "SERIES") TemplateType templateType,
             @Parameter(description = "템플릿 id (생략하면 그 종류 전체)", example = "1") Long templateId);
+
+    @Operation(
+            summary = "템플릿 항목 가져오기, 고른 항목만 (예: 보카로의 카사네 테토 하나)",
+            description = "본문 ids(미리보기 items[].id)에 든 항목만 내 목록에 연결한다. 템플릿을 고르지 않고 그 종류의 어느 템플릿에든 든 항목이면 된다. 전부 성공하거나 전부 취소된다.\n\n"
+                    + "상위 그룹: 내 목록에 없으면 연결하고, 그 상위의 기본 하위({상위명} 기타)도 함께 연결한다(통째 가져오기와 같다).\n\n"
+                    + "하위 항목: 이미 내 목록에 있으면 건너뛰고 없으면 연결한다. 가져온 항목의 id는 보낸 id 그대로라 상품 등록에 바로 쓴다.\n\n"
+                    + "응답: addedCount(추가된 하위 항목 수), skippedCount(건너뛴 수)")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addedCount, skippedCount (모두 이미 있으면 addedCount 0, 그래도 200)"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "templateType 없음, 정해진 값이 아님, ids가 비었음"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "토큰 없음, 만료"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "ids 중 하나라도 그 종류의 템플릿에 없음 (아무것도 가져오지 않음)")
+    })
+    ApiResponse<TemplateImportResponseVO> importItems(
+            @Parameter(description = "템플릿 종류", example = "CHARACTER") TemplateType templateType,
+            TemplateImportItemsRequestVO request);
 }

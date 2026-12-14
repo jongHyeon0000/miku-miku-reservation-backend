@@ -1,0 +1,13 @@
+{
+  "templateType": "CHARACTER",
+  "templates": [
+    { "name": "동방프로젝트(東方Project)", "url": "https://namu.wiki/w/동방 프로젝트", "file": "touhou" },
+    { "name": "보카로(ボカロ)", "url": "https://namu.wiki/w/VOCALOID", "file": "vocaloid" },
+    { "name": "스텔라이브(StelLive)", "url": "https://namu.wiki/w/스텔라이브", "file": "stellive" },
+    { "name": "이세계아이돌", "url": "https://namu.wiki/w/이세계아이돌", "file": "isegye-idol" },
+    { "name": "치이카와(ちいかわ)", "url": "https://namu.wiki/w/치이카와", "file": "chiikawa" },
+    { "name": "플레이브(PLAVE)", "url": "https://namu.wiki/w/PLAVE", "file": "plave" },
+    { "name": "허니즈(HONEYZ)", "url": "https://namu.wiki/w/HONEYZ", "file": "honeyz" },
+    { "name": "홀로라이브(hololive)", "url": "https://namu.wiki/w/홀로라이브 프로덕션", "file": "hololive" }
+  ]
+}

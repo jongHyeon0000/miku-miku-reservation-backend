@@ -2,13 +2,24 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.template.TemplateSeriesMapper">
 
-    <!-- 템플릿에 든 하위 id. templateId가 없으면 모든 템플릿의 합이다(전체). 여러 템플릿에 든 항목이 두 번 들어가면 가져오기가 PK 충돌로 실패하므로 DISTINCT가 필요하다 -->
+    <!-- 템플릿에 든 하위 id. templateId가 없으면 모든 템플릿의 합이다(전체). ids가 있으면 그 항목만(항목 가져오기). 여러 템플릿에 든 항목이 두 번 들어가면 가져오기가 PK 충돌로 실패하므로 DISTINCT가 필요하다 -->
     <sql id="templateItems">
         SELECT DISTINCT series_id FROM template_series_map
-        <if test="templateId != null">
-            WHERE template_id = #{templateId}
-        </if>
+        <where>
+            <if test="templateId != null">
+                template_id = #{templateId}
+            </if>
+            <if test="ids != null">
+                AND series_id IN
+                <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </if>
+        </where>
     </sql>
+
+    <!-- 받은 ids 중 템플릿에 든 개수 (항목 가져오기에서 받은 개수와 다르면 404) -->
+    <select id="selectTemplateItemCount" resultType="int">
+        SELECT COUNT(*) FROM (<include refid="templateItems"/>) tm
+    </select>
 
     <!-- 가져오면 새로 추가될 항목 수: 템플릿에 든 하위 중 내 목록에 없는 것 -->
     <select id="selectAddCount" resultType="int">
@@ -19,7 +30,7 @@
 
     <!-- 가져오면 새로 추가될 항목 (selectAddCount와 같은 조건) -->
     <select id="selectAdded" resultType="TemplateSkippedItemVO">
-        SELECT g.name AS group_name, c.name AS name, c.description AS description,
+        SELECT c.series_id AS id, g.name AS group_name, c.name AS name, c.description AS description,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM (<include refid="templateItems"/>) tm
         JOIN category_series c ON c.series_id = tm.series_id
@@ -31,7 +42,7 @@
 
     <!-- 이미 내 목록에 있어서 제외될 항목 -->
     <select id="selectSkipped" resultType="TemplateSkippedItemVO">
-        SELECT g.name AS group_name, c.name AS name, c.description AS description,
+        SELECT c.series_id AS id, g.name AS group_name, c.name AS name, c.description AS description,
                CONCAT('/uploads/', t.file_path) AS thumbnail_url
         FROM (<include refid="templateItems"/>) tm
         JOIN category_series c ON c.series_id = tm.series_id
