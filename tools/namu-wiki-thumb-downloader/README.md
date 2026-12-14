@@ -77,7 +77,7 @@ python3 tools/namu-wiki-thumb-downloader/장르_캐릭터.py
 저장을 누르면 도구가 순서대로 한다.
 
 1. 캐릭터 사진을 `output/`에 1:1 PNG로 저장 (한 변 최대 1024px, 세로가 길면 위쪽 기준)
-2. 로컬 업로드 폴더 `~/dev-tools/dev-resource/miku-miku-reservation/uploads/template/thumbnail-image/template-genre-character/`에 복사 (같은 파일명이 있으면 `-2`)
+2. 로컬 업로드 폴더 `~/dev-tools/dev-resource/miku-miku-reservation/uploads/template/thumbnail-image/template-character/`에 복사 (같은 파일명이 있으면 `-2`)
 3. `doc/database/dml/seed-template-{날짜-시각}.sql` 작성 (설명 없음, `file_size`는 실제 바이트)
 4. 로컬 DB에 그 SQL 실행
 
@@ -121,7 +121,7 @@ JSON은 `templates/제조사/`에 둔다.
 장르_캐릭터와 다른 점만 적는다.
 
 - 최상위 `template`은 검토 화면의 제목일 뿐이고 DB에 템플릿을 만들지 않는다("전체"는 서버가 모든 템플릿의 합으로 계산한다).
-- `genre`가 없고 `groups`가 상위다. 묶음 하나가 제조사 상위(`maker_group`) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 상위마다 기본 하위 `{상위} 기타`(is_default = 1)를 만든다(JSON에 적지 않는다).
+- `genre`가 없고 `groups`가 상위다. 묶음 하나가 제조사 상위(`category_maker_group`) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 상위마다 기본 하위 `{상위} 기타`(is_default = 1)를 만든다(JSON에 적지 않는다).
 - `makers`의 제조사는 **모두 묶음 하나에만** 들어가야 한다(빠지거나 두 묶음에 있으면 시작하지 않는다). 여러 분야를 하는 회사는 대표 묶음 하나에 둔다.
 - `url`을 비우면 문서를 받지 않고 **이름만** 넣는다(카드에 `문서 없음`). 로고는 나중에 직접 넣는다.
 - 후보는 사진 설명에 `로고`가 있는 사진이다. 설명에 문서 제목까지 있으면 확신 높음. 없으면(외부 이미지 로고 등) 문서 앞쪽 사진을 확신 낮음으로 올린다.
@@ -155,8 +155,8 @@ JSON은 `templates/판매처/`에 둔다.
 제조사와 다른 점만 적는다.
 
 - `url`은 로고를 가져올 나무위키 문서다. 판매처 문서가 없으면 회사 문서를 빌려도 된다(굿스마일 PW, BH, 코리아는 모두 `굿스마일 컴퍼니` 문서). 같은 로고를 여러 판매처가 써도 된다.
-- `site`는 DB `shop.url`(판매처 바로가기)에 들어간다. 오프라인(행사, 매장)은 비운다.
+- `site`는 DB `category_shop.url`(판매처 바로가기)에 들어간다. 오프라인(행사, 매장)은 비운다.
 - 사진 찾는 순서: 나무위키 로고 → 없으면 `site`의 대표 이미지(og:image, 확신 낮음) → 둘 다 없으면 **이름만** 넣는다(터미널에 이유가 나온다). 사이트가 자동 접속을 막으면(403) 이름만 들어가니 로고는 직접 넣는다.
 - 파일명은 `file`이다(`url`이나 `site`가 있으면 필수). 업로드 폴더는 `template/thumbnail-image/template-shop/`.
-- 판매처는 묶음(상위 `shop_group`) 하나에만 들어간다. 상위마다 기본 하위 `{상위} 기타`(is_default = 1)를 만들고 템플릿에는 넣지 않는다.
+- 판매처는 묶음(상위 `category_shop_group`) 하나에만 들어간다. 상위마다 기본 하위 `{상위} 기타`(is_default = 1)를 만들고 템플릿에는 넣지 않는다.
 - SQL 파일은 `doc/database/dml/seed-template-shop-{날짜-시각}.sql`.

@@ -34,7 +34,7 @@ REVIEW_PAGE = TOOLS_DIR / "review.html"
 TEMPLATES_DIR = TOOLS_DIR / "templates" / "장르_캐릭터"
 SQL_DIR = TOOLS_DIR.parents[1] / "doc" / "database" / "dml"
 UPLOAD_DIR = Path.home() / "dev-tools" / "dev-resource" / "miku-miku-reservation" / "uploads"
-IMAGE_SUB_DIR = "template/thumbnail-image/template-genre-character"
+IMAGE_SUB_DIR = "template/thumbnail-image/template-character"
 MYSQL = ["mysql", "-uroot", "--default-character-set=utf8mb4", "miku_miku_reservation"]
 DEFAULT_NAME = "기타"
 USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36"
@@ -448,14 +448,14 @@ def read_input(json_path):
 def load_db_state():
     # 로컬 DB에 이미 있는 장르/캐릭터 템플릿과 캐릭터(공식 이미지 유무)
     templates = set(name_key(row[0]) for row in run_mysql(
-        "SELECT name FROM template WHERE template_type = 'GENRE_CHARACTER'"))
+        "SELECT name FROM template WHERE template_type = 'CHARACTER'"))
     characters = {}
 
     # 캐릭터 값: 지금 공식 이미지의 file_path (없으면 None)
     for genre, name, file_path in run_mysql(
             "SELECT g.name, c.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
-            " AND t.target_type = 'GENRE_CHARACTER' AND t.target_id = c.genre_character_id LIMIT 1)"
-            " FROM genre_character c JOIN genre_character_group g ON g.genre_character_group_id = c.genre_character_group_id"):
+            " AND t.target_type = 'CHARACTER' AND t.target_id = c.character_id LIMIT 1)"
+            " FROM category_character c JOIN category_character_group g ON g.character_group_id = c.character_group_id"):
         characters[(name_key(genre), name_key(name))] = None if file_path == "NULL" else file_path
 
     return templates, characters
@@ -528,23 +528,23 @@ def write_sql(template, genre, names, images, saved_at):
         "SET NAMES utf8mb4;",
         "",
         "-- ---------------------------------------------------------------- 템플릿 " + template + " / 장르 " + genre,
-        "INSERT IGNORE INTO template (template_type, name) VALUES ('GENRE_CHARACTER', " + sql_text(template) + ");",
-        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'GENRE_CHARACTER' AND name = " + sql_text(template) + ");",
-        "INSERT IGNORE INTO genre_character_group (name) VALUES (" + sql_text(genre) + ");",
-        "SET @group_id = (SELECT genre_character_group_id FROM genre_character_group WHERE name = " + sql_text(genre) + ");",
-        "INSERT IGNORE INTO genre_character (genre_character_group_id, name, is_default) VALUES (@group_id, " + sql_text(default_child_name(genre)) + ", 1);",
+        "INSERT IGNORE INTO template (template_type, name) VALUES ('CHARACTER', " + sql_text(template) + ");",
+        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'CHARACTER' AND name = " + sql_text(template) + ");",
+        "INSERT IGNORE INTO category_character_group (name) VALUES (" + sql_text(genre) + ");",
+        "SET @group_id = (SELECT character_group_id FROM category_character_group WHERE name = " + sql_text(genre) + ");",
+        "INSERT IGNORE INTO category_character (character_group_id, name, is_default) VALUES (@group_id, " + sql_text(default_child_name(genre)) + ", 1);",
     ]
 
     if names:
         lines += [
             "",
             "-- 캐릭터와 템플릿 연결",
-            "INSERT IGNORE INTO genre_character (genre_character_group_id, name) VALUES",
+            "INSERT IGNORE INTO category_character (character_group_id, name) VALUES",
             ",\n".join("  (@group_id, " + sql_text(name) + ")" for name in names) + ";",
-            "INSERT IGNORE INTO template_genre_character_map (template_id, genre_character_id)",
-            "SELECT @template_id, genre_character_id",
-            "FROM genre_character",
-            "WHERE genre_character_group_id = @group_id AND name IN (" + ", ".join(sql_text(name) for name in names) + ");",
+            "INSERT IGNORE INTO template_character_map (template_id, character_id)",
+            "SELECT @template_id, character_id",
+            "FROM category_character",
+            "WHERE character_group_id = @group_id AND name IN (" + ", ".join(sql_text(name) for name in names) + ");",
         ]
 
     # 캐릭터 공식 이미지는 지우고 다시 넣는다(사진 교체). 여러 번 실행해도 결과가 같다
@@ -552,12 +552,12 @@ def write_sql(template, genre, names, images, saved_at):
         path = IMAGE_SUB_DIR + "/" + file_name
         lines += [
             "",
-            "DELETE t FROM thumbnail_image t JOIN genre_character c ON c.genre_character_id = t.target_id",
-            "WHERE t.user_id IS NULL AND t.target_type = 'GENRE_CHARACTER' AND c.genre_character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
+            "DELETE t FROM thumbnail_image t JOIN category_character c ON c.character_id = t.target_id",
+            "WHERE t.user_id IS NULL AND t.target_type = 'CHARACTER' AND c.character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
             "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
-            "SELECT NULL, 'GENRE_CHARACTER', c.genre_character_id, " + sql_text(path) + ", " + sql_text(file_name) + ", " + str(size),
-            "FROM genre_character c",
-            "WHERE c.genre_character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
+            "SELECT NULL, 'CHARACTER', c.character_id, " + sql_text(path) + ", " + sql_text(file_name) + ", " + str(size),
+            "FROM category_character c",
+            "WHERE c.character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
         ]
 
     SQL_DIR.mkdir(parents=True, exist_ok=True)

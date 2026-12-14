@@ -8,11 +8,11 @@ import com.jong.mikumikureservationbackend.mapper.figure.FigureCharacterMapper;
 import com.jong.mikumikureservationbackend.mapper.figure.FigureEditorImageMapper;
 import com.jong.mikumikureservationbackend.mapper.figure.FigureMapper;
 import com.jong.mikumikureservationbackend.mapper.figure.FigureSeriesMapper;
-import com.jong.mikumikureservationbackend.mapper.genre.GenreCharacterMapper;
-import com.jong.mikumikureservationbackend.mapper.maker.MakerMapper;
-import com.jong.mikumikureservationbackend.mapper.series.SeriesMapper;
-import com.jong.mikumikureservationbackend.mapper.shop.ShopMapper;
-import com.jong.mikumikureservationbackend.mapper.type.FigureTypeMapper;
+import com.jong.mikumikureservationbackend.mapper.category.character.CharacterMapper;
+import com.jong.mikumikureservationbackend.mapper.category.maker.MakerMapper;
+import com.jong.mikumikureservationbackend.mapper.category.series.SeriesMapper;
+import com.jong.mikumikureservationbackend.mapper.category.shop.ShopMapper;
+import com.jong.mikumikureservationbackend.mapper.category.producttype.ProductTypeMapper;
 import com.jong.mikumikureservationbackend.service.editor.EditorImageService;
 import com.jong.mikumikureservationbackend.service.figure.FigureService;
 import com.jong.mikumikureservationbackend.service.notification.NotificationService;
@@ -20,8 +20,8 @@ import com.jong.mikumikureservationbackend.service.thumbnail.ThumbnailImageServi
 import com.jong.mikumikureservationbackend.vo.figure.FigureVO;
 import com.jong.mikumikureservationbackend.vo.figure.response.FigureResponseVO;
 import com.jong.mikumikureservationbackend.vo.figure.request.FigureSaveRequestVO;
-import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
-import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
+import com.jong.mikumikureservationbackend.vo.category.character.CharacterVO;
+import com.jong.mikumikureservationbackend.vo.category.series.SeriesVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,11 +44,11 @@ public class FigureServiceImpl implements FigureService {
     private final FigureSeriesMapper figureSeriesMapper;
     private final FigureCharacterMapper figureCharacterMapper;
     private final FigureEditorImageMapper figureEditorImageMapper;
-    private final FigureTypeMapper figureTypeMapper;
+    private final ProductTypeMapper productTypeMapper;
     private final ShopMapper shopMapper;
     private final MakerMapper makerMapper;
     private final SeriesMapper seriesMapper;
-    private final GenreCharacterMapper genreCharacterMapper;
+    private final CharacterMapper characterMapper;
     private final EditorImageService editorImageService;
     private final ThumbnailImageService thumbnailImageService;
     private final NotificationService notificationService;
@@ -73,9 +73,9 @@ public class FigureServiceImpl implements FigureService {
             seriesByFigure.computeIfAbsent(series.getFigureId(), key -> new ArrayList<>()).add(series);
         }
 
-        Map<Long, List<GenreCharacterVO>> charactersByFigure = new HashMap<>();
+        Map<Long, List<CharacterVO>> charactersByFigure = new HashMap<>();
 
-        for (GenreCharacterVO character : figureCharacterMapper.selectByFigureIds(userId, figureIds)) {
+        for (CharacterVO character : figureCharacterMapper.selectByFigureIds(userId, figureIds)) {
             charactersByFigure.computeIfAbsent(character.getFigureId(), key -> new ArrayList<>()).add(character);
         }
         for (FigureResponseVO figure : figures) {
@@ -130,7 +130,7 @@ public class FigureServiceImpl implements FigureService {
         List<Long> seriesIds = distinct(request.getSeriesIds());
         List<Long> characterIds = distinct(request.getCharacterIds());
 
-        checkCategories(userId, request.getFigureTypeId(), request.getShopId(), request.getMakerId(),
+        checkCategories(userId, request.getProductTypeId(), request.getShopId(), request.getMakerId(),
                 seriesIds, characterIds);
         editorImageService.checkNoBase64(request.getDescription());
 
@@ -163,7 +163,7 @@ public class FigureServiceImpl implements FigureService {
         List<Long> seriesIds = distinct(request.getSeriesIds());
         List<Long> characterIds = distinct(request.getCharacterIds());
 
-        checkCategories(userId, request.getFigureTypeId(), request.getShopId(), request.getMakerId(),
+        checkCategories(userId, request.getProductTypeId(), request.getShopId(), request.getMakerId(),
                 seriesIds, characterIds);
         editorImageService.checkNoBase64(request.getDescription());
 
@@ -222,9 +222,9 @@ public class FigureServiceImpl implements FigureService {
     }
 
     /* 모든 분류 id가 현재 사용자의 것인지 확인한다. 없거나 남의 것이면 404 */
-    private void checkCategories(Long userId, Long figureTypeId, Long shopId, Long makerId,
+    private void checkCategories(Long userId, Long productTypeId, Long shopId, Long makerId,
                                  List<Long> seriesIds, List<Long> characterIds) {
-        if (figureTypeMapper.selectById(userId, figureTypeId) == null
+        if (productTypeMapper.selectById(userId, productTypeId) == null
                 || shopMapper.selectById(userId, shopId) == null
                 || makerMapper.selectById(userId, makerId) == null) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
@@ -235,7 +235,7 @@ public class FigureServiceImpl implements FigureService {
             }
         }
         for (Long characterId : characterIds) {
-            if (genreCharacterMapper.selectById(userId, characterId) == null) {
+            if (characterMapper.selectById(userId, characterId) == null) {
                 throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
             }
         }

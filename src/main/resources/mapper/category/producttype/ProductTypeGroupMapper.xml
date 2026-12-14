@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jong.mikumikureservationbackend.mapper.category.producttype.ProductTypeGroupMapper">
+
+    <select id="selectAll" resultType="ProductTypeGroupVO">
+        SELECT e.product_type_group_id AS id, u.user_id, e.name, e.is_default, e.description, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM category_product_type_group e
+        JOIN category_user_product_type_group_map u ON u.product_type_group_id = e.product_type_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'PRODUCT_TYPE_GROUP' AND t.target_id = e.product_type_group_id
+        WHERE u.user_id = #{userId}
+        ORDER BY e.is_default, e.product_type_group_id
+    </select>
+
+    <select id="selectById" resultType="ProductTypeGroupVO">
+        SELECT e.product_type_group_id AS id, u.user_id, e.name, e.is_default, e.description, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM category_product_type_group e
+        JOIN category_user_product_type_group_map u ON u.product_type_group_id = e.product_type_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'PRODUCT_TYPE_GROUP' AND t.target_id = e.product_type_group_id
+        WHERE u.user_id = #{userId} AND e.product_type_group_id = #{productTypeGroupId}
+    </select>
+
+    <!-- 가입할 때 기본 상위(기타)를 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO category_user_product_type_group_map (user_id, product_type_group_id)
+        SELECT #{userId}, product_type_group_id
+        FROM category_product_type_group
+        WHERE is_default = 1
+    </insert>
+
+    <!-- 내 목록에서 이 상위와, 이 상위에 속한 하위의 연결을 함께 뺀다 (마스터는 남는다) -->
+    <delete id="delete">
+        DELETE u, uc
+        FROM category_user_product_type_group_map u
+        LEFT JOIN category_product_type c ON c.product_type_group_id = u.product_type_group_id
+        LEFT JOIN category_user_product_type_map uc ON uc.user_id = u.user_id AND uc.product_type_id = c.product_type_id
+        WHERE u.user_id = #{userId} AND u.product_type_group_id = #{productTypeGroupId}
+    </delete>
+
+    <!-- 상품을 옮겨 갈 기본 항목: 기본 상위 아래의 기본 하위, 즉 기타 > 기타 (마스터에 하나) -->
+    <select id="selectDefaultChildId" resultType="long">
+        SELECT c.product_type_id
+        FROM category_product_type c
+        JOIN category_product_type_group p ON p.product_type_group_id = c.product_type_group_id
+        WHERE p.is_default = 1 AND c.is_default = 1
+    </select>
+
+    <!-- 이 상위에 속한 하위 중 하나라도 쓰는 상품의 수 -->
+    <select id="countUsage" resultType="int">
+        SELECT COUNT(DISTINCT figure_id)
+        FROM figure
+        WHERE user_id = #{userId}
+          AND product_type_id IN (SELECT product_type_id FROM category_product_type WHERE product_type_group_id = #{productTypeGroupId})
+    </select>
+
+    <!-- 이 상위에 속한 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
+    <update id="moveUsage">
+        UPDATE figure SET product_type_id = #{fallbackId}
+        WHERE user_id = #{userId}
+          AND product_type_id IN (SELECT product_type_id FROM category_product_type WHERE product_type_group_id = #{productTypeGroupId})
+    </update>
+
+</mapper>

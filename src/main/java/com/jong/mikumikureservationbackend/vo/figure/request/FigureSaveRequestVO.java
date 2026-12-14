@@ -57,10 +57,10 @@ public class FigureSaveRequestVO {
     /** 종류 하위 */
     @Schema(description = "종류 하위 id (현재 사용자의 것)", example = "3", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull
-    private Long figureTypeId;
+    private Long productTypeId;
 
-    /** 구매처(스토어) */
-    @Schema(description = "구매처(스토어) id (현재 사용자의 것)", example = "5", requiredMode = Schema.RequiredMode.REQUIRED)
+    /** 구매처(판매처) */
+    @Schema(description = "구매처(판매처) id (현재 사용자의 것)", example = "5", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull
     private Long shopId;
 

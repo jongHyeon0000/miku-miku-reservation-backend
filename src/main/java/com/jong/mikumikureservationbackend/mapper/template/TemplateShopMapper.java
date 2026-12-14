@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 판매처 템플릿에 든 마스터 항목(채널, 스토어)을 내 목록(user_shop_group_map, user_shop_map)에 연결한다 */
+/* 판매처 템플릿에 든 마스터 항목(판매처 상위, 하위)을 내 목록(category_user_shop_group_map, category_user_shop_map)에 연결한다 */
 @Mapper
 public interface TemplateShopMapper {
 

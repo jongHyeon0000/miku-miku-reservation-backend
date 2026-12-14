@@ -4,8 +4,8 @@ package com.jong.mikumikureservationbackend.common.constant;
 public enum TemplateType {
 
     SHOP,
-    FIGURE_TYPE,
+    PRODUCT_TYPE,
     SERIES,
-    GENRE_CHARACTER,
+    CHARACTER,
     MAKER
 }

@@ -14,11 +14,11 @@ public interface FigureFormControllerDocs {
             description = "폼 하나를 열 때 5번 요청하지 않도록 한 번에 돌려준다. 등록 폼은 이 1요청, 수정 폼은 상세 조회와 이 요청 2요청이다.\n\n"
                     + "| 키 | 내용 |\n"
                     + "|---|---|\n"
-                    + "| `shops` | 판매처 채널 > 스토어 |\n"
-                    + "| `types` | 종류 > 하위 종류 |\n"
-                    + "| `series` | 시리즈 그룹 > 시리즈 |\n"
-                    + "| `genres` | 장르 > 캐릭터 |\n"
-                    + "| `makers` | 제조사 > 하위 제조사 |\n\n"
+                    + "| `shopGroups` | 판매처 그룹 > 판매처 |\n"
+                    + "| `productTypeGroups` | 종류 그룹 > 종류 |\n"
+                    + "| `seriesGroups` | 시리즈 그룹 > 시리즈 |\n"
+                    + "| `characterGroups` | 장르 > 캐릭터 |\n"
+                    + "| `makerGroups` | 제조사 그룹 > 제조사 |\n\n"
                     + "상위, 하위 모두 `isDefault`가 있다. `기타 > 기타`는 isDefault인 상위 안의 isDefault인 하위다. isDefault인 항목은 각 목록 맨 뒤에 온다.")
     ApiResponse<FigureFormOptionsResponseVO> getOptions();
 }

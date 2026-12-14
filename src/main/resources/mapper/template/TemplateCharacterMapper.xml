@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jong.mikumikureservationbackend.mapper.template.TemplateCharacterMapper">
+
+    <!-- 템플릿에 든 하위 id. templateId가 없으면 모든 템플릿의 합이다(전체). 여러 템플릿에 든 항목이 두 번 들어가면 가져오기가 PK 충돌로 실패하므로 DISTINCT가 필요하다 -->
+    <sql id="templateItems">
+        SELECT DISTINCT character_id FROM template_character_map
+        <if test="templateId != null">
+            WHERE template_id = #{templateId}
+        </if>
+    </sql>
+
+    <!-- 가져오면 새로 추가될 항목 수: 템플릿에 든 하위 중 내 목록에 없는 것 -->
+    <select id="selectAddCount" resultType="int">
+        SELECT COUNT(*)
+        FROM (<include refid="templateItems"/>) tm
+        WHERE NOT EXISTS (SELECT 1 FROM category_user_character_map u WHERE u.user_id = #{userId} AND u.character_id = tm.character_id)
+    </select>
+
+    <!-- 가져오면 새로 추가될 항목 (selectAddCount와 같은 조건) -->
+    <select id="selectAdded" resultType="TemplateSkippedItemVO">
+        SELECT g.name AS group_name, c.name AS name, c.description AS description,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM (<include refid="templateItems"/>) tm
+        JOIN category_character c ON c.character_id = tm.character_id
+        JOIN category_character_group g ON g.character_group_id = c.character_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'CHARACTER' AND t.target_id = c.character_id
+        WHERE NOT EXISTS (SELECT 1 FROM category_user_character_map u WHERE u.user_id = #{userId} AND u.character_id = tm.character_id)
+        ORDER BY g.character_group_id, c.character_id
+    </select>
+
+    <!-- 이미 내 목록에 있어서 제외될 항목 -->
+    <select id="selectSkipped" resultType="TemplateSkippedItemVO">
+        SELECT g.name AS group_name, c.name AS name, c.description AS description,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM (<include refid="templateItems"/>) tm
+        JOIN category_character c ON c.character_id = tm.character_id
+        JOIN category_character_group g ON g.character_group_id = c.character_group_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'CHARACTER' AND t.target_id = c.character_id
+        WHERE EXISTS (SELECT 1 FROM category_user_character_map u WHERE u.user_id = #{userId} AND u.character_id = tm.character_id)
+        ORDER BY g.character_group_id, c.character_id
+    </select>
+
+    <!-- 1단계: 템플릿에 든 하위의 상위를 내 목록에 연결한다 (이미 있으면 건너뜀) -->
+    <insert id="insertGroups">
+        INSERT INTO category_user_character_group_map (user_id, character_group_id)
+        SELECT DISTINCT #{userId}, c.character_group_id
+        FROM (<include refid="templateItems"/>) tm
+        JOIN category_character c ON c.character_id = tm.character_id
+        WHERE NOT EXISTS (SELECT 1 FROM category_user_character_group_map u WHERE u.user_id = #{userId} AND u.character_group_id = c.character_group_id)
+    </insert>
+
+    <!-- 2단계: 그 상위의 기본 하위({상위명} 기타)도 내 목록에 연결한다 -->
+    <insert id="insertDefaultItems">
+        INSERT INTO category_user_character_map (user_id, character_id)
+        SELECT DISTINCT #{userId}, d.character_id
+        FROM (<include refid="templateItems"/>) tm
+        JOIN category_character c ON c.character_id = tm.character_id
+        JOIN category_character d ON d.character_group_id = c.character_group_id AND d.is_default = 1
+        WHERE NOT EXISTS (SELECT 1 FROM category_user_character_map u WHERE u.user_id = #{userId} AND u.character_id = d.character_id)
+    </insert>
+
+    <!-- 3단계: 내 목록에 없는 하위만 연결한다 -->
+    <insert id="insertItems">
+        INSERT INTO category_user_character_map (user_id, character_id)
+        SELECT #{userId}, tm.character_id
+        FROM (<include refid="templateItems"/>) tm
+        WHERE NOT EXISTS (SELECT 1 FROM category_user_character_map u WHERE u.user_id = #{userId} AND u.character_id = tm.character_id)
+    </insert>
+
+</mapper>

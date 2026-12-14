@@ -3,24 +3,24 @@
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.figure.FigureCharacterMapper">
 
     <!-- 여러 상품의 캐릭터를 한 번에 조회 (장르 이름 포함, figure_id로 상품별로 묶는 것은 서비스) -->
-    <select id="selectByFigureIds" resultType="GenreCharacterVO">
-        SELECT fc.figure_id, c.genre_character_id AS id, c.name, g.genre_character_group_id AS group_id, g.name AS group_name
+    <select id="selectByFigureIds" resultType="CharacterVO">
+        SELECT fc.figure_id, c.character_id AS id, c.name, g.character_group_id AS group_id, g.name AS group_name
         FROM figure_character_map fc
-        JOIN genre_character c ON c.genre_character_id = fc.genre_character_id
-        JOIN genre_character_group g ON g.genre_character_group_id = c.genre_character_group_id
+        JOIN category_character c ON c.character_id = fc.character_id
+        JOIN category_character_group g ON g.character_group_id = c.character_group_id
         WHERE fc.user_id = #{userId}
           AND fc.figure_id IN
         <foreach collection="figureIds" item="figureId" open="(" separator="," close=")">
             #{figureId}
         </foreach>
-        ORDER BY fc.figure_id, c.genre_character_id
+        ORDER BY fc.figure_id, c.character_id
     </select>
 
     <insert id="insertAll">
-        INSERT INTO figure_character_map (user_id, figure_id, genre_character_id)
+        INSERT INTO figure_character_map (user_id, figure_id, character_id)
         VALUES
-        <foreach collection="genreCharacterIds" item="genreCharacterId" separator=",">
-            (#{userId}, #{figureId}, #{genreCharacterId})
+        <foreach collection="characterIds" item="characterId" separator=",">
+            (#{userId}, #{figureId}, #{characterId})
         </foreach>
     </insert>
 

@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 시리즈 템플릿에 든 마스터 항목(시리즈 상위, 하위)을 내 목록(user_series_group_map, user_series_map)에 연결한다 */
+/* 시리즈 템플릿에 든 마스터 항목(시리즈 상위, 하위)을 내 목록(category_user_series_group_map, category_user_series_map)에 연결한다 */
 @Mapper
 public interface TemplateSeriesMapper {
 

@@ -1,11 +1,11 @@
 package com.jong.mikumikureservationbackend.vo.figure.response;
 
 import com.jong.mikumikureservationbackend.vo.figure.FigureVO;
-import com.jong.mikumikureservationbackend.vo.genre.GenreCharacterVO;
-import com.jong.mikumikureservationbackend.vo.maker.MakerVO;
-import com.jong.mikumikureservationbackend.vo.series.SeriesVO;
-import com.jong.mikumikureservationbackend.vo.shop.ShopVO;
-import com.jong.mikumikureservationbackend.vo.type.FigureTypeVO;
+import com.jong.mikumikureservationbackend.vo.category.character.CharacterVO;
+import com.jong.mikumikureservationbackend.vo.category.maker.MakerVO;
+import com.jong.mikumikureservationbackend.vo.category.series.SeriesVO;
+import com.jong.mikumikureservationbackend.vo.category.shop.ShopVO;
+import com.jong.mikumikureservationbackend.vo.category.producttype.ProductTypeVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,15 +23,15 @@ import java.util.List;
 @NoArgsConstructor
 public class FigureResponseVO extends FigureVO {
 
-    /** [figure_type joined] 종류 (figure_type_id로 조회, 상위 종류명 포함) */
+    /** [category_product_type joined] 종류 (product_type_id로 조회, 상위 종류명 포함) */
     @Schema(description = "종류 (상위 종류명 포함)")
-    private FigureTypeVO figureType;
+    private ProductTypeVO productType;
 
-    /** [shop joined] 판매처 (shop_id로 조회, 상위 채널명 포함) */
-    @Schema(description = "판매처 (상위 채널명 포함)")
+    /** [category_shop joined] 판매처 (shop_id로 조회, 상위 판매처명 포함) */
+    @Schema(description = "판매처 (상위 판매처명 포함)")
     private ShopVO shop;
 
-    /** [maker joined] 제조사 (maker_id로 조회) */
+    /** [category_maker joined] 제조사 (maker_id로 조회) */
     @Schema(description = "제조사")
     private MakerVO maker;
 
@@ -39,11 +39,11 @@ public class FigureResponseVO extends FigureVO {
     @Schema(description = "썸네일 이미지 주소 (/uploads/...). 썸네일이 없으면 null", example = "/uploads/1/thumbnail-image/figure/2026/10/uuid.png", nullable = true)
     private String thumbnailUrl;
 
-    /** [series joined] 시리즈 목록 (figure_series_map, 상위 시리즈명 포함) */
+    /** [category_series joined] 시리즈 목록 (figure_series_map, 상위 시리즈명 포함) */
     @Schema(description = "시리즈 목록 (상위 시리즈 그룹명 포함)")
     private List<SeriesVO> series;
 
-    /** [genre_character joined] 캐릭터 목록 (figure_character_map, 상위 장르명 포함) */
+    /** [category_character joined] 캐릭터 목록 (figure_character_map, 상위 장르명 포함) */
     @Schema(description = "캐릭터 목록 (상위 장르명 포함)")
-    private List<GenreCharacterVO> characters;
+    private List<CharacterVO> characters;
 }

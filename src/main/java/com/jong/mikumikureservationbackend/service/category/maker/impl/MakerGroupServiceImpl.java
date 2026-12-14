@@ -1,0 +1,82 @@
+package com.jong.mikumikureservationbackend.service.category.maker.impl;
+
+import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
+import com.jong.mikumikureservationbackend.common.exception.BusinessException;
+import com.jong.mikumikureservationbackend.mapper.category.maker.MakerGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.category.maker.MakerMapper;
+import com.jong.mikumikureservationbackend.service.category.maker.MakerGroupService;
+import com.jong.mikumikureservationbackend.vo.common.UsageResponseVO;
+import com.jong.mikumikureservationbackend.vo.category.maker.MakerGroupVO;
+import com.jong.mikumikureservationbackend.vo.category.maker.MakerVO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class MakerGroupServiceImpl implements MakerGroupService {
+
+    private final MakerGroupMapper makerGroupMapper;
+    private final MakerMapper makerMapper;
+
+    @Override
+    public List<MakerGroupVO> getTree(Long userId) {
+        List<MakerGroupVO> parents = makerGroupMapper.selectAll(userId);
+        List<MakerVO> children = makerMapper.selectAll(userId);
+
+        for (MakerGroupVO parent : parents) {
+            List<MakerVO> own = new ArrayList<>();
+
+            for (MakerVO child : children) {
+                if (parent.getId().equals(child.getGroupId())) {
+                    own.add(child);
+                }
+            }
+
+            parent.setChildren(own);
+        }
+
+        return parents;
+    }
+
+    @Override
+    @Transactional
+    public void delete(Long userId, Long makerGroupId) {
+        MakerGroupVO parent = find(userId, makerGroupId);
+
+        if (parent.getIsDefault()) {
+            throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
+        }
+
+        Long fallbackId = makerGroupMapper.selectDefaultChildId(userId);
+
+        if (fallbackId == null) {
+            throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
+        }
+
+        makerGroupMapper.moveUsage(userId, makerGroupId, fallbackId);
+
+        makerGroupMapper.delete(userId, makerGroupId);
+    }
+
+    @Override
+    public UsageResponseVO getUsage(Long userId, Long makerGroupId) {
+        find(userId, makerGroupId);
+
+        return new UsageResponseVO(makerGroupMapper.countUsage(userId, makerGroupId));
+    }
+
+    private MakerGroupVO find(Long userId, Long makerGroupId) {
+        MakerGroupVO parent = makerGroupMapper.selectById(userId, makerGroupId);
+
+        if (parent == null) {
+            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
+        }
+
+        return parent;
+    }
+}

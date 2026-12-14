@@ -4,9 +4,9 @@ templates/판매처/ 폴더의 판매처 템플릿 JSON 하나를 골라 판매�
 
 사용법: python3 tools/namu-wiki-thumb-downloader/판매처.py  (자세한 내용은 같은 폴더의 README.md)
   흐름은 제조사.py와 같다(방향키 선택, 스캔, 검토 화면, 저장, 업로드 폴더 복사, SQL 작성, 로컬 DB 실행).
-  다른 점: 저장 대상이 shop_group / shop(url 칸 포함) / template_shop_map / SHOP 이미지이다.
+  다른 점: 저장 대상이 category_shop_group / category_shop(url 칸 포함) / template_shop_map / SHOP 이미지이다.
 
-  판매처마다 url(로고를 가져올 나무위키 문서, 다른 문서를 빌려도 됨)과 site(DB shop.url에 넣을 사이트 주소)를 적는다.
+  판매처마다 url(로고를 가져올 나무위키 문서, 다른 문서를 빌려도 됨)과 site(DB category_shop.url에 넣을 사이트 주소)를 적는다.
   사진 찾는 순서: 나무위키 문서의 로고 → 없으면 site의 대표 이미지(og:image) → 둘 다 없으면 이름만 넣는다.
   여러 판매처가 같은 문서를 빌려 같은 로고를 써도 된다(파일은 판매처마다 따로 저장).
 
@@ -154,7 +154,7 @@ def read_input(json_path):
         files.add(file)
         entries.append({"template": template, "genre": "", "name": name, "url": url, "site": site, "file": file})
 
-    # 묶음 하나가 상위(shop_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 판매처는 묶음 하나에만 들어간다
+    # 묶음 하나가 상위(category_shop_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 판매처는 묶음 하나에만 들어간다
     groups = []
     owner = {}
 
@@ -205,7 +205,7 @@ def load_db_state():
     # 판매처 값: 지금 공식 이미지의 file_path (없으면 None). 기본 하위({상위명} 기타)는 빼고 읽는다
     for name, file_path in base.run_mysql(
             "SELECT s.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
-            " AND t.target_type = 'SHOP' AND t.target_id = s.shop_id LIMIT 1) FROM shop s WHERE s.is_default = 0"):
+            " AND t.target_type = 'SHOP' AND t.target_id = s.shop_id LIMIT 1) FROM category_shop s WHERE s.is_default = 0"):
         shops[base.name_key(name)] = None if file_path == "NULL" else file_path
 
     return templates, shops
@@ -249,20 +249,20 @@ def write_sql(template, groups, sites, names, images, saved_at):
         lines += [
             "",
             "-- ---------------------------------------------------------------- 상위 " + group["template"],
-            "INSERT IGNORE INTO shop_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
-            "SET @group_id = (SELECT shop_group_id FROM shop_group WHERE name = " + base.sql_text(group["template"]) + ");",
-            "INSERT IGNORE INTO shop (shop_group_id, name, is_default) VALUES (@group_id, " + base.sql_text(base.default_child_name(group["template"])) + ", 1);",
+            "INSERT IGNORE INTO category_shop_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
+            "SET @group_id = (SELECT shop_group_id FROM category_shop_group WHERE name = " + base.sql_text(group["template"]) + ");",
+            "INSERT IGNORE INTO category_shop (shop_group_id, name, is_default) VALUES (@group_id, " + base.sql_text(base.default_child_name(group["template"])) + ", 1);",
         ]
 
         if group_names:
             lines += [
-                "INSERT IGNORE INTO shop (shop_group_id, name) VALUES",
+                "INSERT IGNORE INTO category_shop (shop_group_id, name) VALUES",
                 ",\n".join("  (@group_id, " + base.sql_text(name) + ")" for name in group_names) + ";",
             ]
 
             for name in group_names:
                 site = sites.get(base.name_key(name))
-                lines.append("UPDATE shop SET url = " + (base.sql_text(site) if site else "NULL")
+                lines.append("UPDATE category_shop SET url = " + (base.sql_text(site) if site else "NULL")
                              + " WHERE shop_group_id = @group_id AND name = " + base.sql_text(name) + ";")
 
             lines += [
@@ -272,14 +272,14 @@ def write_sql(template, groups, sites, names, images, saved_at):
             "INSERT IGNORE INTO template (template_type, name) VALUES ('SHOP', " + base.sql_text(group["template"]) + ");",
             "INSERT IGNORE INTO template_shop_map (template_id, shop_id)",
             "SELECT t.template_id, s.shop_id",
-            "FROM template t JOIN shop s ON s.shop_group_id = @group_id AND s.name IN (" + ", ".join(base.sql_text(name) for name in group["shops"]) + ")",
+            "FROM template t JOIN category_shop s ON s.shop_group_id = @group_id AND s.name IN (" + ", ".join(base.sql_text(name) for name in group["shops"]) + ")",
             "WHERE t.template_type = 'SHOP' AND t.name = " + base.sql_text(group["template"]) + ";",
         ]
 
     # 판매처 공식 이미지는 지우고 다시 넣는다(사진 교체). 여러 번 실행해도 결과가 같다
     for group_name, name, file_name, size in images:
         path = IMAGE_SUB_DIR + "/" + file_name
-        target = ("(SELECT s.shop_id FROM shop s JOIN shop_group g ON g.shop_group_id = s.shop_group_id"
+        target = ("(SELECT s.shop_id FROM category_shop s JOIN category_shop_group g ON g.shop_group_id = s.shop_group_id"
                   " WHERE g.name = " + base.sql_text(group_name) + " AND s.name = " + base.sql_text(name) + ")")
         lines += [
             "",

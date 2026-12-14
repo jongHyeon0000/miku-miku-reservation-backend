@@ -4,8 +4,8 @@ import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.constant.TemplateSearchType;
 import com.jong.mikumikureservationbackend.common.constant.TemplateType;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
-import com.jong.mikumikureservationbackend.mapper.template.TemplateFigureTypeMapper;
-import com.jong.mikumikureservationbackend.mapper.template.TemplateGenreCharacterMapper;
+import com.jong.mikumikureservationbackend.mapper.template.TemplateProductTypeMapper;
+import com.jong.mikumikureservationbackend.mapper.template.TemplateCharacterMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateMakerMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateSeriesMapper;
@@ -34,9 +34,9 @@ public class TemplateServiceImpl implements TemplateService {
 
     private final TemplateMapper templateMapper;
     private final TemplateShopMapper templateShopMapper;
-    private final TemplateFigureTypeMapper templateFigureTypeMapper;
+    private final TemplateProductTypeMapper templateProductTypeMapper;
     private final TemplateSeriesMapper templateSeriesMapper;
-    private final TemplateGenreCharacterMapper templateGenreCharacterMapper;
+    private final TemplateCharacterMapper templateCharacterMapper;
     private final TemplateMakerMapper templateMakerMapper;
 
     @Override
@@ -81,20 +81,20 @@ public class TemplateServiceImpl implements TemplateService {
                 added = templateShopMapper.selectAdded(userId, templateId);
                 skipped = templateShopMapper.selectSkipped(userId, templateId);
                 break;
-            case FIGURE_TYPE:
-                addCount = templateFigureTypeMapper.selectAddCount(userId, templateId);
-                added = templateFigureTypeMapper.selectAdded(userId, templateId);
-                skipped = templateFigureTypeMapper.selectSkipped(userId, templateId);
+            case PRODUCT_TYPE:
+                addCount = templateProductTypeMapper.selectAddCount(userId, templateId);
+                added = templateProductTypeMapper.selectAdded(userId, templateId);
+                skipped = templateProductTypeMapper.selectSkipped(userId, templateId);
                 break;
             case SERIES:
                 addCount = templateSeriesMapper.selectAddCount(userId, templateId);
                 added = templateSeriesMapper.selectAdded(userId, templateId);
                 skipped = templateSeriesMapper.selectSkipped(userId, templateId);
                 break;
-            case GENRE_CHARACTER:
-                addCount = templateGenreCharacterMapper.selectAddCount(userId, templateId);
-                added = templateGenreCharacterMapper.selectAdded(userId, templateId);
-                skipped = templateGenreCharacterMapper.selectSkipped(userId, templateId);
+            case CHARACTER:
+                addCount = templateCharacterMapper.selectAddCount(userId, templateId);
+                added = templateCharacterMapper.selectAdded(userId, templateId);
+                skipped = templateCharacterMapper.selectSkipped(userId, templateId);
                 break;
             case MAKER:
                 addCount = templateMakerMapper.selectAddCount(userId, templateId);
@@ -116,12 +116,12 @@ public class TemplateServiceImpl implements TemplateService {
         switch (template.getTemplateType()) {
             case SHOP:
                 return importShop(userId, templateId);
-            case FIGURE_TYPE:
-                return importFigureType(userId, templateId);
+            case PRODUCT_TYPE:
+                return importProductType(userId, templateId);
             case SERIES:
                 return importSeries(userId, templateId);
-            case GENRE_CHARACTER:
-                return importGenreCharacter(userId, templateId);
+            case CHARACTER:
+                return importCharacter(userId, templateId);
             case MAKER:
                 return importMaker(userId, templateId);
             default:
@@ -141,12 +141,12 @@ public class TemplateServiceImpl implements TemplateService {
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
-    private TemplateImportResponseVO importFigureType(Long userId, Long templateId) {
-        templateFigureTypeMapper.insertGroups(userId, templateId);
-        templateFigureTypeMapper.insertDefaultItems(userId, templateId);
+    private TemplateImportResponseVO importProductType(Long userId, Long templateId) {
+        templateProductTypeMapper.insertGroups(userId, templateId);
+        templateProductTypeMapper.insertDefaultItems(userId, templateId);
 
-        int skippedCount = templateFigureTypeMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateFigureTypeMapper.insertItems(userId, templateId);
+        int skippedCount = templateProductTypeMapper.selectSkipped(userId, templateId).size();
+        int addedCount = templateProductTypeMapper.insertItems(userId, templateId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
@@ -161,12 +161,12 @@ public class TemplateServiceImpl implements TemplateService {
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
-    private TemplateImportResponseVO importGenreCharacter(Long userId, Long templateId) {
-        templateGenreCharacterMapper.insertGroups(userId, templateId);
-        templateGenreCharacterMapper.insertDefaultItems(userId, templateId);
+    private TemplateImportResponseVO importCharacter(Long userId, Long templateId) {
+        templateCharacterMapper.insertGroups(userId, templateId);
+        templateCharacterMapper.insertDefaultItems(userId, templateId);
 
-        int skippedCount = templateGenreCharacterMapper.selectSkipped(userId, templateId).size();
-        int addedCount = templateGenreCharacterMapper.insertItems(userId, templateId);
+        int skippedCount = templateCharacterMapper.selectSkipped(userId, templateId).size();
+        int addedCount = templateCharacterMapper.insertItems(userId, templateId);
 
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
@@ -236,11 +236,11 @@ public class TemplateServiceImpl implements TemplateService {
         switch (templateType) {
             case SHOP:
                 return "전체 판매처";
-            case FIGURE_TYPE:
+            case PRODUCT_TYPE:
                 return "전체 종류";
             case SERIES:
                 return "전체 시리즈";
-            case GENRE_CHARACTER:
+            case CHARACTER:
                 return "전체 장르·캐릭터";
             case MAKER:
                 return "전체 제조사";

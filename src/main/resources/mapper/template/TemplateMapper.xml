@@ -7,9 +7,9 @@
         SELECT t.template_id, t.template_type, t.name, t.description,
                (
                (SELECT COUNT(*) FROM template_shop_map i WHERE i.template_id = t.template_id)
-             + (SELECT COUNT(*) FROM template_figure_type_map i WHERE i.template_id = t.template_id)
+             + (SELECT COUNT(*) FROM template_product_type_map i WHERE i.template_id = t.template_id)
              + (SELECT COUNT(*) FROM template_series_map i WHERE i.template_id = t.template_id)
-             + (SELECT COUNT(*) FROM template_genre_character_map i WHERE i.template_id = t.template_id)
+             + (SELECT COUNT(*) FROM template_character_map i WHERE i.template_id = t.template_id)
              + (SELECT COUNT(*) FROM template_maker_map i WHERE i.template_id = t.template_id)
            ) AS item_count,
                CONCAT('/uploads/', th.file_path) AS thumbnail_url
@@ -38,15 +38,15 @@
 
     <!-- 이름이 검색어에 걸린 하위 항목(template_id, 마스터 이름). 상위 그룹 이름은 itemCount와 같은 기준으로 검색하지 않는다. LIKE의 와일드카드 이스케이프는 서비스가 한다 -->
     <sql id="matchedItems">
-        SELECT tm.template_id, c.name FROM template_shop_map tm JOIN shop c ON c.shop_id = tm.shop_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
+        SELECT tm.template_id, c.name FROM template_shop_map tm JOIN category_shop c ON c.shop_id = tm.shop_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
         UNION ALL
-        SELECT tm.template_id, c.name FROM template_figure_type_map tm JOIN figure_type c ON c.figure_type_id = tm.figure_type_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
+        SELECT tm.template_id, c.name FROM template_product_type_map tm JOIN category_product_type c ON c.product_type_id = tm.product_type_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
         UNION ALL
-        SELECT tm.template_id, c.name FROM template_series_map tm JOIN series c ON c.series_id = tm.series_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
+        SELECT tm.template_id, c.name FROM template_series_map tm JOIN category_series c ON c.series_id = tm.series_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
         UNION ALL
-        SELECT tm.template_id, c.name FROM template_genre_character_map tm JOIN genre_character c ON c.genre_character_id = tm.genre_character_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
+        SELECT tm.template_id, c.name FROM template_character_map tm JOIN category_character c ON c.character_id = tm.character_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
         UNION ALL
-        SELECT tm.template_id, c.name FROM template_maker_map tm JOIN maker c ON c.maker_id = tm.maker_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
+        SELECT tm.template_id, c.name FROM template_maker_map tm JOIN category_maker c ON c.maker_id = tm.maker_id WHERE c.name LIKE CONCAT('%', #{keyword}, '%')
     </sql>
 
     <select id="selectMatchedItems" resultType="TemplateMatchedItemVO">
@@ -59,9 +59,9 @@
         SELECT t.template_id, t.template_type, t.name, t.description,
                (
                (SELECT COUNT(*) FROM template_shop_map i WHERE i.template_id = t.template_id)
-             + (SELECT COUNT(*) FROM template_figure_type_map i WHERE i.template_id = t.template_id)
+             + (SELECT COUNT(*) FROM template_product_type_map i WHERE i.template_id = t.template_id)
              + (SELECT COUNT(*) FROM template_series_map i WHERE i.template_id = t.template_id)
-             + (SELECT COUNT(*) FROM template_genre_character_map i WHERE i.template_id = t.template_id)
+             + (SELECT COUNT(*) FROM template_character_map i WHERE i.template_id = t.template_id)
              + (SELECT COUNT(*) FROM template_maker_map i WHERE i.template_id = t.template_id)
            ) AS item_count,
                CONCAT('/uploads/', th.file_path) AS thumbnail_url
@@ -74,11 +74,11 @@
     <select id="selectAllItemCounts" resultType="TemplateVO">
         SELECT 'SHOP' AS template_type, COUNT(DISTINCT shop_id) AS item_count FROM template_shop_map
         UNION ALL
-        SELECT 'FIGURE_TYPE', COUNT(DISTINCT figure_type_id) FROM template_figure_type_map
+        SELECT 'PRODUCT_TYPE', COUNT(DISTINCT product_type_id) FROM template_product_type_map
         UNION ALL
         SELECT 'SERIES', COUNT(DISTINCT series_id) FROM template_series_map
         UNION ALL
-        SELECT 'GENRE_CHARACTER', COUNT(DISTINCT genre_character_id) FROM template_genre_character_map
+        SELECT 'CHARACTER', COUNT(DISTINCT character_id) FROM template_character_map
         UNION ALL
         SELECT 'MAKER', COUNT(DISTINCT maker_id) FROM template_maker_map
     </select>

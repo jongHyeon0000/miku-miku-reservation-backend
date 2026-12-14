@@ -80,10 +80,10 @@ public class FigureVO {
 
     /** 종류 하위 */
     @Schema(description = "종류 하위 id", example = "3")
-    private Long figureTypeId;
+    private Long productTypeId;
 
-    /** 구매처(스토어) */
-    @Schema(description = "구매처(스토어) id", example = "5")
+    /** 구매처(판매처) */
+    @Schema(description = "구매처(판매처) id", example = "5")
     private Long shopId;
 
     /** 제조사 */

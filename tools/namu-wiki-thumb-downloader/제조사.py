@@ -4,8 +4,8 @@ templates/제조사/ 폴더의 제조사 템플릿 JSON 하나를 골라 나무�
 
 사용법: python3 tools/namu-wiki-thumb-downloader/제조사.py  (자세한 내용은 같은 폴더의 README.md)
   흐름은 장르_캐릭터.py와 같다(방향키 선택, 스캔, 검토 화면, 저장, 업로드 폴더 복사, SQL 작성, 로컬 DB 실행).
-  다른 점: 저장 대상이 maker_group / maker / template_maker_map / MAKER 이미지이고, url이 빈 제조사는 스캔하지 않고 이름만 넣는다.
-  groups의 묶음 하나가 상위(maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 제조사는 묶음 하나에만 들어간다.
+  다른 점: 저장 대상이 category_maker_group / category_maker / template_maker_map / MAKER 이미지이고, url이 빈 제조사는 스캔하지 않고 이름만 넣는다.
+  groups의 묶음 하나가 상위(category_maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 제조사는 묶음 하나에만 들어간다.
 
   로고는 대부분 가로로 긴 SVG라서 후보 찾기만 따로 하고(사진 설명에 '로고'가 있는 사진), 변환은 자르지 않는 크롬 방식(make_contain_png)만 쓴다.
 
@@ -132,7 +132,7 @@ def read_input(json_path):
         seen.add(base.name_key(name))
         entries.append({"template": template, "genre": "", "name": name, "url": url})
 
-    # 묶음: {"template": 상위 이름, "makers": [위 makers의 이름]}. 묶음 하나가 상위(maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다
+    # 묶음: {"template": 상위 이름, "makers": [위 makers의 이름]}. 묶음 하나가 상위(category_maker_group) 하나이고, 같은 이름의 묶음 템플릿도 만든다
     groups = []
     owner = {}
 
@@ -182,7 +182,7 @@ def load_db_state():
     # 제조사 값: 지금 공식 이미지의 file_path (없으면 None)
     for name, file_path in base.run_mysql(
             "SELECT m.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
-            " AND t.target_type = 'MAKER' AND t.target_id = m.maker_id LIMIT 1) FROM maker m"):
+            " AND t.target_type = 'MAKER' AND t.target_id = m.maker_id LIMIT 1) FROM category_maker m"):
         makers[base.name_key(name)] = None if file_path == "NULL" else file_path
 
     return templates, makers
@@ -225,14 +225,14 @@ def write_sql(template, groups, names, images, saved_at):
         lines += [
             "",
             "-- ---------------------------------------------------------------- 상위 " + group["template"],
-            "INSERT IGNORE INTO maker_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
-            "SET @group_id = (SELECT maker_group_id FROM maker_group WHERE name = " + base.sql_text(group["template"]) + ");",
-            "INSERT IGNORE INTO maker (maker_group_id, name, is_default) VALUES (@group_id, " + base.sql_text(base.default_child_name(group["template"])) + ", 1);",
+            "INSERT IGNORE INTO category_maker_group (name) VALUES (" + base.sql_text(group["template"]) + ");",
+            "SET @group_id = (SELECT maker_group_id FROM category_maker_group WHERE name = " + base.sql_text(group["template"]) + ");",
+            "INSERT IGNORE INTO category_maker (maker_group_id, name, is_default) VALUES (@group_id, " + base.sql_text(base.default_child_name(group["template"])) + ", 1);",
         ]
 
         if group_names:
             lines += [
-                "INSERT IGNORE INTO maker (maker_group_id, name) VALUES",
+                "INSERT IGNORE INTO category_maker (maker_group_id, name) VALUES",
                 ",\n".join("  (@group_id, " + base.sql_text(name) + ")" for name in group_names) + ";",
             ]
 
@@ -240,7 +240,7 @@ def write_sql(template, groups, names, images, saved_at):
             "INSERT IGNORE INTO template (template_type, name) VALUES ('MAKER', " + base.sql_text(group["template"]) + ");",
             "INSERT IGNORE INTO template_maker_map (template_id, maker_id)",
             "SELECT t.template_id, m.maker_id",
-            "FROM template t JOIN maker m ON m.maker_group_id = @group_id AND m.name IN (" + ", ".join(base.sql_text(name) for name in group["makers"]) + ")",
+            "FROM template t JOIN category_maker m ON m.maker_group_id = @group_id AND m.name IN (" + ", ".join(base.sql_text(name) for name in group["makers"]) + ")",
             "WHERE t.template_type = 'MAKER' AND t.name = " + base.sql_text(group["template"]) + ";",
         ]
 
@@ -249,11 +249,11 @@ def write_sql(template, groups, names, images, saved_at):
         path = IMAGE_SUB_DIR + "/" + file_name
         lines += [
             "",
-            "DELETE t FROM thumbnail_image t JOIN maker m ON m.maker_id = t.target_id",
+            "DELETE t FROM thumbnail_image t JOIN category_maker m ON m.maker_id = t.target_id",
             "WHERE t.user_id IS NULL AND t.target_type = 'MAKER' AND m.name = " + base.sql_text(name) + ";",
             "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
             "SELECT NULL, 'MAKER', m.maker_id, " + base.sql_text(path) + ", " + base.sql_text(file_name) + ", " + str(size),
-            "FROM maker m",
+            "FROM category_maker m",
             "WHERE m.name = " + base.sql_text(name) + ";",
         ]
 
