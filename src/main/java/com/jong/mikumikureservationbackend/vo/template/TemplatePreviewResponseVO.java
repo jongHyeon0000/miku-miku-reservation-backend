@@ -11,7 +11,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TemplatePreviewResponseVO {
 
-    @Schema(description = "템플릿 id", example = "1")
+    @Schema(description = "템플릿 id (종류 전체를 미리 보면 null)", example = "1")
     private final Long templateId;
 
     @Schema(description = "템플릿 이름", example = "동방프로젝트")

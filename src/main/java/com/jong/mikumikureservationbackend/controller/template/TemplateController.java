@@ -11,7 +11,6 @@ import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO
 import com.jong.mikumikureservationbackend.vo.template.TemplateVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,16 +35,18 @@ public class TemplateController implements TemplateControllerDocs {
     }
 
     @Override
-    @GetMapping("/{templateId}/import-preview")
+    @GetMapping("/import-preview")
     public ApiResponse<TemplatePreviewResponseVO> preview(
-            @PathVariable Long templateId) {
-        return ApiResponse.ok("조회가 완료되었습니다.", templateService.preview(currentUser.getId(), templateId));
+            @RequestParam(required = false) TemplateType templateType,
+            @RequestParam(required = false) Long templateId) {
+        return ApiResponse.ok("조회가 완료되었습니다.", templateService.preview(currentUser.getId(), templateType, templateId));
     }
 
     @Override
-    @PostMapping("/{templateId}/import")
+    @PostMapping("/import")
     public ApiResponse<TemplateImportResponseVO> importTemplate(
-            @PathVariable Long templateId) {
-        return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importTemplate(currentUser.getId(), templateId));
+            @RequestParam(required = false) TemplateType templateType,
+            @RequestParam(required = false) Long templateId) {
+        return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importTemplate(currentUser.getId(), templateType, templateId));
     }
 }

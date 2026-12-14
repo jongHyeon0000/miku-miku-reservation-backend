@@ -21,14 +21,14 @@ import java.util.List;
 public class TemplateVO {
 
     /** PK */
-    @Schema(description = "템플릿 id (미리보기, 가져오기에 사용)", example = "1")
+    @Schema(description = "템플릿 id (미리보기, 가져오기에 사용). 종류별 \"전체\" 줄은 응답에서 빠진다", example = "1")
     private Long templateId;
 
     /** 템플릿 종류: SHOP 판매처, FIGURE_TYPE 종류, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사 */
     @Schema(description = "템플릿 종류: SHOP 판매처, FIGURE_TYPE 종류, SERIES 시리즈, GENRE_CHARACTER 장르/캐릭터, MAKER 제조사", example = "GENRE_CHARACTER")
     private TemplateType templateType;
 
-    /** 템플릿 이름 (동방프로젝트, 기본 제조사 등) */
+    /** 템플릿 이름 (동방프로젝트 등. "전체" 줄은 서비스가 정한 문구) */
     @Schema(description = "템플릿 이름", example = "동방프로젝트")
     private String name;
 

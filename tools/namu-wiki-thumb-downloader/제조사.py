@@ -216,13 +216,9 @@ def write_sql(template, groups, names, images, saved_at):
         "-- 이미지 파일: {업로드 폴더}/" + IMAGE_SUB_DIR + "/ 아래 " + str(len(images)) + "개 (로컬 " + str(base.UPLOAD_DIR) + ")",
         "",
         "SET NAMES utf8mb4;",
-        "",
-        "-- ---------------------------------------------------------------- 템플릿 " + template,
-        "INSERT IGNORE INTO template (template_type, name) VALUES ('MAKER', " + base.sql_text(template) + ");",
-        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'MAKER' AND name = " + base.sql_text(template) + ");",
     ]
 
-    # 상위마다: 상위와 기본 하위 기타, 하위, 전체 템플릿 연결, 같은 이름의 묶음 템플릿과 연결
+    # 상위마다: 상위와 기본 하위 기타, 하위, 같은 이름의 묶음 템플릿과 연결
     # 묶음 템플릿은 DB에 있는 하위만 연결된다(이번에 제외해서 아직 없는 제조사는 다음 저장 때 연결)
     for group in groups:
         group_names = [name for name in group["makers"] if base.name_key(name) in set(base.name_key(n) for n in names)]
@@ -238,10 +234,6 @@ def write_sql(template, groups, names, images, saved_at):
             lines += [
                 "INSERT IGNORE INTO maker (maker_group_id, name) VALUES",
                 ",\n".join("  (@group_id, " + base.sql_text(name) + ")" for name in group_names) + ";",
-                "INSERT IGNORE INTO template_maker_map (template_id, maker_id)",
-                "SELECT @template_id, maker_id",
-                "FROM maker",
-                "WHERE maker_group_id = @group_id AND name IN (" + ", ".join(base.sql_text(name) for name in group_names) + ");",
             ]
 
         lines += [

@@ -85,7 +85,7 @@ python3 tools/namu-wiki-thumb-downloader/장르_캐릭터.py
 
 ### 5. 앱에서 확인한다
 
-템플릿 가져오기 화면(`GET /api/template`, `GET /api/template/{templateId}/import-preview`)에 캐릭터와 사진이 나온다.
+템플릿 가져오기 화면(`GET /api/template`, `GET /api/template/import-preview`)에 캐릭터와 사진이 나온다.
 
 ## 알아 둘 것
 
@@ -120,6 +120,7 @@ JSON은 `templates/제조사/`에 둔다.
 
 장르_캐릭터와 다른 점만 적는다.
 
+- 최상위 `template`은 검토 화면의 제목일 뿐이고 DB에 템플릿을 만들지 않는다("전체"는 서버가 모든 템플릿의 합으로 계산한다).
 - `genre`가 없고 `groups`가 상위다. 묶음 하나가 제조사 상위(`maker_group`) 하나이고, 같은 이름의 묶음 템플릿도 만든다. 상위마다 기본 하위 `{상위} 기타`(is_default = 1)를 만든다(JSON에 적지 않는다).
 - `makers`의 제조사는 **모두 묶음 하나에만** 들어가야 한다(빠지거나 두 묶음에 있으면 시작하지 않는다). 여러 분야를 하는 회사는 대표 묶음 하나에 둔다.
 - `url`을 비우면 문서를 받지 않고 **이름만** 넣는다(카드에 `문서 없음`). 로고는 나중에 직접 넣는다.

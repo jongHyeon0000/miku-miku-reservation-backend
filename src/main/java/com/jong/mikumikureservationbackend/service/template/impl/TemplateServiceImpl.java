@@ -45,7 +45,7 @@ public class TemplateServiceImpl implements TemplateService {
         TemplateSearchType type = searchType == null ? TemplateSearchType.NAME_ITEM : searchType;
 
         if (word.isEmpty()) {
-            return templateMapper.selectAll(templateType, type, null);
+            return addAllRows(templateMapper.selectAll(templateType, type, null));
         }
 
         word = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
@@ -69,8 +69,8 @@ public class TemplateServiceImpl implements TemplateService {
     }
 
     @Override
-    public TemplatePreviewResponseVO preview(Long userId, Long templateId) {
-        TemplateVO template = find(templateId);
+    public TemplatePreviewResponseVO preview(Long userId, TemplateType templateType, Long templateId) {
+        TemplateVO template = findTarget(templateType, templateId);
         int addCount;
         List<TemplateSkippedItemVO> added;
         List<TemplateSkippedItemVO> skipped;
@@ -110,8 +110,8 @@ public class TemplateServiceImpl implements TemplateService {
 
     @Override
     @Transactional
-    public TemplateImportResponseVO importTemplate(Long userId, Long templateId) {
-        TemplateVO template = find(templateId);
+    public TemplateImportResponseVO importTemplate(Long userId, TemplateType templateType, Long templateId) {
+        TemplateVO template = findTarget(templateType, templateId);
 
         switch (template.getTemplateType()) {
             case SHOP:
@@ -181,14 +181,72 @@ public class TemplateServiceImpl implements TemplateService {
         return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
-    private TemplateVO find(Long templateId) {
+    /* 미리보기, 가져오기 대상. templateId가 없으면 templateType의 "전체"(templateId null) */
+    private TemplateVO findTarget(TemplateType templateType, Long templateId) {
+        if (templateId == null) {
+            if (templateType == null) {
+                throw new BusinessException(GlobalExceptionCode.BAD_REQUEST);
+            }
+
+            TemplateVO all = new TemplateVO();
+            all.setTemplateType(templateType);
+            all.setName(allName(templateType));
+            return all;
+        }
+
         TemplateVO template = templateMapper.selectById(templateId);
 
-        if (template == null) {
+        if (template == null || (templateType != null && templateType != template.getTemplateType())) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
 
         return template;
+    }
+
+    /* 목록(종류, 이름 순)에서 종류가 바뀌는 자리마다 "전체" 줄을 넣는다. 항목이 하나도 없는 종류에는 넣지 않는다 */
+    private List<TemplateVO> addAllRows(List<TemplateVO> templates) {
+        Map<TemplateType, Integer> countByType = new LinkedHashMap<>();
+
+        for (TemplateVO row : templateMapper.selectAllItemCounts()) {
+            countByType.put(row.getTemplateType(), row.getItemCount());
+        }
+
+        List<TemplateVO> result = new ArrayList<>();
+        TemplateType previousType = null;
+
+        for (TemplateVO template : templates) {
+            Integer count = countByType.get(template.getTemplateType());
+
+            if (template.getTemplateType() != previousType && count != null && count > 0) {
+                TemplateVO all = new TemplateVO();
+                all.setTemplateType(template.getTemplateType());
+                all.setName(allName(template.getTemplateType()));
+                all.setItemCount(count);
+                result.add(all);
+            }
+
+            previousType = template.getTemplateType();
+            result.add(template);
+        }
+
+        return result;
+    }
+
+    private String allName(TemplateType templateType) {
+        switch (templateType) {
+            case SHOP:
+                return "전체 판매처";
+            case FIGURE_TYPE:
+                return "전체 종류";
+            case SERIES:
+                return "전체 시리즈";
+            case GENRE_CHARACTER:
+                return "전체 장르·캐릭터";
+            case MAKER:
+                return "전체 제조사";
+            default:
+                throw new BusinessException(GlobalExceptionCode.INTERNAL_ERROR);
+        }
     }
 
     /* 추가, 제외 항목을 상위 그룹 이름별로 묶는다 (조회 순서 유지) */

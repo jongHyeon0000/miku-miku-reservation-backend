@@ -70,4 +70,17 @@
         WHERE t.template_id = #{templateId}
     </select>
 
+    <!-- 종류별 "전체" 항목 수: 그 종류 모든 템플릿에 든 하위의 합(중복 제거). 템플릿이 없는 종류는 0 -->
+    <select id="selectAllItemCounts" resultType="TemplateVO">
+        SELECT 'SHOP' AS template_type, COUNT(DISTINCT shop_id) AS item_count FROM template_shop_map
+        UNION ALL
+        SELECT 'FIGURE_TYPE', COUNT(DISTINCT figure_type_id) FROM template_figure_type_map
+        UNION ALL
+        SELECT 'SERIES', COUNT(DISTINCT series_id) FROM template_series_map
+        UNION ALL
+        SELECT 'GENRE_CHARACTER', COUNT(DISTINCT genre_character_id) FROM template_genre_character_map
+        UNION ALL
+        SELECT 'MAKER', COUNT(DISTINCT maker_id) FROM template_maker_map
+    </select>
+
 </mapper>

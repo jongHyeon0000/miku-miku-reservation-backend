@@ -240,14 +240,10 @@ def write_sql(template, groups, sites, names, images, saved_at):
         "-- 상위마다 기본 하위 기타를 만들지만 템플릿에는 넣지 않는다(가져오기가 상위와 함께 연결)",
         "",
         "SET NAMES utf8mb4;",
-        "",
-        "-- ---------------------------------------------------------------- 템플릿 " + template,
-        "INSERT IGNORE INTO template (template_type, name) VALUES ('SHOP', " + base.sql_text(template) + ");",
-        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'SHOP' AND name = " + base.sql_text(template) + ");",
     ]
     saved = set(base.name_key(name) for name in names)
 
-    # 상위마다: 상위와 기본 하위 기타, 하위(사이트 주소), 전체 템플릿 연결, 같은 이름의 묶음 템플릿과 연결
+    # 상위마다: 상위와 기본 하위 기타, 하위(사이트 주소), 같은 이름의 묶음 템플릿과 연결
     for group in groups:
         group_names = [name for name in group["shops"] if base.name_key(name) in saved]
         lines += [
@@ -270,10 +266,6 @@ def write_sql(template, groups, sites, names, images, saved_at):
                              + " WHERE shop_group_id = @group_id AND name = " + base.sql_text(name) + ";")
 
             lines += [
-                "INSERT IGNORE INTO template_shop_map (template_id, shop_id)",
-                "SELECT @template_id, shop_id",
-                "FROM shop",
-                "WHERE shop_group_id = @group_id AND name IN (" + ", ".join(base.sql_text(name) for name in group_names) + ");",
             ]
 
         lines += [
