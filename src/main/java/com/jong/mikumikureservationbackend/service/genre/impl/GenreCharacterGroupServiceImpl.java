@@ -48,7 +48,7 @@ public class GenreCharacterGroupServiceImpl implements GenreCharacterGroupServic
     public void delete(Long userId, Long genreCharacterGroupId) {
         GenreCharacterGroupVO parent = find(userId, genreCharacterGroupId);
 
-        if (Boolean.TRUE.equals(parent.getIsDefault())) {
+        if (parent.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 

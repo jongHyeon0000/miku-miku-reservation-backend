@@ -44,7 +44,7 @@ public class SeriesServiceImpl implements SeriesService {
     public void delete(Long userId, Long seriesId) {
         SeriesVO child = find(userId, seriesId);
 
-        if (Boolean.TRUE.equals(child.getIsDefault())) {
+        if (child.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (seriesMapper.countByParent(userId, child.getGroupId()) <= 1) {
@@ -80,7 +80,7 @@ public class SeriesServiceImpl implements SeriesService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (SeriesVO item : items) {
-            if (Boolean.TRUE.equals(item.getIsDefault())) {
+            if (item.getIsDefault()) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);

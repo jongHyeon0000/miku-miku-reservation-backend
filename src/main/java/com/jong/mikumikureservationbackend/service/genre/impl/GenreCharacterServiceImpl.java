@@ -44,7 +44,7 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
     public void delete(Long userId, Long genreCharacterId) {
         GenreCharacterVO child = find(userId, genreCharacterId);
 
-        if (Boolean.TRUE.equals(child.getIsDefault())) {
+        if (child.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (genreCharacterMapper.countByParent(userId, child.getGroupId()) <= 1) {
@@ -80,7 +80,7 @@ public class GenreCharacterServiceImpl implements GenreCharacterService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (GenreCharacterVO item : items) {
-            if (Boolean.TRUE.equals(item.getIsDefault())) {
+            if (item.getIsDefault()) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);

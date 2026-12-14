@@ -44,7 +44,7 @@ public class MakerServiceImpl implements MakerService {
     public void delete(Long userId, Long makerId) {
         MakerVO child = find(userId, makerId);
 
-        if (Boolean.TRUE.equals(child.getIsDefault())) {
+        if (child.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (makerMapper.countByParent(userId, child.getGroupId()) <= 1) {
@@ -79,7 +79,7 @@ public class MakerServiceImpl implements MakerService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (MakerVO item : items) {
-            if (Boolean.TRUE.equals(item.getIsDefault())) {
+            if (item.getIsDefault()) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);

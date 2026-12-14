@@ -48,7 +48,7 @@ public class MakerGroupServiceImpl implements MakerGroupService {
     public void delete(Long userId, Long makerGroupId) {
         MakerGroupVO parent = find(userId, makerGroupId);
 
-        if (Boolean.TRUE.equals(parent.getIsDefault())) {
+        if (parent.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 

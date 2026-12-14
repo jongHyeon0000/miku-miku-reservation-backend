@@ -48,7 +48,7 @@ public class SeriesGroupServiceImpl implements SeriesGroupService {
     public void delete(Long userId, Long seriesGroupId) {
         SeriesGroupVO parent = find(userId, seriesGroupId);
 
-        if (Boolean.TRUE.equals(parent.getIsDefault())) {
+        if (parent.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 

@@ -44,7 +44,7 @@ public class FigureTypeServiceImpl implements FigureTypeService {
     public void delete(Long userId, Long figureTypeId) {
         FigureTypeVO child = find(userId, figureTypeId);
 
-        if (Boolean.TRUE.equals(child.getIsDefault())) {
+        if (child.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (figureTypeMapper.countByParent(userId, child.getGroupId()) <= 1) {
@@ -79,7 +79,7 @@ public class FigureTypeServiceImpl implements FigureTypeService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (FigureTypeVO item : items) {
-            if (Boolean.TRUE.equals(item.getIsDefault())) {
+            if (item.getIsDefault()) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);

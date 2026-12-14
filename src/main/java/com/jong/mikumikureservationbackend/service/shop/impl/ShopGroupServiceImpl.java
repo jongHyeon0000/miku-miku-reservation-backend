@@ -48,7 +48,7 @@ public class ShopGroupServiceImpl implements ShopGroupService {
     public void delete(Long userId, Long shopGroupId) {
         ShopGroupVO parent = find(userId, shopGroupId);
 
-        if (Boolean.TRUE.equals(parent.getIsDefault())) {
+        if (parent.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 

@@ -44,7 +44,7 @@ public class ShopServiceImpl implements ShopService {
     public void delete(Long userId, Long shopId) {
         ShopVO child = find(userId, shopId);
 
-        if (Boolean.TRUE.equals(child.getIsDefault())) {
+        if (child.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
         if (shopMapper.countByParent(userId, child.getGroupId()) <= 1) {
@@ -79,7 +79,7 @@ public class ShopServiceImpl implements ShopService {
         Map<Long, Integer> selectedCounts = new HashMap<>();
 
         for (ShopVO item : items) {
-            if (Boolean.TRUE.equals(item.getIsDefault())) {
+            if (item.getIsDefault()) {
                 throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
             }
             selectedCounts.merge(item.getGroupId(), 1, Integer::sum);

@@ -48,7 +48,7 @@ public class FigureTypeGroupServiceImpl implements FigureTypeGroupService {
     public void delete(Long userId, Long figureTypeGroupId) {
         FigureTypeGroupVO parent = find(userId, figureTypeGroupId);
 
-        if (Boolean.TRUE.equals(parent.getIsDefault())) {
+        if (parent.getIsDefault()) {
             throw new BusinessException(GlobalExceptionCode.PROTECTED_CATEGORY);
         }
 
