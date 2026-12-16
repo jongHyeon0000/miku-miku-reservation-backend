@@ -11,6 +11,7 @@ import com.jong.mikumikureservationbackend.mapper.template.TemplateMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateSeriesMapper;
 import com.jong.mikumikureservationbackend.mapper.template.TemplateShopMapper;
 import com.jong.mikumikureservationbackend.service.template.TemplateService;
+import com.jong.mikumikureservationbackend.vo.template.TemplateImportItemVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateImportResponseVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplateMatchedItemVO;
 import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO;
@@ -118,19 +119,39 @@ public class TemplateServiceImpl implements TemplateService {
 
     @Override
     @Transactional
-    public TemplateImportResponseVO importItems(Long userId, TemplateType templateType, List<Long> ids) {
-        if (templateType == null || ids == null || ids.isEmpty()) {
+    public TemplateImportResponseVO importItems(Long userId, List<TemplateImportItemVO> items) {
+        if (items == null || items.isEmpty()) {
             throw new BusinessException(GlobalExceptionCode.BAD_REQUEST);
         }
 
-        /* 같은 id가 두 번 오면 템플릿에 든 개수와 비교가 어긋나므로 먼저 거른다 */
-        List<Long> distinctIds = new ArrayList<>(new LinkedHashSet<>(ids));
+        /* 같은 종류가 두 번 오거나 같은 id가 두 번 오면 템플릿에 든 개수와 비교, 건너뜀 수가 어긋나므로 종류별로 합쳐 거른다 */
+        Map<TemplateType, LinkedHashSet<Long>> idsByType = new LinkedHashMap<>();
 
-        if (countTemplateItems(templateType, distinctIds) != distinctIds.size()) {
-            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
+        for (TemplateImportItemVO item : items) {
+            if (item == null || item.getTemplateType() == null || item.getIds() == null || item.getIds().isEmpty()) {
+                throw new BusinessException(GlobalExceptionCode.BAD_REQUEST);
+            }
+
+            idsByType.computeIfAbsent(item.getTemplateType(), key -> new LinkedHashSet<>()).addAll(item.getIds());
         }
 
-        return importByType(userId, templateType, null, distinctIds);
+        /* 하나라도 없으면 아무것도 넣지 않도록 모든 종류를 먼저 검사한다 */
+        for (Map.Entry<TemplateType, LinkedHashSet<Long>> entry : idsByType.entrySet()) {
+            if (countTemplateItems(entry.getKey(), new ArrayList<>(entry.getValue())) != entry.getValue().size()) {
+                throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
+            }
+        }
+
+        int addedCount = 0;
+        int skippedCount = 0;
+
+        for (Map.Entry<TemplateType, LinkedHashSet<Long>> entry : idsByType.entrySet()) {
+            TemplateImportResponseVO result = importByType(userId, entry.getKey(), null, new ArrayList<>(entry.getValue()));
+            addedCount += result.getAddedCount();
+            skippedCount += result.getSkippedCount();
+        }
+
+        return new TemplateImportResponseVO(addedCount, skippedCount);
     }
 
     /* 템플릿 하나(templateId), 종류 전체(둘 다 null), 항목 몇 개(ids)를 같은 순서로 가져온다 */

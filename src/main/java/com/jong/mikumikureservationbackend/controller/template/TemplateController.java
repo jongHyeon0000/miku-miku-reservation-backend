@@ -54,9 +54,7 @@ public class TemplateController implements TemplateControllerDocs {
 
     @Override
     @PostMapping("/import-items")
-    public ApiResponse<TemplateImportResponseVO> importItems(
-            @RequestParam(required = false) TemplateType templateType,
-            @RequestBody TemplateImportItemsRequestVO request) {
-        return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importItems(currentUser.getId(), templateType, request.getIds()));
+    public ApiResponse<TemplateImportResponseVO> importItems(@RequestBody TemplateImportItemsRequestVO request) {
+        return ApiResponse.ok("가져오기가 완료되었습니다.", templateService.importItems(currentUser.getId(), request.getItems()));
     }
 }

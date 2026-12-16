@@ -9,6 +9,8 @@ import com.jong.mikumikureservationbackend.vo.template.TemplatePreviewResponseVO
 import com.jong.mikumikureservationbackend.vo.template.TemplateVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -71,18 +73,18 @@ public interface TemplateControllerDocs {
             @Parameter(description = "템플릿 id (생략하면 그 종류 전체)", example = "1") Long templateId);
 
     @Operation(
-            summary = "템플릿 항목 가져오기, 고른 항목만 (예: 보카로의 카사네 테토 하나)",
-            description = "본문 ids(미리보기 items[].id)에 든 항목만 내 목록에 연결한다. 템플릿을 고르지 않고 그 종류의 어느 템플릿에든 든 항목이면 된다. 전부 성공하거나 전부 취소된다.\n\n"
+            summary = "템플릿 항목 가져오기, 고른 항목만 여러 종류 한 번에 (예: 카사네 테토 + 판매처 하나)",
+            description = "본문 items[]에 종류(templateType)별로 고른 ids(미리보기 items[].id)만 내 목록에 연결한다. 템플릿을 고르지 않고 그 종류의 어느 템플릿에든 든 항목이면 된다. 같은 종류가 여러 번 오면 합친다. 모든 종류를 먼저 검사하고, 전부 성공하거나 전부 취소된다.\n\n"
                     + "상위 그룹: 내 목록에 없으면 연결하고, 그 상위의 기본 하위({상위명} 기타)도 함께 연결한다(통째 가져오기와 같다).\n\n"
                     + "하위 항목: 이미 내 목록에 있으면 건너뛰고 없으면 연결한다. 가져온 항목의 id는 보낸 id 그대로라 상품 등록에 바로 쓴다.\n\n"
-                    + "응답: addedCount(추가된 하위 항목 수), skippedCount(건너뛴 수)")
+                    + "응답: addedCount(추가된 하위 항목 수), skippedCount(건너뛴 수). 모든 종류의 합")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "addedCount, skippedCount (모두 이미 있으면 addedCount 0, 그래도 200)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "templateType 없음, 정해진 값이 아님, ids가 비었음"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "items가 비었음, templateType 없음, 정해진 값이 아님, ids가 비었음"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "토큰 없음, 만료"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "ids 중 하나라도 그 종류의 템플릿에 없음 (아무것도 가져오지 않음)")
     })
     ApiResponse<TemplateImportResponseVO> importItems(
-            @Parameter(description = "템플릿 종류", example = "CHARACTER") TemplateType templateType,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(name = "여러 종류", value = "{\"items\": [{\"templateType\": \"CHARACTER\", \"ids\": [31]}, {\"templateType\": \"PRODUCT_TYPE\", \"ids\": [5]}, {\"templateType\": \"SHOP\", \"ids\": [16]}]}")))
             TemplateImportItemsRequestVO request);
 }

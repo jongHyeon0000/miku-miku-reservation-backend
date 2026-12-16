@@ -17,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 public class TemplateImportItemsRequestVO {
 
-    /** [request] 가져올 항목의 마스터 id 목록 */
-    @Schema(description = "가져올 항목의 마스터 id 목록(미리보기 items[].id). 1개 이상", example = "[214]", requiredMode = Schema.RequiredMode.REQUIRED)
-    private List<Long> ids;
+    /** [request] 종류별 가져올 항목 묶음 */
+    @Schema(description = "종류별 가져올 항목 묶음. 1개 이상", requiredMode = Schema.RequiredMode.REQUIRED)
+    private List<TemplateImportItemVO> items;
 }
