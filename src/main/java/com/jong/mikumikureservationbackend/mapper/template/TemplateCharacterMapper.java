@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 장르/캐릭터 템플릿에 든 마스터 항목(장르, 캐릭터)을 내 목록(category_user_character_group_map, category_user_character_map)에 연결한다 */
+/* 장르/캐릭터 템플릿에 든 항목(장르, 캐릭터)을 내 목록(template_user_character_group_map, template_user_character_map)에 연결한다 */
 @Mapper
 public interface TemplateCharacterMapper {
 

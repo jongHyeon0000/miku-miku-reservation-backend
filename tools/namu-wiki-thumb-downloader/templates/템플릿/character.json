@@ -3,6 +3,7 @@
   "templates": [
     { "name": "동방프로젝트(東方Project)", "url": "https://namu.wiki/w/동방 프로젝트", "file": "touhou" },
     { "name": "보카로(ボカロ)", "url": "https://namu.wiki/w/VOCALOID", "file": "vocaloid" },
+    { "name": "블루 아카이브(ブルーアーカイブ)", "url": "https://namu.wiki/w/블루 아카이브", "file": "blue-archive" },
     { "name": "스텔라이브(StelLive)", "url": "https://namu.wiki/w/스텔라이브", "file": "stellive" },
     { "name": "이세계아이돌", "url": "https://namu.wiki/w/이세계아이돌", "file": "isegye-idol" },
     { "name": "치이카와(ちいかわ)", "url": "https://namu.wiki/w/치이카와", "file": "chiikawa" },

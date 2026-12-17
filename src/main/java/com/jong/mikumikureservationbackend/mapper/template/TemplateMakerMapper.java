@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-/* 제조사 템플릿에 든 마스터 항목(제조사 상위, 하위)을 내 목록(category_user_maker_group_map, category_user_maker_map)에 연결한다 */
+/* 제조사 템플릿에 든 항목(제조사 상위, 하위)을 내 목록(template_user_maker_group_map, template_user_maker_map)에 연결한다 */
 @Mapper
 public interface TemplateMakerMapper {
 

@@ -445,6 +445,10 @@ def read_input(json_path):
     if not template or not genre:
         problems.append("template, genre가 비어 있습니다")
 
+    # 템플릿 = 장르(template_character_group 한 행)라서 두 이름이 같아야 한다
+    if template and genre and template != genre:
+        problems.append("template과 genre가 다릅니다 (템플릿이 곧 장르라 같은 이름이어야 합니다)")
+
     if not characters:
         problems.append("characters가 비어 있습니다")
 
@@ -474,16 +478,16 @@ def read_input(json_path):
 
 
 def load_db_state():
-    # 로컬 DB에 이미 있는 장르/캐릭터 템플릿과 캐릭터(공식 이미지 유무)
+    # 로컬 DB에 이미 있는 장르/캐릭터 템플릿(기타가 아닌 장르)과 캐릭터(공식 이미지 유무)
     templates = set(name_key(row[0]) for row in run_mysql(
-        "SELECT name FROM template WHERE template_type = 'CHARACTER'"))
+        "SELECT name FROM template_character_group WHERE is_default = 0"))
     characters = {}
 
     # 캐릭터 값: 지금 공식 이미지의 file_path (없으면 None)
     for genre, name, file_path in run_mysql(
             "SELECT g.name, c.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
             " AND t.target_type = 'CHARACTER' AND t.target_id = c.character_id LIMIT 1)"
-            " FROM category_character c JOIN category_character_group g ON g.character_group_id = c.character_group_id"):
+            " FROM template_character c JOIN template_character_group g ON g.character_group_id = c.character_group_id"):
         characters[(name_key(genre), name_key(name))] = None if file_path == "NULL" else file_path
 
     return templates, characters
@@ -550,29 +554,23 @@ def write_sql(template, genre, names, images, saved_at):
     lines = [
         "-- 장르/캐릭터 템플릿 데이터 (tools/namu-wiki-thumb-downloader/장르_캐릭터.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
         "-- 적용: mysql -uroot --default-character-set=utf8mb4 miku_miku_reservation < 이 파일",
-        "-- 여러 번 실행해도 결과가 같다(이미 있는 템플릿, 장르, 캐릭터, 연결은 건너뛰고 캐릭터 이미지는 교체). 설명은 넣지 않는다(NULL).",
+        "-- 여러 번 실행해도 결과가 같다(이미 있는 템플릿(장르), 캐릭터는 건너뛰고 캐릭터 이미지는 교체). 설명은 넣지 않는다(NULL).",
         "-- 이미지 파일: {업로드 폴더}/" + IMAGE_SUB_DIR + "/ 아래 " + str(len(images)) + "개 (로컬 " + str(UPLOAD_DIR) + ")",
         "",
         "SET NAMES utf8mb4;",
         "",
-        "-- ---------------------------------------------------------------- 템플릿 " + template + " / 장르 " + genre,
-        "INSERT IGNORE INTO template (template_type, name) VALUES ('CHARACTER', " + sql_text(template) + ");",
-        "SET @template_id = (SELECT template_id FROM template WHERE template_type = 'CHARACTER' AND name = " + sql_text(template) + ");",
-        "INSERT IGNORE INTO category_character_group (name) VALUES (" + sql_text(genre) + ");",
-        "SET @group_id = (SELECT character_group_id FROM category_character_group WHERE name = " + sql_text(genre) + ");",
-        "INSERT IGNORE INTO category_character (character_group_id, name, is_default) VALUES (@group_id, " + sql_text(default_child_name(genre)) + ", 1);",
+        "-- ---------------------------------------------------------------- 템플릿(장르) " + genre,
+        "INSERT IGNORE INTO template_character_group (name) VALUES (" + sql_text(genre) + ");",
+        "SET @group_id = (SELECT character_group_id FROM template_character_group WHERE name = " + sql_text(genre) + ");",
+        "INSERT IGNORE INTO template_character (character_group_id, name, is_default) VALUES (@group_id, " + sql_text(default_child_name(genre)) + ", 1);",
     ]
 
     if names:
         lines += [
             "",
-            "-- 캐릭터와 템플릿 연결",
-            "INSERT IGNORE INTO category_character (character_group_id, name) VALUES",
+            "-- 캐릭터 (장르 아래에 들어가면 곧 템플릿 항목이다)",
+            "INSERT IGNORE INTO template_character (character_group_id, name) VALUES",
             ",\n".join("  (@group_id, " + sql_text(name) + ")" for name in names) + ";",
-            "INSERT IGNORE INTO template_character_map (template_id, character_id)",
-            "SELECT @template_id, character_id",
-            "FROM category_character",
-            "WHERE character_group_id = @group_id AND name IN (" + ", ".join(sql_text(name) for name in names) + ");",
         ]
 
     # 캐릭터 공식 이미지는 지우고 다시 넣는다(사진 교체). 여러 번 실행해도 결과가 같다
@@ -580,11 +578,11 @@ def write_sql(template, genre, names, images, saved_at):
         path = IMAGE_SUB_DIR + "/" + file_name
         lines += [
             "",
-            "DELETE t FROM thumbnail_image t JOIN category_character c ON c.character_id = t.target_id",
+            "DELETE t FROM thumbnail_image t JOIN template_character c ON c.character_id = t.target_id",
             "WHERE t.user_id IS NULL AND t.target_type = 'CHARACTER' AND c.character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
             "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
             "SELECT NULL, 'CHARACTER', c.character_id, " + sql_text(path) + ", " + sql_text(file_name) + ", " + str(size),
-            "FROM category_character c",
+            "FROM template_character c",
             "WHERE c.character_group_id = @group_id AND c.name = " + sql_text(name) + ";",
         ]
 

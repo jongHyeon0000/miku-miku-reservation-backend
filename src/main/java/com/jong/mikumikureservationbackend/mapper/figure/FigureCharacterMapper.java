@@ -1,6 +1,6 @@
 package com.jong.mikumikureservationbackend.mapper.figure;
 
-import com.jong.mikumikureservationbackend.vo.category.character.CharacterVO;
+import com.jong.mikumikureservationbackend.vo.template.character.CharacterVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

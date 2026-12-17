@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-templates/템플릿/ 폴더의 JSON 하나를 골라 템플릿 자체의 공식 이미지(target_type = TEMPLATE)를 나무위키 로고로 넣는다.
+templates/템플릿/ 폴더의 JSON 하나를 골라 템플릿(= 종류별 상위, template_xxx_group)의 공식 이미지(target_type = XXX_GROUP)를 나무위키 로고로 넣는다.
 
 사용법: python3 tools/namu-wiki-thumb-downloader/템플릿.py  (자세한 내용은 같은 폴더의 README.md)
   흐름은 제조사.py와 같다(방향키 선택, 스캔, 검토 화면, 저장, 업로드 폴더 복사, SQL 작성, 로컬 DB 실행).
@@ -25,6 +25,14 @@ import 장르_캐릭터 as base
 TEMPLATES_DIR = base.TOOLS_DIR / "templates" / "템플릿"
 IMAGE_SUB_DIR = "template/thumbnail-image/template"
 TEMPLATE_TYPES = ("CHARACTER", "SERIES", "SHOP", "PRODUCT_TYPE", "MAKER")
+# 종류마다 템플릿(상위) 테이블, PK, 공식 이미지의 target_type
+GROUP_TABLES = {
+    "CHARACTER": ("template_character_group", "character_group_id", "CHARACTER_GROUP"),
+    "SERIES": ("template_series_group", "series_group_id", "SERIES_GROUP"),
+    "SHOP": ("template_shop_group", "shop_group_id", "SHOP_GROUP"),
+    "PRODUCT_TYPE": ("template_product_type_group", "product_type_group_id", "PRODUCT_TYPE_GROUP"),
+    "MAKER": ("template_maker_group", "maker_group_id", "MAKER_GROUP"),
+}
 EXACT_SCORE = 20
 TITLE_SCORE = 10
 LOGO_SCORE = 5
@@ -135,12 +143,16 @@ def read_input(json_path, db_templates):
 
 
 def load_db_state():
-    # 로컬 DB의 템플릿: {(종류, 이름 비교값): 지금 공식 이미지의 file_path 또는 None}
+    # 로컬 DB의 템플릿(기타가 아닌 상위): {(종류, 이름 비교값): 지금 공식 이미지의 file_path 또는 None}
     templates = {}
+    queries = []
 
-    for template_type, name, file_path in base.run_mysql(
-            "SELECT x.template_type, x.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
-            " AND t.target_type = 'TEMPLATE' AND t.target_id = x.template_id LIMIT 1) FROM template x"):
+    for template_type, (table, pk, target_type) in GROUP_TABLES.items():
+        queries.append("SELECT '" + template_type + "', g.name, (SELECT t.file_path FROM thumbnail_image t WHERE t.user_id IS NULL"
+                       " AND t.target_type = '" + target_type + "' AND t.target_id = g." + pk + " LIMIT 1)"
+                       " FROM " + table + " g WHERE g.is_default = 0")
+
+    for template_type, name, file_path in base.run_mysql(" UNION ALL ".join(queries)):
         templates[(template_type, base.name_key(name))] = None if file_path == "NULL" else file_path
 
     return templates
@@ -161,7 +173,7 @@ def describe_file(json_path, db_templates):
 def write_sql(template_type, images, saved_at):
     # images: [(템플릿 이름, 파일명, 바이트 수)]
     lines = [
-        "-- 템플릿 자체 공식 이미지 (tools/namu-wiki-thumb-downloader/템플릿.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
+        "-- 템플릿(상위) 공식 이미지 (tools/namu-wiki-thumb-downloader/템플릿.py가 " + saved_at.strftime("%Y-%m-%d %H:%M:%S") + "에 생성)",
         "-- 적용: mysql -uroot --default-character-set=utf8mb4 miku_miku_reservation < 이 파일",
         "-- 여러 번 실행해도 결과가 같다(이미지는 지우고 다시 넣는다). 템플릿이 없으면 아무것도 넣지 않는다.",
         "-- 이미지 파일: {업로드 폴더}/" + IMAGE_SUB_DIR + "/ 아래 " + str(len(images)) + "개 (로컬 " + str(base.UPLOAD_DIR) + ")",
@@ -169,18 +181,18 @@ def write_sql(template_type, images, saved_at):
         "SET NAMES utf8mb4;",
     ]
 
+    table, pk, target_type = GROUP_TABLES[template_type]
+
     for name, file_name, size in images:
         path = IMAGE_SUB_DIR + "/" + file_name
-        condition = "x.template_type = " + base.sql_text(template_type) + " AND x.name = " + base.sql_text(name)
         lines += [
             "",
             "-- " + name,
-            "DELETE t FROM thumbnail_image t JOIN template x ON x.template_id = t.target_id",
-            "WHERE t.user_id IS NULL AND t.target_type = 'TEMPLATE' AND " + condition + ";",
+            "SET @target_id = (SELECT " + pk + " FROM " + table + " WHERE is_default = 0 AND name = " + base.sql_text(name) + ");",
+            "DELETE FROM thumbnail_image WHERE user_id IS NULL AND target_type = '" + target_type + "' AND target_id = @target_id;",
             "INSERT INTO thumbnail_image (user_id, target_type, target_id, file_path, original_name, file_size)",
-            "SELECT NULL, 'TEMPLATE', x.template_id, " + base.sql_text(path) + ", " + base.sql_text(file_name) + ", " + str(size),
-            "FROM template x",
-            "WHERE " + condition + ";",
+            "SELECT NULL, '" + target_type + "', @target_id, " + base.sql_text(path) + ", " + base.sql_text(file_name) + ", " + str(size),
+            "FROM DUAL WHERE @target_id IS NOT NULL;",
         ]
 
     base.SQL_DIR.mkdir(parents=True, exist_ok=True)

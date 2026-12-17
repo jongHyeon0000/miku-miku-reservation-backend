@@ -60,12 +60,12 @@
                m.maker_id, m.name AS maker_name,
                mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
-        JOIN category_product_type pt ON pt.product_type_id = f.product_type_id
-        JOIN category_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
-        JOIN category_shop sh ON sh.shop_id = f.shop_id
-        JOIN category_shop_group sg ON sg.shop_group_id = sh.shop_group_id
-        JOIN category_maker m ON m.maker_id = f.maker_id
-        JOIN category_maker_group mg ON mg.maker_group_id = m.maker_group_id
+        JOIN template_product_type pt ON pt.product_type_id = f.product_type_id
+        JOIN template_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
+        JOIN template_shop sh ON sh.shop_id = f.shop_id
+        JOIN template_shop_group sg ON sg.shop_group_id = sh.shop_group_id
+        JOIN template_maker m ON m.maker_id = f.maker_id
+        JOIN template_maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId}
         ORDER BY f.figure_id DESC
@@ -82,12 +82,12 @@
                m.maker_id, m.name AS maker_name,
                mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
-        JOIN category_product_type pt ON pt.product_type_id = f.product_type_id
-        JOIN category_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
-        JOIN category_shop sh ON sh.shop_id = f.shop_id
-        JOIN category_shop_group sg ON sg.shop_group_id = sh.shop_group_id
-        JOIN category_maker m ON m.maker_id = f.maker_id
-        JOIN category_maker_group mg ON mg.maker_group_id = m.maker_group_id
+        JOIN template_product_type pt ON pt.product_type_id = f.product_type_id
+        JOIN template_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
+        JOIN template_shop sh ON sh.shop_id = f.shop_id
+        JOIN template_shop_group sg ON sg.shop_group_id = sh.shop_group_id
+        JOIN template_maker m ON m.maker_id = f.maker_id
+        JOIN template_maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId} AND f.figure_id = #{figureId}
     </select>
@@ -104,12 +104,12 @@
                m.maker_id, m.name AS maker_name,
                mg.maker_group_id, mg.name AS maker_group_name
         FROM figure f
-        JOIN category_product_type pt ON pt.product_type_id = f.product_type_id
-        JOIN category_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
-        JOIN category_shop sh ON sh.shop_id = f.shop_id
-        JOIN category_shop_group sg ON sg.shop_group_id = sh.shop_group_id
-        JOIN category_maker m ON m.maker_id = f.maker_id
-        JOIN category_maker_group mg ON mg.maker_group_id = m.maker_group_id
+        JOIN template_product_type pt ON pt.product_type_id = f.product_type_id
+        JOIN template_product_type_group ptg ON ptg.product_type_group_id = pt.product_type_group_id
+        JOIN template_shop sh ON sh.shop_id = f.shop_id
+        JOIN template_shop_group sg ON sg.shop_group_id = sh.shop_group_id
+        JOIN template_maker m ON m.maker_id = f.maker_id
+        JOIN template_maker_group mg ON mg.maker_group_id = m.maker_group_id
         LEFT JOIN thumbnail_image ti ON ti.user_id = f.user_id AND ti.target_type = 'FIGURE' AND ti.target_id = f.figure_id
         WHERE f.user_id = #{userId} AND f.figure_id = #{figureId}
     </select>

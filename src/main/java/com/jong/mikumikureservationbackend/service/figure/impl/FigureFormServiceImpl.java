@@ -1,11 +1,11 @@
 package com.jong.mikumikureservationbackend.service.figure.impl;
 
 import com.jong.mikumikureservationbackend.service.figure.FigureFormService;
-import com.jong.mikumikureservationbackend.service.category.character.CharacterGroupService;
-import com.jong.mikumikureservationbackend.service.category.maker.MakerGroupService;
-import com.jong.mikumikureservationbackend.service.category.series.SeriesGroupService;
-import com.jong.mikumikureservationbackend.service.category.shop.ShopGroupService;
-import com.jong.mikumikureservationbackend.service.category.producttype.ProductTypeGroupService;
+import com.jong.mikumikureservationbackend.service.template.character.CharacterGroupService;
+import com.jong.mikumikureservationbackend.service.template.maker.MakerGroupService;
+import com.jong.mikumikureservationbackend.service.template.series.SeriesGroupService;
+import com.jong.mikumikureservationbackend.service.template.shop.ShopGroupService;
+import com.jong.mikumikureservationbackend.service.template.producttype.ProductTypeGroupService;
 import com.jong.mikumikureservationbackend.vo.figure.response.FigureFormOptionsResponseVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

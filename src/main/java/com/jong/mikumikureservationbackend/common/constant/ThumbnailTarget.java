@@ -16,20 +16,7 @@ public enum ThumbnailTarget {
     CHARACTER("character"),
     MAKER_GROUP("maker-group"),
     MAKER("maker"),
-    USER("user"),
-
-    // 템플릿의 공식 이미지(개발자 계정 소유). 업로드 API의 대상이 아니라 가져오기 SQL이 읽는다
-    TEMPLATE("template"),
-    TEMPLATE_SHOP_GROUP("template-shop-group"),
-    TEMPLATE_SHOP("template-shop"),
-    TEMPLATE_PRODUCT_TYPE_GROUP("template-product-type-group"),
-    TEMPLATE_PRODUCT_TYPE("template-product-type"),
-    TEMPLATE_SERIES_GROUP("template-series-group"),
-    TEMPLATE_SERIES("template-series"),
-    TEMPLATE_CHARACTER_GROUP("template-character-group"),
-    TEMPLATE_CHARACTER("template-character"),
-    TEMPLATE_MAKER_GROUP("template-maker-group"),
-    TEMPLATE_MAKER("template-maker");
+    USER("user");
 
     private final String urlValue;
 

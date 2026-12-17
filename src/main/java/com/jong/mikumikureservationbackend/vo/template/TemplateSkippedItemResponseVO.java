@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TemplateSkippedItemResponseVO {
 
-    @Schema(description = "항목의 마스터 id. 내 분류, 상품 등록이 쓰는 id와 같고 항목 가져오기(import-items)에 보낸다", example = "214")
+    @Schema(description = "항목(템플릿 하위)의 id. 내 분류, 상품 등록이 쓰는 id와 같고 항목 가져오기(import-items)에 보낸다", example = "214")
     private final Long id;
 
     @Schema(description = "항목 이름", example = "하쿠레이 레이무")

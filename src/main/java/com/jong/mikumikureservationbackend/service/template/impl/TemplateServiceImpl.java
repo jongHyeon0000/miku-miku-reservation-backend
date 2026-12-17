@@ -57,14 +57,14 @@ public class TemplateServiceImpl implements TemplateService {
             return templates;
         }
 
-        Map<Long, List<String>> matchedByTemplate = new LinkedHashMap<>();
+        Map<String, List<String>> matchedByTemplate = new LinkedHashMap<>();
 
         for (TemplateMatchedItemVO item : templateMapper.selectMatchedItems(word)) {
-            matchedByTemplate.computeIfAbsent(item.getTemplateId(), k -> new ArrayList<>()).add(item.getName());
+            matchedByTemplate.computeIfAbsent(templateKey(item.getTemplateType(), item.getTemplateId()), k -> new ArrayList<>()).add(item.getName());
         }
 
         for (TemplateVO template : templates) {
-            template.setMatched(matchedByTemplate.get(template.getTemplateId()));
+            template.setMatched(matchedByTemplate.get(templateKey(template.getTemplateType(), template.getTemplateId())));
         }
 
         return templates;
@@ -190,7 +190,7 @@ public class TemplateServiceImpl implements TemplateService {
         }
     }
 
-    /* 가져오기는 복사가 아니라 템플릿에 든 마스터 항목을 내 목록에 연결하는 것이다.
+    /* 가져오기는 복사가 아니라 템플릿에 든 항목을 내 목록에 연결하는 것이다.
        상위가 있는 종류는 순서가 같다: 상위 연결 → 상위의 기본 하위({상위명} 기타) 연결 → 제외 목록 → 없는 하위 연결 */
     private TemplateImportResponseVO importShop(Long userId, Long templateId, List<Long> ids) {
         templateShopMapper.insertGroups(userId, templateId, ids);
@@ -255,13 +255,22 @@ public class TemplateServiceImpl implements TemplateService {
             return all;
         }
 
-        TemplateVO template = templateMapper.selectById(templateId);
+        // templateId는 종류마다 따로 매겨져서 종류 없이는 템플릿 하나를 정할 수 없다
+        if (templateType == null) {
+            throw new BusinessException(GlobalExceptionCode.BAD_REQUEST);
+        }
 
-        if (template == null || (templateType != null && templateType != template.getTemplateType())) {
+        TemplateVO template = templateMapper.selectById(templateType, templateId);
+
+        if (template == null) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
 
         return template;
+    }
+
+    private String templateKey(TemplateType templateType, Long templateId) {
+        return templateType + ":" + templateId;
     }
 
     /* 목록(종류, 이름 순)에서 종류가 바뀌는 자리마다 "전체" 줄을 넣는다. 항목이 하나도 없는 종류에는 넣지 않는다 */

@@ -22,7 +22,7 @@ public class TemplateImportItemVO {
     @Schema(description = "템플릿 종류", example = "CHARACTER", requiredMode = Schema.RequiredMode.REQUIRED)
     private TemplateType templateType;
 
-    /** [request] 가져올 항목의 마스터 id 목록 */
-    @Schema(description = "가져올 항목의 마스터 id 목록(미리보기 items[].id). 1개 이상", example = "[31]", requiredMode = Schema.RequiredMode.REQUIRED)
+    /** [request] 가져올 항목(템플릿 하위)의 id 목록 */
+    @Schema(description = "가져올 항목(템플릿 하위)의 id 목록(미리보기 items[].id). 1개 이상", example = "[31]", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<Long> ids;
 }

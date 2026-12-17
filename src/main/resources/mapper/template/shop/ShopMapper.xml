@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jong.mikumikureservationbackend.mapper.template.shop.ShopMapper">
+
+    <select id="selectAll" resultType="ShopVO">
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM template_shop e
+        JOIN template_user_shop_map u ON u.shop_id = e.shop_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP' AND t.target_id = e.shop_id
+        WHERE u.user_id = #{userId}
+        ORDER BY e.is_default, e.shop_id
+    </select>
+
+    <select id="selectPage" resultType="ShopVO">
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM template_shop e
+        JOIN template_user_shop_map u ON u.shop_id = e.shop_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP' AND t.target_id = e.shop_id
+        WHERE u.user_id = #{userId}
+        <if test="groupId != null">
+            AND e.shop_group_id = #{groupId}
+        </if>
+        ORDER BY e.is_default, e.shop_id
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM template_shop e
+        JOIN template_user_shop_map u ON u.shop_id = e.shop_id
+        WHERE u.user_id = #{userId}
+        <if test="groupId != null">
+            AND e.shop_group_id = #{groupId}
+        </if>
+    </select>
+
+    <select id="selectById" resultType="ShopVO">
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default, e.description, e.url, e.created_at, e.updated_at,
+               CONCAT('/uploads/', t.file_path) AS thumbnail_url
+        FROM template_shop e
+        JOIN template_user_shop_map u ON u.shop_id = e.shop_id
+        LEFT JOIN thumbnail_image t ON t.user_id IS NULL AND t.target_type = 'SHOP' AND t.target_id = e.shop_id
+        WHERE u.user_id = #{userId} AND e.shop_id = #{shopId}
+    </select>
+
+    <!-- 내 목록에서 이 상위에 속한 하위의 수 -->
+    <select id="countByParent" resultType="int">
+        SELECT COUNT(*)
+        FROM template_user_shop_map u
+        JOIN template_shop c ON c.shop_id = u.shop_id
+        WHERE u.user_id = #{userId} AND c.shop_group_id = #{shopGroupId}
+    </select>
+
+    <!-- 가입할 때 기본 항목(기타 > 기타)을 내 목록에 연결한다 -->
+    <insert id="insertDefault">
+        INSERT INTO template_user_shop_map (user_id, shop_id)
+        SELECT #{userId}, c.shop_id
+        FROM template_shop c
+        JOIN template_shop_group p ON p.shop_group_id = c.shop_group_id
+        WHERE p.is_default = 1 AND c.is_default = 1
+    </insert>
+
+    <!-- 내 목록에서만 뺀다 (템플릿 상위, 하위 행은 남는다) -->
+    <delete id="delete">
+        DELETE FROM template_user_shop_map
+        WHERE user_id = #{userId} AND shop_id = #{shopId}
+    </delete>
+
+    <!-- 상품을 옮겨 갈 기본 항목: 기본 상위 아래의 기본 하위, 즉 기타 > 기타 (전역에 하나) -->
+    <select id="selectDefaultId" resultType="long">
+        SELECT c.shop_id
+        FROM template_shop c
+        JOIN template_shop_group p ON p.shop_group_id = c.shop_group_id
+        WHERE p.is_default = 1 AND c.is_default = 1
+    </select>
+
+    <!-- 이 하위를 쓰는 상품의 수 -->
+    <select id="countUsage" resultType="int">
+        SELECT COUNT(DISTINCT figure_id)
+        FROM figure
+        WHERE user_id = #{userId} AND shop_id = #{shopId}
+    </select>
+
+    <!-- 이 하위를 쓰던 상품을 기본 항목으로 바꾼다 -->
+    <update id="moveUsage">
+        UPDATE figure SET shop_id = #{fallbackId}
+        WHERE user_id = #{userId} AND shop_id = #{shopId}
+    </update>
+
+    <select id="selectByIds" resultType="ShopVO">
+        SELECT e.shop_id AS id, u.user_id, e.shop_group_id AS group_id, e.name, e.is_default
+        FROM template_shop e
+        JOIN template_user_shop_map u ON u.shop_id = e.shop_id
+        WHERE u.user_id = #{userId}
+          AND e.shop_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <delete id="deleteByIds">
+        DELETE FROM template_user_shop_map
+        WHERE user_id = #{userId}
+          AND shop_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 선택한 항목을 쓰던 상품을 기본 항목으로 바꾼다 -->
+    <update id="moveUsageByIds">
+        UPDATE figure SET shop_id = #{fallbackId}
+        WHERE user_id = #{userId}
+          AND shop_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

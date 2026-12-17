@@ -94,7 +94,7 @@ public class ThumbnailImageServiceImpl implements ThumbnailImageService {
         }
     }
 
-    /* 템플릿에서 가져온 썸네일은 공용 파일(template/ 폴더)을 같이 쓰므로, 내 폴더({userId}/) 안의 파일만 지운다 */
+    /* 템플릿 공식 이미지는 공용 파일(template/ 폴더)이므로, 내 폴더({userId}/) 안의 파일만 지운다 */
     private void deleteOwnFile(Long userId, String filePath) {
         if (filePath.startsWith(userId + "/")) {
             imageFileStore.delete(filePath);
@@ -114,7 +114,7 @@ public class ThumbnailImageServiceImpl implements ThumbnailImageService {
                 exists = userMapper.selectById(userId) != null && userId.equals(targetId);
                 break;
             default:
-                // 분류와 템플릿 종류는 업로드 대상이 아니라 여기서 404가 된다
+                // 템플릿 상위, 하위 종류는 업로드 대상이 아니라 여기서 404가 된다
                 exists = false;
         }
         if (!exists) {

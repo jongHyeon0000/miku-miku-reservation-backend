@@ -5,16 +5,16 @@ import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.common.security.AuthUser;
 import com.jong.mikumikureservationbackend.common.security.JwtProvider;
-import com.jong.mikumikureservationbackend.mapper.category.character.CharacterGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.category.character.CharacterMapper;
-import com.jong.mikumikureservationbackend.mapper.category.maker.MakerGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.category.maker.MakerMapper;
-import com.jong.mikumikureservationbackend.mapper.category.series.SeriesGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.category.series.SeriesMapper;
-import com.jong.mikumikureservationbackend.mapper.category.shop.ShopGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.category.shop.ShopMapper;
-import com.jong.mikumikureservationbackend.mapper.category.producttype.ProductTypeGroupMapper;
-import com.jong.mikumikureservationbackend.mapper.category.producttype.ProductTypeMapper;
+import com.jong.mikumikureservationbackend.mapper.template.character.CharacterGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.template.character.CharacterMapper;
+import com.jong.mikumikureservationbackend.mapper.template.maker.MakerGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.template.maker.MakerMapper;
+import com.jong.mikumikureservationbackend.mapper.template.series.SeriesGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.template.series.SeriesMapper;
+import com.jong.mikumikureservationbackend.mapper.template.shop.ShopGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.template.shop.ShopMapper;
+import com.jong.mikumikureservationbackend.mapper.template.producttype.ProductTypeGroupMapper;
+import com.jong.mikumikureservationbackend.mapper.template.producttype.ProductTypeMapper;
 import com.jong.mikumikureservationbackend.mapper.user.UserMapper;
 import com.jong.mikumikureservationbackend.service.auth.AuthService;
 import com.jong.mikumikureservationbackend.service.auth.EmailVerificationService;
@@ -259,7 +259,7 @@ public class AuthServiceImpl implements AuthService {
         userMapper.updatePassword(userId, passwordEncoder.encode(newPassword));
     }
 
-    /* 분류는 전역 마스터라 새로 만들지 않고, 기본 항목(기타)을 내 목록에 연결만 한다 */
+    /* 템플릿 상위, 하위는 전역이라 새로 만들지 않고, 기본 항목(기타)을 내 목록에 연결만 한다 */
     private void createDefaultCategories(Long userId) {
         shopGroupMapper.insertDefault(userId);
         shopMapper.insertDefault(userId);

@@ -1,10 +1,10 @@
 package com.jong.mikumikureservationbackend.vo.figure.response;
 
-import com.jong.mikumikureservationbackend.vo.category.character.CharacterGroupVO;
-import com.jong.mikumikureservationbackend.vo.category.maker.MakerGroupVO;
-import com.jong.mikumikureservationbackend.vo.category.series.SeriesGroupVO;
-import com.jong.mikumikureservationbackend.vo.category.shop.ShopGroupVO;
-import com.jong.mikumikureservationbackend.vo.category.producttype.ProductTypeGroupVO;
+import com.jong.mikumikureservationbackend.vo.template.character.CharacterGroupVO;
+import com.jong.mikumikureservationbackend.vo.template.maker.MakerGroupVO;
+import com.jong.mikumikureservationbackend.vo.template.series.SeriesGroupVO;
+import com.jong.mikumikureservationbackend.vo.template.shop.ShopGroupVO;
+import com.jong.mikumikureservationbackend.vo.template.producttype.ProductTypeGroupVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

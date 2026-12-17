@@ -16,7 +16,7 @@ public interface TemplateMapper {
 
     List<TemplateMatchedItemVO> selectMatchedItems(@Param("keyword") String keyword);
 
-    TemplateVO selectById(@Param("templateId") Long templateId);
+    TemplateVO selectById(@Param("templateType") TemplateType templateType, @Param("templateId") Long templateId);
 
     List<TemplateVO> selectAllItemCounts();
 }

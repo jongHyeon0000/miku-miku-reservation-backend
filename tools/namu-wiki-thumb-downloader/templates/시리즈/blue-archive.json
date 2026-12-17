@@ -1,0 +1,28 @@
+{
+  "template": "블루 아카이브(ブルーアーカイブ)",
+  "series": [
+    { "name": "수영복", "url": "https://namu.wiki/w/타카나시 호시노/수영복", "file": "blue-archive-swimsuit" },
+    { "name": "새해", "url": "https://namu.wiki/w/아사기 무츠키/새해", "file": "blue-archive-new-year" },
+    { "name": "드레스", "url": "https://namu.wiki/w/소라사키 히나/드레스", "file": "blue-archive-dress" },
+    { "name": "무장", "url": "https://namu.wiki/w/타카나시 호시노/무장", "file": "blue-archive-armed" },
+    { "name": "바니걸", "url": "https://namu.wiki/w/이치노세 아스나/바니걸", "file": "blue-archive-bunny-girl" },
+    { "name": "온천", "url": "https://namu.wiki/w/렌카와 체리노/온천", "file": "blue-archive-hot-spring" },
+    { "name": "체육복", "url": "https://namu.wiki/w/하야세 유우카/체육복", "file": "blue-archive-gym-uniform" },
+    { "name": "메이드", "url": "https://namu.wiki/w/텐도 아리스/메이드", "file": "blue-archive-maid" },
+    { "name": "교복", "url": "https://namu.wiki/w/미카모 네루/교복", "file": "blue-archive-school-uniform" },
+    { "name": "밴드", "url": "https://namu.wiki/w/쿄야마 카즈사/밴드", "file": "blue-archive-band" },
+    { "name": "응원단", "url": "https://namu.wiki/w/네코즈카 히비키/응원단", "file": "blue-archive-cheer-squad" },
+    { "name": "캠핑", "url": "https://namu.wiki/w/오마가리 하레/캠핑", "file": "blue-archive-camping" },
+    { "name": "파자마", "url": "https://namu.wiki/w/우시오 노아/파자마", "file": "blue-archive-pajamas" },
+    { "name": "아이돌", "url": "https://namu.wiki/w/우타즈미 사쿠라코/아이돌", "file": "blue-archive-idol" },
+    { "name": "매지컬", "url": "https://namu.wiki/w/우자와 레이사/매지컬", "file": "blue-archive-magical" },
+    { "name": "아르바이트", "url": "https://namu.wiki/w/우시마키 주리/아르바이트", "file": "blue-archive-part-timer" },
+    { "name": "사복", "url": "https://namu.wiki/w/히무로 세나/사복", "file": "blue-archive-casual" },
+    { "name": "크리스마스", "url": "https://namu.wiki/w/스미 세리나/크리스마스", "file": "blue-archive-christmas" },
+    { "name": "레이싱", "url": "https://namu.wiki/w/아지타니 히후미/레이싱", "file": "blue-archive-racing" },
+    { "name": "가이드", "url": "https://namu.wiki/w/아사히나 피나/가이드", "file": "blue-archive-guide" },
+    { "name": "치파오", "url": "https://namu.wiki/w/사시로 토모에/치파오", "file": "blue-archive-qipao" },
+    { "name": "라이딩", "url": "https://namu.wiki/w/스나오오카미 시로코/라이딩", "file": "blue-archive-riding" },
+    { "name": "어린이", "url": "https://namu.wiki/w/스노하라 슌/어린이", "file": "blue-archive-kid" }
+  ]
+}

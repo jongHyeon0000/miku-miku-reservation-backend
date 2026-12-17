@@ -10,18 +10,18 @@ import lombok.Setter;
 import java.util.List;
 
 /**
- * 분류 템플릿 (테이블 template)
+ * 템플릿 (테이블 template_xxx_group 다섯 개 중 하나의 행. 매퍼가 종류별로 UNION ALL로 모은다)
  * 목록 응답, 매퍼 조회 결과에 같이 쓴다. [테이블명 joined](조인한 테이블), [response](응답 전용) 표시가 붙은 필드는 컬럼이 아니다.
  */
-@Schema(description = "분류 템플릿. 가져오면 템플릿에 든 시리즈, 캐릭터 등 분류(전역 마스터)가 내 목록에 연결된다")
+@Schema(description = "템플릿(종류별 상위 하나, 전역). 가져오면 그 상위의 하위(시리즈, 캐릭터 등)가 내 목록에 연결된다")
 @Getter
 @Setter
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TemplateVO {
 
-    /** PK */
-    @Schema(description = "템플릿 id (미리보기, 가져오기에 사용). 종류별 \"전체\" 줄은 응답에서 빠진다", example = "1")
+    /** [template_xxx_group joined] 템플릿 id = 그 종류 상위의 PK (shop_group_id 등) */
+    @Schema(description = "템플릿 id (미리보기, 가져오기에 templateType과 함께 사용). 종류마다 따로 매겨져서 종류가 다르면 같은 값이 있다. 종류별 \"전체\" 줄은 응답에서 빠진다", example = "1")
     private Long templateId;
 
     /** 템플릿 종류: SHOP 판매처, PRODUCT_TYPE 종류, SERIES 시리즈, CHARACTER 장르/캐릭터, MAKER 제조사 */
