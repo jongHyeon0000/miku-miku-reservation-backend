@@ -16,6 +16,8 @@ public enum GlobalExceptionCode {
     PROTECTED_CATEGORY(HttpStatus.BAD_REQUEST, "기타는 삭제할 수 없습니다"),
     LAST_CHILD_CATEGORY(HttpStatus.BAD_REQUEST, "마지막 하위 항목은 삭제할 수 없습니다"),
     INVALID_STATUS_TRANSITION(HttpStatus.BAD_REQUEST, "허용되지 않는 상태 변경입니다"),
+    FIXED_POST_TAB(HttpStatus.BAD_REQUEST, "고정 탭은 수정, 삭제할 수 없습니다"),
+    POST_TAB_NOT_MOVABLE(HttpStatus.BAD_REQUEST, "공지, 템플릿 신청 탭은 다른 탭과 옮길 수 없습니다"),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "인증이 필요합니다"),
     FORBIDDEN(HttpStatus.FORBIDDEN, "접근 권한이 없습니다"),
     DUPLICATE_ACCOUNT(HttpStatus.BAD_REQUEST, "이미 사용 중인 계정 정보입니다"),

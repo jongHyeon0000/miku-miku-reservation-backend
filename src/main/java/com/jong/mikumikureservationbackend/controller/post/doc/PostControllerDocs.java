@@ -12,22 +12,23 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /* PostController의 Swagger 설명 전용 인터페이스. 로직은 PostController에만 둔다 */
-@Tag(name = "커뮤니티 게시글", description = "자유게시판 글. 모든 사용자의 글을 볼 수 있고 수정, 삭제는 본인 글만 된다. 삭제, 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
+@Tag(name = "커뮤니티 게시글", description = "커뮤니티 글. 글마다 탭(GET /api/post-tab)이 있다. 모든 사용자의 글을 볼 수 있고 수정, 삭제는 본인 글만 된다. 공지 탭은 관리자만 쓴다. 삭제, 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
 public interface PostControllerDocs {
 
     @Operation(
-            summary = "게시글 목록 조회와 검색 (예: 최신 글 10개, 제목에 미쿠가 들어간 글)",
-            description = "쿼리: authorId: 그 사용자의 정상 글만 (user id 완전 일치, 프로필의 글 더보기용, 검색어와 함께 쓰면 둘 다 적용), searchType: 검색 대상 (TITLE_CONTENT 제목+내용, TITLE 제목, CONTENT 내용, AUTHOR 사용자명, 없으면 TITLE_CONTENT), keyword: 검색어 (앞뒤 공백을 뺀다, 없거나 비면 검색 없이 전체 목록), "
+            summary = "게시글 목록 조회와 검색 (예: 최신 글 10개, 공지 탭 글, 제목에 미쿠가 들어간 글)",
+            description = "쿼리: authorId: 그 사용자의 정상 글만 (user id 완전 일치, 프로필의 글 더보기용, 검색어와 함께 쓰면 둘 다 적용), postTabId: 그 탭의 글만 (없으면 모든 탭), searchType: 검색 대상 (TITLE_CONTENT 제목+내용, TITLE 제목, CONTENT 내용, AUTHOR 사용자명, 없으면 TITLE_CONTENT), keyword: 검색어 (앞뒤 공백을 뺀다, 없거나 비면 검색 없이 전체 목록), "
                     + "page: 페이지 번호 (1부터, 기본 1), size: 한 페이지 개수 (기본 10)\n\n"
                     + "검색: keyword나 authorId가 있으면 정상(NORMAL) 글만 대상이다. 제목, 내용은 부분 일치(내용은 저장된 HTML 원문 기준)이고 사용자명은 완전 일치(이름 중복 허용이라 같은 이름의 다른 사용자 글도 나온다). totalCount, totalPages는 검색 결과 기준이다\n\n"
-                    + "응답: items(postId, userId(작성자 id, 프로필 조회 GET /api/user/{userId}에 쓴다), title, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, status, mine), page, size, totalCount, totalPages. 최신순이고 본문은 없다. "
-                    + "삭제(DELETED), 탈퇴(WITHDRAWN)한 글은 자리에 남지만 postId, status, createdAt만 나온다(userId도 나오지 않는다)")
+                    + "응답: items(postId, userId(작성자 id, 프로필 조회 GET /api/user/{userId}에 쓴다), postTabId, postTabName, title, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, status, mine), page, size, totalCount, totalPages. 최신순이고 본문은 없다. "
+                    + "삭제(DELETED), 탈퇴(WITHDRAWN)한 글은 자리에 남지만 postId, status, createdAt만 나온다(userId, 탭도 나오지 않는다)")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "items, page, size, totalCount, totalPages"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "page 또는 size가 1 미만, searchType이 허용 값이 아님")
     })
     ApiResponse<PageResponseVO<PostVO>> getPage(
             @Parameter(description = "작성자 user id (그 사용자의 정상 글만)", example = "1") Long authorId,
+            @Parameter(description = "탭 id (그 탭의 글만, 없으면 모든 탭)", example = "2") Long postTabId,
             @Parameter(description = "검색 대상 (TITLE_CONTENT, TITLE, CONTENT, AUTHOR)", example = "TITLE") PostSearchType searchType,
             @Parameter(description = "검색어", example = "미쿠") String keyword,
             @Parameter(description = "페이지 번호 (1부터)", example = "1") int page,
@@ -36,9 +37,9 @@ public interface PostControllerDocs {
     @Operation(
             summary = "게시글 상세 조회 (예: 글 열기, 조회수 +1)",
             description = "호출할 때마다 조회수가 1 오르고 응답의 viewCount는 오른 뒤 값이다.\n\n"
-                    + "응답: postId, userId(작성자 id), title, content(에디터 HTML), authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, updatedAt, status, mine")
+                    + "응답: postId, userId(작성자 id), postTabId, postTabName, title, content(에디터 HTML), authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, updatedAt, status, mine")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "postId, userId, title, content, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, updatedAt, status, mine"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "postId, userId, postTabId, postTabName, title, content, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, updatedAt, status, mine"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글")
     })
     ApiResponse<PostVO> getDetail(
@@ -46,31 +47,33 @@ public interface PostControllerDocs {
 
     @Operation(
             summary = "게시글 등록 (예: 새 글 쓰기)",
-            description = "요청 본문: title: 제목 (필수, 200자 이하), content: 본문 에디터 HTML (필수, base64 이미지는 불가, 이미지는 에디터 이미지 업로드로 올리고 받은 url을 img src에 넣는다)\n\n"
+            description = "요청 본문: postTabId: 탭 id (필수, GET /api/post-tab에서 writable이 true인 탭. 공지 탭은 관리자만), title: 제목 (필수, 200자 이하), content: 본문 에디터 HTML (필수, base64 이미지는 불가, 이미지는 에디터 이미지 업로드로 올리고 받은 url을 img src에 넣는다)\n\n"
                     + "응답: 등록된 글(상세와 같은 모양, viewCount 0, mine true)")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
             @ExampleObject(name = "등록 예",
-                    value = "{\"title\":\"이번 달 예약 마감 정리\",\"content\":\"<p>본문</p><p><img src=\\\"/uploads/1/editor-image/2026/10/abc.png\\\"></p>\"}")
+                    value = "{\"postTabId\":1,\"title\":\"이번 달 예약 마감 정리\",\"content\":\"<p>본문</p><p><img src=\\\"/uploads/1/editor-image/2026/10/abc.png\\\"></p>\"}")
     }))
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "등록된 글 (상세와 같은 모양)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "postTabId 없음, 제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "공지 탭인데 관리자가 아님"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 탭")
     })
     ApiResponse<PostVO> create(PostVO request);
 
     @Operation(
-            summary = "게시글 수정 (예: 제목, 본문 고치기)",
-            description = "요청 본문은 등록과 같다(title, content 모두 보낸다). 본문에서 뺀 이미지는 글과의 연결이 풀리고 1일 뒤 자동 정리된다.\n\n"
+            summary = "게시글 수정 (예: 제목, 본문 고치기, 탭 옮기기)",
+            description = "요청 본문은 등록과 같다(postTabId, title, content 모두 보낸다). 탭을 바꿀 수 있지만 공지, 템플릿 신청 탭(GET /api/post-tab의 movable이 false)으로 옮기거나 그 탭에서 옮길 수는 없다. 관리자도 남의 글은 수정할 수 없다. 본문에서 뺀 이미지는 글과의 연결이 풀리고 1일 뒤 자동 정리된다.\n\n"
                     + "응답: 수정된 글(상세와 같은 모양, 조회수는 오르지 않는다)")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
             @ExampleObject(name = "수정 예",
-                    value = "{\"title\":\"수정한 제목\",\"content\":\"<p>수정한 본문</p>\"}")
+                    value = "{\"postTabId\":1,\"title\":\"수정한 제목\",\"content\":\"<p>수정한 본문</p>\"}")
     }))
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정된 글 (상세와 같은 모양)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "postTabId 없음, 제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지, 공지, 템플릿 신청 탭으로 옮기거나 그 탭에서 옮김"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 글"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글, 없는 탭")
     })
     ApiResponse<PostVO> update(
             @Parameter(description = "수정할 게시글 id", example = "12") Long postId,

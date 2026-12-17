@@ -3,12 +3,15 @@ package com.jong.mikumikureservationbackend.service.post.impl;
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.constant.PostSearchType;
 import com.jong.mikumikureservationbackend.common.constant.PostStatus;
+import com.jong.mikumikureservationbackend.common.constant.PostTabCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.post.PostEditorImageMapMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostMapper;
+import com.jong.mikumikureservationbackend.mapper.post.PostTabMapper;
 import com.jong.mikumikureservationbackend.service.editor.EditorImageService;
 import com.jong.mikumikureservationbackend.service.post.PostService;
 import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
+import com.jong.mikumikureservationbackend.vo.post.PostTabVO;
 import com.jong.mikumikureservationbackend.vo.post.PostVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,11 +25,12 @@ import java.util.List;
 public class PostServiceImpl implements PostService {
 
     private final PostMapper postMapper;
+    private final PostTabMapper postTabMapper;
     private final PostEditorImageMapMapper postEditorImageMapMapper;
     private final EditorImageService editorImageService;
 
     @Override
-    public PageResponseVO<PostVO> getPage(Long userId, Long authorId, PostSearchType searchType, String keyword, int page, int size) {
+    public PageResponseVO<PostVO> getPage(Long userId, Long authorId, Long postTabId, PostSearchType searchType, String keyword, int page, int size) {
         if (page < 1 || size < 1) {
             throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "page, size는 1 이상이어야 합니다");
         }
@@ -42,8 +46,8 @@ public class PostServiceImpl implements PostService {
         }
 
         String searchWord = word.isEmpty() ? null : word;
-        long totalCount = postMapper.countAll(authorId, type, searchWord);
-        List<PostVO> items = postMapper.selectPage(userId, authorId, type, searchWord, offset, size);
+        long totalCount = postMapper.countAll(authorId, postTabId, type, searchWord);
+        List<PostVO> items = postMapper.selectPage(userId, authorId, postTabId, type, searchWord, offset, size);
 
         for (PostVO item : items) {
             if (item.getStatus() != PostStatus.NORMAL) {
@@ -80,10 +84,16 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public PostVO create(Long userId, PostVO request) {
+    public PostVO create(Long userId, boolean admin, PostVO request) {
+        PostTabVO tab = getTab(request.getPostTabId());
+
+        if (PostTabCode.adminOnly(tab.getCode()) && !admin) {
+            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
+        }
+
         editorImageService.checkNoBase64(request.getContent());
 
-        postMapper.insert(userId, request.getTitle().trim(), request.getContent());
+        postMapper.insert(userId, tab.getPostTabId(), request.getTitle().trim(), request.getContent());
 
         Long postId = postMapper.selectLastInsertId();
 
@@ -95,10 +105,12 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional
     public PostVO update(Long userId, Long postId, PostVO request) {
-        checkOwner(userId, postId);
+        PostVO post = checkOwner(userId, postId);
+
+        checkTabMove(post.getPostTabId(), request.getPostTabId());
         editorImageService.checkNoBase64(request.getContent());
 
-        postMapper.update(userId, postId, request.getTitle().trim(), request.getContent());
+        postMapper.update(userId, postId, request.getPostTabId(), request.getTitle().trim(), request.getContent());
         postEditorImageMapMapper.deleteByPost(userId, postId);
         linkEditorImages(userId, postId, request.getContent());
 
@@ -119,8 +131,8 @@ public class PostServiceImpl implements PostService {
         postMapper.withdrawByUser(userId);
     }
 
-    /* 없거나 삭제, 탈퇴한 글은 404, 남의 글은 403 */
-    private void checkOwner(Long userId, Long postId) {
+    /* 없거나 삭제, 탈퇴한 글은 404, 남의 글은 403. 확인한 글(소유자, 상태, 탭)을 돌려준다 */
+    private PostVO checkOwner(Long userId, Long postId) {
         PostVO post = postMapper.selectOwnerAndStatus(postId);
 
         if (post == null || post.getStatus() != PostStatus.NORMAL) {
@@ -129,11 +141,40 @@ public class PostServiceImpl implements PostService {
         if (!post.getUserId().equals(userId)) {
             throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
         }
+
+        return post;
+    }
+
+    /* 없는 탭은 404 */
+    private PostTabVO getTab(Long postTabId) {
+        PostTabVO tab = postTabMapper.selectById(postTabId);
+
+        if (tab == null) {
+            throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
+        }
+
+        return tab;
+    }
+
+    /* 탭을 바꿀 때만 확인한다. 옮길 수 없는 탭(공지, 템플릿 신청)으로, 또는 그 탭에서 옮기면 400 */
+    private void checkTabMove(Long fromPostTabId, Long toPostTabId) {
+        if (fromPostTabId.equals(toPostTabId)) {
+            return;
+        }
+
+        PostTabVO from = getTab(fromPostTabId);
+        PostTabVO to = getTab(toPostTabId);
+
+        if (!PostTabCode.movable(from.getCode()) || !PostTabCode.movable(to.getCode())) {
+            throw new BusinessException(GlobalExceptionCode.POST_TAB_NOT_MOVABLE);
+        }
     }
 
     /* 삭제, 탈퇴한 글은 응답에 내용이 나가지 않게 postId, status, createdAt만 남긴다 */
     private void hideContent(PostVO post) {
         post.setUserId(null);
+        post.setPostTabId(null);
+        post.setPostTabName(null);
         post.setTitle(null);
         post.setAuthorName(null);
         post.setAuthorThumbnailUrl(null);

@@ -8,8 +8,8 @@ import java.util.List;
 
 public interface PostService {
 
-    /* 최신순 목록(본문 제외). 삭제, 탈퇴한 글은 내용 없이 자리만 남긴다. keyword나 authorId가 있으면 정상 글만 검색한다(searchType이 없으면 제목+내용, authorId는 user id 완전 일치) */
-    PageResponseVO<PostVO> getPage(Long userId, Long authorId, PostSearchType searchType, String keyword, int page, int size);
+    /* 최신순 목록(본문 제외). 삭제, 탈퇴한 글은 내용 없이 자리만 남긴다. keyword나 authorId가 있으면 정상 글만 검색한다(searchType이 없으면 제목+내용, authorId는 user id 완전 일치). postTabId가 있으면 그 탭 글만 */
+    PageResponseVO<PostVO> getPage(Long userId, Long authorId, Long postTabId, PostSearchType searchType, String keyword, int page, int size);
 
     /* 그 사용자의 정상 글 최근 size개(최신순, 본문 제외). 없거나 탈퇴한 사용자는 빈 목록 */
     List<PostVO> getRecentByUser(Long userId, Long targetUserId, int size);
@@ -17,9 +17,10 @@ public interface PostService {
     /* 상세. 호출마다 조회수가 1 오르고 응답은 오른 뒤 값이다. 삭제, 탈퇴한 글은 404 */
     PostVO getDetail(Long userId, Long postId);
 
-    PostVO create(Long userId, PostVO request);
+    /* 없는 탭 404, 관리자만 쓰는 탭(공지)에 관리자가 아니면 403 */
+    PostVO create(Long userId, boolean admin, PostVO request);
 
-    /* 본인 글만(남의 글 403, 없거나 삭제, 탈퇴한 글 404) */
+    /* 본인 글만(남의 글 403, 없거나 삭제, 탈퇴한 글 404). 탭을 바꿀 수 있지만 옮길 수 없는 탭(공지, 템플릿 신청)으로, 또는 그 탭에서 옮기면 400 */
     PostVO update(Long userId, Long postId, PostVO request);
 
     /* 본인 글만. 행을 지우지 않고 DELETED로 바꾼다 */

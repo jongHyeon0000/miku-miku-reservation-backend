@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.jong.mikumikureservationbackend.common.constant.PostStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,6 +30,11 @@ public class PostVO {
     /** 작성자 */
     @Schema(description = "작성자 계정 id (프로필 조회에 쓴다, 삭제, 탈퇴한 글은 생략). 요청 본문에 보내도 읽지 않는다", example = "1")
     private Long userId;
+
+    /** 탭 */
+    @Schema(description = "탭 id (필수, GET /api/post-tab의 postTabId). 삭제, 탈퇴한 글은 생략", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull
+    private Long postTabId;
 
     /** 제목 */
     @Schema(description = "제목 (200자 이하)", example = "이번 달 예약 마감 정리", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -68,6 +74,10 @@ public class PostVO {
     /** [thumbnail_image joined] 작성자 프로필 이미지 주소 (/uploads/ + file_path, 없으면 응답에서 빠진다) */
     @Schema(description = "작성자 프로필 이미지 주소 (/uploads/ + file_path, 없으면 응답에서 빠진다)", example = "/uploads/1/thumbnail-image/user/2026/10/abc.png")
     private String authorThumbnailUrl;
+
+    /** [post_tab joined] 탭 이름 */
+    @Schema(description = "탭 이름 (삭제, 탈퇴한 글은 생략)", example = "일반")
+    private String postTabName;
 
     /** [response] 댓글 수 (삭제, 탈퇴한 댓글 포함 전체) */
     @Schema(description = "댓글 수 (삭제, 탈퇴한 댓글 포함 전체)", example = "5")
