@@ -47,6 +47,10 @@ public class PostVO {
     @NotBlank
     private String content;
 
+    /** 강조 게시글 여부 (기본 0, 관리자만 바꾼다, 탭과 상관없음) */
+    @Schema(description = "강조 게시글인지 (삭제, 탈퇴한 글은 생략). PATCH /api/post/{postId}/highlight 요청에서는 필수", example = "false")
+    private Boolean highlight;
+
     /** 조회수 (상세 조회 때마다 +1, updated_at은 갱신하지 않음) */
     @Schema(description = "조회수", example = "35")
     private Integer viewCount;
@@ -74,6 +78,10 @@ public class PostVO {
     /** [thumbnail_image joined] 작성자 프로필 이미지 주소 (/uploads/ + file_path, 없으면 응답에서 빠진다) */
     @Schema(description = "작성자 프로필 이미지 주소 (/uploads/ + file_path, 없으면 응답에서 빠진다)", example = "/uploads/1/thumbnail-image/user/2026/10/abc.png")
     private String authorThumbnailUrl;
+
+    /** [users joined] 작성자가 관리자인지 (users.role = ADMIN) */
+    @Schema(description = "작성자가 관리자인지 (프론트가 관리자 표시에 쓴다, 삭제, 탈퇴한 글은 생략)", example = "false")
+    private Boolean authorAdmin;
 
     /** [post_tab joined] 탭 이름 */
     @Schema(description = "탭 이름 (삭제, 탈퇴한 글은 생략)", example = "일반")

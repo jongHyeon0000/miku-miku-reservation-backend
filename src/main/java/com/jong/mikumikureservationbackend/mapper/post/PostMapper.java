@@ -24,6 +24,10 @@ public interface PostMapper {
 
     PostVO selectById(@Param("userId") Long userId, @Param("postId") Long postId);
 
+    List<PostVO> selectHighlights(@Param("userId") Long userId);
+
+    int updateHighlight(@Param("postId") Long postId, @Param("highlight") boolean highlight);
+
     PostVO selectOwnerAndStatus(@Param("postId") Long postId);
 
     int insert(@Param("userId") Long userId, @Param("postTabId") Long postTabId,

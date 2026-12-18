@@ -227,6 +227,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         comment.setUserId(null);
         comment.setAuthorName(null);
         comment.setAuthorThumbnailUrl(null);
+        comment.setAuthorAdmin(null);
         comment.setMentionUserId(null);
         comment.setMentionUserName(null);
         comment.setContent(null);

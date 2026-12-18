@@ -32,7 +32,7 @@ public interface UserControllerDocs {
             summary = "사용자의 최근 글 조회 (예: 마이페이지 최근 글 3개)",
             description = "경로: userId: 조회할 사용자 id\n\n"
                     + "쿼리: size: 가져올 개수 (기본 5, 1 이상)\n\n"
-                    + "응답: 배열. 항목은 postId, postTabId, postTabName, title, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, status, mine이고 커뮤니티 목록(GET /api/post)의 항목에서 userId만 뺀 모양이다(경로의 userId와 같으므로). "
+                    + "응답: 배열. 항목은 postId, postTabId, postTabName, highlight, title, authorName, authorThumbnailUrl(없으면 생략), authorAdmin(작성자가 관리자인지), viewCount, commentCount, createdAt, status, mine이고 커뮤니티 목록(GET /api/post)의 항목에서 userId만 뺀 모양이다(경로의 userId와 같으므로). "
                     + "그 사용자의 정상 글만 최신순이다(삭제, 탈퇴한 글 제외, 본문 없음). 없거나 탈퇴한 사용자, 글이 없는 사용자는 빈 배열이다")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "최근 글 배열 (없으면 빈 배열)"),

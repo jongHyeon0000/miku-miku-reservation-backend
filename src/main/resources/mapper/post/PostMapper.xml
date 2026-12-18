@@ -2,11 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.jong.mikumikureservationbackend.mapper.post.PostMapper">
 
-    <!-- 검색어나 authorId가 있으면 정상 글만 대상이다(삭제, 탈퇴한 글은 제목과 내용을 가리므로). LIKE의 와일드카드 이스케이프는 서비스가 한다 -->
+    <!-- 검색어나 authorId가 있으면 정상 글만 대상이다(삭제, 탈퇴한 글은 제목과 내용을 가리므로). 없으면 강조 게시글(highlights로 따로 나감)을 뺀다. LIKE의 와일드카드 이스케이프는 서비스가 한다 -->
     <sql id="searchWhere">
         <where>
             <if test="keyword != null or authorId != null">
                 p.status = 'NORMAL'
+            </if>
+            <if test="keyword == null and authorId == null">
+                AND NOT (p.is_highlight = 1 AND p.status = 'NORMAL')
             </if>
             <if test="authorId != null">
                 AND p.user_id = #{authorId}
@@ -35,7 +38,7 @@
 
     <!-- 삭제, 탈퇴한 글도 목록에 자리를 남긴다(내용 가림은 서비스가 한다). 본문은 목록에서 뺀다 -->
     <select id="selectPage" resultType="PostVO">
-        SELECT p.post_id, p.user_id, p.post_tab_id, p.title, p.view_count, p.status, p.created_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url,
+        SELECT p.post_id, p.user_id, p.post_tab_id, p.is_highlight AS highlight, p.title, p.view_count, p.status, p.created_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url, (u.role = 'ADMIN') AS author_admin,
                pt.name AS post_tab_name,
                (SELECT COUNT(*) FROM post_comment c WHERE c.post_id = p.post_id) AS comment_count,
                (p.user_id = #{userId}) AS mine
@@ -48,6 +51,20 @@
         LIMIT #{size} OFFSET #{offset}
     </select>
 
+    <!-- 강조 게시글 전체(탭과 상관없이 정상 글만). 목록 맨 위에 따로 붙는다 -->
+    <select id="selectHighlights" resultType="PostVO">
+        SELECT p.post_id, p.user_id, p.post_tab_id, p.is_highlight AS highlight, p.title, p.view_count, p.status, p.created_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url, (u.role = 'ADMIN') AS author_admin,
+               pt.name AS post_tab_name,
+               (SELECT COUNT(*) FROM post_comment c WHERE c.post_id = p.post_id) AS comment_count,
+               (p.user_id = #{userId}) AS mine
+        FROM post p
+        JOIN users u ON u.user_id = p.user_id
+        JOIN post_tab pt ON pt.post_tab_id = p.post_tab_id
+        LEFT JOIN thumbnail_image t ON t.user_id = u.user_id AND t.target_type = 'USER' AND t.target_id = u.user_id
+        WHERE p.is_highlight = 1 AND p.status = 'NORMAL'
+        ORDER BY p.created_at DESC, p.post_id DESC
+    </select>
+
     <select id="countAll" resultType="long">
         SELECT COUNT(*)
         FROM post p
@@ -57,7 +74,7 @@
 
     <!-- 그 사용자의 정상 글 최근 size개(마이페이지, 타인 프로필의 최근 글). userId는 mine 계산용 -->
     <select id="selectRecentByUser" resultType="PostVO">
-        SELECT p.post_id, p.post_tab_id, p.title, p.view_count, p.status, p.created_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url,
+        SELECT p.post_id, p.post_tab_id, p.is_highlight AS highlight, p.title, p.view_count, p.status, p.created_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url, (u.role = 'ADMIN') AS author_admin,
                pt.name AS post_tab_name,
                (SELECT COUNT(*) FROM post_comment c WHERE c.post_id = p.post_id) AS comment_count,
                (p.user_id = #{userId}) AS mine
@@ -71,7 +88,7 @@
     </select>
 
     <select id="selectById" resultType="PostVO">
-        SELECT p.post_id, p.user_id, p.post_tab_id, p.title, p.content, p.view_count, p.status, p.created_at, p.updated_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url,
+        SELECT p.post_id, p.user_id, p.post_tab_id, p.is_highlight AS highlight, p.title, p.content, p.view_count, p.status, p.created_at, p.updated_at, u.name AS author_name, CONCAT('/uploads/', t.file_path) AS author_thumbnail_url, (u.role = 'ADMIN') AS author_admin,
                pt.name AS post_tab_name,
                (SELECT COUNT(*) FROM post_comment c WHERE c.post_id = p.post_id) AS comment_count,
                (p.user_id = #{userId}) AS mine
@@ -123,6 +140,13 @@
     <update id="adminDelete">
         UPDATE post
         SET status = 'ADMIN_DELETED', deleted_at = NOW()
+        WHERE post_id = #{postId} AND status = 'NORMAL'
+    </update>
+
+    <!-- 관리자가 남의 글에도 쓴다(그래서 user_id 조건이 없다). 글 내용이 바뀐 것이 아니라서 updated_at은 그대로 둔다 -->
+    <update id="updateHighlight">
+        UPDATE post
+        SET is_highlight = #{highlight}
         WHERE post_id = #{postId} AND status = 'NORMAL'
     </update>
 

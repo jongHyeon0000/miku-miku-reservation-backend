@@ -10,13 +10,14 @@ import com.jong.mikumikureservationbackend.mapper.post.PostMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostTabMapper;
 import com.jong.mikumikureservationbackend.service.editor.EditorImageService;
 import com.jong.mikumikureservationbackend.service.post.PostService;
-import com.jong.mikumikureservationbackend.vo.common.PageResponseVO;
+import com.jong.mikumikureservationbackend.vo.post.PostPageResponseVO;
 import com.jong.mikumikureservationbackend.vo.post.PostTabVO;
 import com.jong.mikumikureservationbackend.vo.post.PostVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,7 +31,7 @@ public class PostServiceImpl implements PostService {
     private final EditorImageService editorImageService;
 
     @Override
-    public PageResponseVO<PostVO> getPage(Long userId, Long authorId, Long postTabId, PostSearchType searchType, String keyword, int page, int size) {
+    public PostPageResponseVO getPage(Long userId, Long authorId, Long postTabId, PostSearchType searchType, String keyword, int page, int size) {
         if (page < 1 || size < 1) {
             throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "page, size는 1 이상이어야 합니다");
         }
@@ -55,7 +56,10 @@ public class PostServiceImpl implements PostService {
             }
         }
 
-        return new PageResponseVO<>(items, page, size, totalCount);
+        // 검색, 작성자로 거를 때는 강조 게시글도 items 안에 일반 글처럼 나온다
+        List<PostVO> highlights = searchWord == null && authorId == null ? postMapper.selectHighlights(userId) : new ArrayList<>();
+
+        return new PostPageResponseVO(highlights, items, page, size, totalCount);
     }
 
     @Override
@@ -133,6 +137,23 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
+    public PostVO updateHighlight(Long userId, boolean admin, Long postId, Boolean highlight) {
+        if (!admin) {
+            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
+        }
+        if (highlight == null) {
+            throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "highlight는 필수입니다");
+        }
+
+        checkNormal(postId);
+
+        postMapper.updateHighlight(postId, highlight);
+
+        return postMapper.selectById(userId, postId);
+    }
+
+    @Override
+    @Transactional
     public void withdrawByUser(Long userId) {
         postMapper.withdrawByUser(userId);
     }
@@ -189,9 +210,11 @@ public class PostServiceImpl implements PostService {
         post.setUserId(null);
         post.setPostTabId(null);
         post.setPostTabName(null);
+        post.setHighlight(null);
         post.setTitle(null);
         post.setAuthorName(null);
         post.setAuthorThumbnailUrl(null);
+        post.setAuthorAdmin(null);
         post.setViewCount(null);
         post.setCommentCount(null);
         post.setMine(null);
