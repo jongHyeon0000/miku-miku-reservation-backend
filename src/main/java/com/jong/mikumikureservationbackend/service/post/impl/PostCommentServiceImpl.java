@@ -108,10 +108,16 @@ public class PostCommentServiceImpl implements PostCommentService {
 
     @Override
     @Transactional
-    public void delete(Long userId, Long postCommentId) {
-        checkOwner(userId, postCommentId);
+    public void delete(Long userId, boolean admin, Long postCommentId) {
+        PostCommentVO comment = checkNormal(postCommentId);
 
-        postCommentMapper.softDelete(userId, postCommentId);
+        if (comment.getUserId().equals(userId)) {
+            postCommentMapper.softDelete(userId, postCommentId);
+        } else if (admin) {
+            postCommentMapper.adminDelete(postCommentId);
+        } else {
+            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
+        }
     }
 
     @Override
@@ -129,13 +135,21 @@ public class PostCommentServiceImpl implements PostCommentService {
         }
     }
 
-    /* 없거나 삭제, 탈퇴한 댓글은 404, 남의 댓글은 403 */
-    private void checkOwner(Long userId, Long postCommentId) {
+    /* 없거나 삭제, 탈퇴한 댓글은 404. 확인한 댓글(소유자, 상태)을 돌려준다 */
+    private PostCommentVO checkNormal(Long postCommentId) {
         PostCommentVO comment = postCommentMapper.selectBrief(postCommentId);
 
         if (comment == null || comment.getStatus() != PostStatus.NORMAL) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
+
+        return comment;
+    }
+
+    /* 없거나 삭제, 탈퇴한 댓글은 404, 남의 댓글은 403 */
+    private void checkOwner(Long userId, Long postCommentId) {
+        PostCommentVO comment = checkNormal(postCommentId);
+
         if (!comment.getUserId().equals(userId)) {
             throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
         }
@@ -208,7 +222,7 @@ public class PostCommentServiceImpl implements PostCommentService {
         }
     }
 
-    /* 삭제, 탈퇴한 댓글은 응답에 내용이 나가지 않게 postCommentId, parentPostCommentId, status, createdAt, replies만 남긴다 */
+    /* 삭제(본인, 관리자), 탈퇴한 댓글은 응답에 내용이 나가지 않게 postCommentId, parentPostCommentId, status, createdAt, replies만 남긴다 */
     private void hideContent(PostCommentVO comment) {
         comment.setUserId(null);
         comment.setAuthorName(null);

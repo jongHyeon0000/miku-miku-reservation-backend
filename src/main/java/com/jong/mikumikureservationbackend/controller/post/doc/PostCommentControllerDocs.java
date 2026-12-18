@@ -11,14 +11,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 /* PostCommentController의 Swagger 설명 전용 인터페이스. 로직은 PostCommentController에만 둔다 */
-@Tag(name = "커뮤니티 댓글", description = "게시글의 댓글과 답글(한 단계). 수정, 삭제는 본인 것만 된다. 삭제, 탈퇴한 댓글은 행을 지우지 않고 status로 구분하며 목록에는 내용 없이 자리만 남는다.")
+@Tag(name = "커뮤니티 댓글", description = "게시글의 댓글과 답글(한 단계). 수정은 본인 것만, 삭제는 본인 것과 관리자만 된다. 삭제(본인, 관리자), 탈퇴한 댓글은 행을 지우지 않고 status로 구분하며 목록에는 내용 없이 자리만 남는다.")
 public interface PostCommentControllerDocs {
 
     @Operation(
             summary = "댓글 목록 조회 (예: 글의 댓글과 답글 전체)",
             description = "페이지 없이 그 글의 댓글 전체를 준다. 최상위 댓글은 오래된 것이 먼저이고 각 replies(답글, 오래된 것이 먼저)에 답글이 담긴다.\n\n"
                     + "응답: 최상위 댓글 배열. 항목: postCommentId, parentPostCommentId(답글만), userId, authorName, authorThumbnailUrl(없으면 생략), mentionUserId와 mentionUserName(멘션이 있고 대상이 탈퇴하지 않았을 때만), content, images(postCommentImageId, url), createdAt, updatedAt, status, mine, replies. "
-                    + "삭제(DELETED), 탈퇴(WITHDRAWN)한 댓글은 그 자리에 남지만 postCommentId, parentPostCommentId, status, createdAt, replies만 나온다")
+                    + "삭제(DELETED 본인, ADMIN_DELETED 관리자), 탈퇴(WITHDRAWN)한 댓글은 그 자리에 남지만 postCommentId, parentPostCommentId, status, createdAt, replies만 나온다")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "최상위 댓글 배열 (답글은 replies 안)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글")
@@ -63,12 +63,12 @@ public interface PostCommentControllerDocs {
             PostCommentVO request);
 
     @Operation(
-            summary = "댓글, 답글 삭제 (예: 내 댓글 지우기)",
-            description = "행을 지우지 않고 status를 DELETED로 바꾼다(내용, 이미지는 보관, 응답에는 나가지 않는다). 최상위 댓글을 지워도 답글은 그대로 남고 그 자리만 삭제 표시가 된다.\n\n"
+            summary = "댓글, 답글 삭제 (예: 내 댓글 지우기, 관리자가 남의 댓글 지우기)",
+            description = "행을 지우지 않고 본인 댓글은 status를 DELETED로, 관리자가 지운 남의 댓글, 답글은 ADMIN_DELETED로 바꾼다(관리자가 자기 댓글을 지우면 DELETED). 프론트는 ADMIN_DELETED를 \"관리자가 삭제한 댓글\"로 보여 준다. 내용, 이미지는 보관하고 응답에는 나가지 않는다. 최상위 댓글을 지워도 답글은 그대로 남고 그 자리만 삭제 표시가 된다.\n\n"
                     + "응답: 성공 시 data 없음")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공 시 data 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 댓글"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 댓글 (관리자가 아님)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 댓글, 이미 삭제 또는 탈퇴한 댓글")
     })
     ApiResponse<Void> delete(

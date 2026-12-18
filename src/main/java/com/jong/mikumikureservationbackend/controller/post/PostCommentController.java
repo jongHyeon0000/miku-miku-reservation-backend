@@ -52,7 +52,7 @@ public class PostCommentController implements PostCommentControllerDocs {
     @DeleteMapping("/comment/{postCommentId}")
     public ApiResponse<Void> delete(
             @PathVariable Long postCommentId) {
-        postCommentService.delete(currentUser.getId(), postCommentId);
+        postCommentService.delete(currentUser.getId(), currentUser.isAdmin(), postCommentId);
 
         return ApiResponse.ok("삭제가 완료되었습니다.");
     }

@@ -119,10 +119,16 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public void delete(Long userId, Long postId) {
-        checkOwner(userId, postId);
+    public void delete(Long userId, boolean admin, Long postId) {
+        PostVO post = checkNormal(postId);
 
-        postMapper.softDelete(userId, postId);
+        if (post.getUserId().equals(userId)) {
+            postMapper.softDelete(userId, postId);
+        } else if (admin) {
+            postMapper.adminDelete(postId);
+        } else {
+            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
+        }
     }
 
     @Override
@@ -131,13 +137,21 @@ public class PostServiceImpl implements PostService {
         postMapper.withdrawByUser(userId);
     }
 
-    /* 없거나 삭제, 탈퇴한 글은 404, 남의 글은 403. 확인한 글(소유자, 상태, 탭)을 돌려준다 */
-    private PostVO checkOwner(Long userId, Long postId) {
+    /* 없거나 삭제, 탈퇴한 글은 404. 확인한 글(소유자, 상태, 탭)을 돌려준다 */
+    private PostVO checkNormal(Long postId) {
         PostVO post = postMapper.selectOwnerAndStatus(postId);
 
         if (post == null || post.getStatus() != PostStatus.NORMAL) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
+
+        return post;
+    }
+
+    /* 없거나 삭제, 탈퇴한 글은 404, 남의 글은 403. 확인한 글(소유자, 상태, 탭)을 돌려준다 */
+    private PostVO checkOwner(Long userId, Long postId) {
+        PostVO post = checkNormal(postId);
+
         if (!post.getUserId().equals(userId)) {
             throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
         }
@@ -170,7 +184,7 @@ public class PostServiceImpl implements PostService {
         }
     }
 
-    /* 삭제, 탈퇴한 글은 응답에 내용이 나가지 않게 postId, status, createdAt만 남긴다 */
+    /* 삭제(본인, 관리자), 탈퇴한 글은 응답에 내용이 나가지 않게 postId, status, createdAt만 남긴다 */
     private void hideContent(PostVO post) {
         post.setUserId(null);
         post.setPostTabId(null);

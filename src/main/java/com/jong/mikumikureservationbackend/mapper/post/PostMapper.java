@@ -38,6 +38,8 @@ public interface PostMapper {
 
     int softDelete(@Param("userId") Long userId, @Param("postId") Long postId);
 
+    int adminDelete(@Param("postId") Long postId);
+
     int withdrawByUser(@Param("userId") Long userId);
 
     /* 탭 삭제 직전에 그 탭의 글을 다른 탭으로 옮긴다(updated_at은 바꾸지 않음) */

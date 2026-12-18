@@ -71,7 +71,14 @@
         WHERE post_comment_id = #{postCommentId} AND user_id = #{userId} AND status = 'NORMAL'
     </update>
 
-    <!-- 이미 DELETED인 댓글은 그대로 DELETED로 남긴다 -->
+    <!-- 관리자가 남의 댓글을 지울 때만 쓴다(그래서 user_id 조건이 없다) -->
+    <update id="adminDelete">
+        UPDATE post_comment
+        SET status = 'ADMIN_DELETED', deleted_at = NOW()
+        WHERE post_comment_id = #{postCommentId} AND status = 'NORMAL'
+    </update>
+
+    <!-- 이미 DELETED, ADMIN_DELETED인 댓글은 그대로 남긴다 -->
     <update id="withdrawByUser">
         UPDATE post_comment
         SET status = 'WITHDRAWN'

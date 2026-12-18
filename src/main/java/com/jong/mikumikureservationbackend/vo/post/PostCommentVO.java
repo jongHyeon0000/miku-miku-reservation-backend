@@ -47,11 +47,11 @@ public class PostCommentVO {
     @Size(max = 1000)
     private String content;
 
-    /** 상태: NORMAL 정상, DELETED 본인이 삭제, WITHDRAWN 작성자가 탈퇴 (내용은 보관하고 응답에서만 가림) */
-    @Schema(description = "상태: NORMAL 정상, DELETED 본인이 삭제, WITHDRAWN 작성자가 탈퇴", example = "NORMAL")
+    /** 상태: NORMAL 정상, DELETED 본인이 삭제, ADMIN_DELETED 관리자가 삭제, WITHDRAWN 작성자가 탈퇴 (내용은 보관하고 응답에서만 가림) */
+    @Schema(description = "상태: NORMAL 정상, DELETED 본인이 삭제, ADMIN_DELETED 관리자가 삭제, WITHDRAWN 작성자가 탈퇴", example = "NORMAL")
     private PostStatus status;
 
-    /** 본인이 삭제한 일시 (DELETED일 때만) */
+    /** 삭제한 일시 (DELETED, ADMIN_DELETED일 때만) */
     @Schema(description = "삭제일시", hidden = true)
     private LocalDateTime deletedAt;
 

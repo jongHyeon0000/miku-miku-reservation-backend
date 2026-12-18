@@ -64,7 +64,7 @@ public class PostController implements PostControllerDocs {
     @DeleteMapping("/{postId}")
     public ApiResponse<Void> delete(
             @PathVariable Long postId) {
-        postService.delete(currentUser.getId(), postId);
+        postService.delete(currentUser.getId(), currentUser.isAdmin(), postId);
 
         return ApiResponse.ok("삭제가 완료되었습니다.");
     }

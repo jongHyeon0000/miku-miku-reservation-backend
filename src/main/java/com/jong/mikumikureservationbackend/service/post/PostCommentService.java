@@ -18,8 +18,8 @@ public interface PostCommentService {
     /* 본인 댓글만(남의 댓글 403, 없거나 삭제, 탈퇴한 댓글 404). 내용과 이미지 최종 목록만 바꾼다 */
     PostCommentVO update(Long userId, Long postCommentId, PostCommentVO request);
 
-    /* 본인 댓글만. 행을 지우지 않고 DELETED로 바꾼다(답글은 그대로) */
-    void delete(Long userId, Long postCommentId);
+    /* 행을 지우지 않고 본인 댓글은 DELETED, 관리자가 지운 남의 댓글은 ADMIN_DELETED로 바꾼다(답글은 그대로). 관리자가 아니면 남의 댓글 403 */
+    void delete(Long userId, boolean admin, Long postCommentId);
 
     /* 탈퇴 직전에 호출: 이 사용자의 정상 댓글을 WITHDRAWN으로 바꾼다 */
     void withdrawByUser(Long userId);

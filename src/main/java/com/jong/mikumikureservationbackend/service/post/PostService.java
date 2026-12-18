@@ -23,8 +23,8 @@ public interface PostService {
     /* 본인 글만(남의 글 403, 없거나 삭제, 탈퇴한 글 404). 탭을 바꿀 수 있지만 옮길 수 없는 탭(공지, 템플릿 신청)으로, 또는 그 탭에서 옮기면 400 */
     PostVO update(Long userId, Long postId, PostVO request);
 
-    /* 본인 글만. 행을 지우지 않고 DELETED로 바꾼다 */
-    void delete(Long userId, Long postId);
+    /* 행을 지우지 않고 본인 글은 DELETED, 관리자가 지운 남의 글은 ADMIN_DELETED로 바꾼다. 관리자가 아니면 남의 글 403 */
+    void delete(Long userId, boolean admin, Long postId);
 
     /* 탈퇴 직전에 호출: 이 사용자의 정상 글을 WITHDRAWN으로 바꾼다 */
     void withdrawByUser(Long userId);

@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /* PostController의 Swagger 설명 전용 인터페이스. 로직은 PostController에만 둔다 */
-@Tag(name = "커뮤니티 게시글", description = "커뮤니티 글. 글마다 탭(GET /api/post-tab)이 있다. 모든 사용자의 글을 볼 수 있고 수정, 삭제는 본인 글만 된다. 공지 탭은 관리자만 쓴다. 삭제, 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
+@Tag(name = "커뮤니티 게시글", description = "커뮤니티 글. 글마다 탭(GET /api/post-tab)이 있다. 모든 사용자의 글을 볼 수 있고 수정은 본인 글만, 삭제는 본인 글과 관리자만 된다. 공지 탭은 관리자만 쓴다. 삭제(본인, 관리자), 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
 public interface PostControllerDocs {
 
     @Operation(
@@ -21,7 +21,7 @@ public interface PostControllerDocs {
                     + "page: 페이지 번호 (1부터, 기본 1), size: 한 페이지 개수 (기본 10)\n\n"
                     + "검색: keyword나 authorId가 있으면 정상(NORMAL) 글만 대상이다. 제목, 내용은 부분 일치(내용은 저장된 HTML 원문 기준)이고 사용자명은 완전 일치(이름 중복 허용이라 같은 이름의 다른 사용자 글도 나온다). totalCount, totalPages는 검색 결과 기준이다\n\n"
                     + "응답: items(postId, userId(작성자 id, 프로필 조회 GET /api/user/{userId}에 쓴다), postTabId, postTabName, title, authorName, authorThumbnailUrl(없으면 생략), viewCount, commentCount, createdAt, status, mine), page, size, totalCount, totalPages. 최신순이고 본문은 없다. "
-                    + "삭제(DELETED), 탈퇴(WITHDRAWN)한 글은 자리에 남지만 postId, status, createdAt만 나온다(userId, 탭도 나오지 않는다)")
+                    + "삭제(DELETED 본인, ADMIN_DELETED 관리자), 탈퇴(WITHDRAWN)한 글은 자리에 남지만 postId, status, createdAt만 나온다(userId, 탭도 나오지 않는다)")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "items, page, size, totalCount, totalPages"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "page 또는 size가 1 미만, searchType이 허용 값이 아님")
@@ -80,12 +80,12 @@ public interface PostControllerDocs {
             PostVO request);
 
     @Operation(
-            summary = "게시글 삭제 (예: 내 글 지우기)",
-            description = "행을 지우지 않고 status를 DELETED로 바꾼다(내용, 이미지는 보관, 응답에는 나가지 않는다). 그 글의 댓글은 그대로 남지만 글이 삭제되어 댓글 목록은 조회되지 않는다.\n\n"
+            summary = "게시글 삭제 (예: 내 글 지우기, 관리자가 남의 글 지우기)",
+            description = "행을 지우지 않고 본인 글은 status를 DELETED로, 관리자가 지운 남의 글은 ADMIN_DELETED로 바꾼다(관리자가 자기 글을 지우면 DELETED). 프론트는 ADMIN_DELETED를 \"관리자가 삭제한 글\"로 보여 준다. 내용, 이미지는 보관하고 응답에는 나가지 않는다. 그 글의 댓글은 그대로 남지만 글이 삭제되어 댓글 목록은 조회되지 않는다.\n\n"
                     + "응답: 성공 시 data 없음")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "성공 시 data 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 글"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 글 (관리자가 아님)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 이미 삭제 또는 탈퇴한 글")
     })
     ApiResponse<Void> delete(

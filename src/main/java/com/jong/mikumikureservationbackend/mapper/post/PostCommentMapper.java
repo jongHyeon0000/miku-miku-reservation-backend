@@ -29,5 +29,7 @@ public interface PostCommentMapper {
 
     int softDelete(@Param("userId") Long userId, @Param("postCommentId") Long postCommentId);
 
+    int adminDelete(@Param("postCommentId") Long postCommentId);
+
     int withdrawByUser(@Param("userId") Long userId);
 }

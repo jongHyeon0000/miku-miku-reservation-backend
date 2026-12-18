@@ -119,6 +119,13 @@
         WHERE post_id = #{postId} AND user_id = #{userId} AND status = 'NORMAL'
     </update>
 
+    <!-- 관리자가 남의 글을 지울 때만 쓴다(그래서 user_id 조건이 없다) -->
+    <update id="adminDelete">
+        UPDATE post
+        SET status = 'ADMIN_DELETED', deleted_at = NOW()
+        WHERE post_id = #{postId} AND status = 'NORMAL'
+    </update>
+
     <!-- 탭 삭제 직전: 글 내용이 바뀐 것이 아니라서 updated_at은 그대로 둔다 -->
     <update id="moveTab">
         UPDATE post
@@ -126,7 +133,7 @@
         WHERE post_tab_id = #{fromPostTabId}
     </update>
 
-    <!-- 이미 DELETED인 글은 그대로 DELETED로 남긴다 -->
+    <!-- 이미 DELETED, ADMIN_DELETED인 글은 그대로 남긴다 -->
     <update id="withdrawByUser">
         UPDATE post
         SET status = 'WITHDRAWN'
