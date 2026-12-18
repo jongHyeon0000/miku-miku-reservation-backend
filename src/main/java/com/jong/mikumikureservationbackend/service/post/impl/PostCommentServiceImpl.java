@@ -2,10 +2,12 @@ package com.jong.mikumikureservationbackend.service.post.impl;
 
 import com.jong.mikumikureservationbackend.common.constant.GlobalExceptionCode;
 import com.jong.mikumikureservationbackend.common.constant.PostStatus;
+import com.jong.mikumikureservationbackend.common.constant.PostTabCode;
 import com.jong.mikumikureservationbackend.common.exception.BusinessException;
 import com.jong.mikumikureservationbackend.mapper.post.PostCommentImageMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostCommentMapper;
 import com.jong.mikumikureservationbackend.mapper.post.PostMapper;
+import com.jong.mikumikureservationbackend.mapper.post.PostTabMapper;
 import com.jong.mikumikureservationbackend.mapper.user.UserMapper;
 import com.jong.mikumikureservationbackend.service.notification.NotificationService;
 import com.jong.mikumikureservationbackend.service.post.PostCommentService;
@@ -31,6 +33,7 @@ public class PostCommentServiceImpl implements PostCommentService {
     private final PostCommentMapper postCommentMapper;
     private final PostCommentImageMapper postCommentImageMapper;
     private final PostMapper postMapper;
+    private final PostTabMapper postTabMapper;
     private final UserMapper userMapper;
     private final NotificationService notificationService;
 
@@ -75,7 +78,8 @@ public class PostCommentServiceImpl implements PostCommentService {
     @Override
     @Transactional
     public PostCommentVO create(Long userId, Long postId, PostCommentVO request) {
-        checkPostExists(postId);
+        PostVO post = checkPostExists(postId);
+
         checkParentAndMention(postId, request.getParentPostCommentId(), request.getMentionUserId());
 
         List<Long> imageIds = distinct(request.getPostCommentImageIds());
@@ -87,6 +91,13 @@ public class PostCommentServiceImpl implements PostCommentService {
 
         attachImageIds(userId, postCommentId, imageIds);
         notificationService.createCommentMention(request.getMentionUserId(), userId, postId, postCommentId);
+
+        // 답글은 댓글 작성자에게 다는 것이라 글쓴이에게는 알리지 않는다(멘션 알림만)
+        if (request.getParentPostCommentId() == null) {
+            PostTabCode tabCode = postTabMapper.selectById(post.getPostTabId()).getCode();
+
+            notificationService.createPostComment(post.getUserId(), userId, postId, postCommentId, PostTabCode.commentNotificationType(tabCode));
+        }
 
         return getOne(userId, postCommentId);
     }
@@ -126,13 +137,15 @@ public class PostCommentServiceImpl implements PostCommentService {
         postCommentMapper.withdrawByUser(userId);
     }
 
-    /* 없거나 삭제, 탈퇴한 글은 404 */
-    private void checkPostExists(Long postId) {
+    /* 없거나 삭제, 탈퇴한 글은 404. 확인한 글(소유자, 상태, 탭)을 돌려준다 */
+    private PostVO checkPostExists(Long postId) {
         PostVO post = postMapper.selectOwnerAndStatus(postId);
 
         if (post == null || post.getStatus() != PostStatus.NORMAL) {
             throw new BusinessException(GlobalExceptionCode.NOT_FOUND);
         }
+
+        return post;
     }
 
     /* 없거나 삭제, 탈퇴한 댓글은 404. 확인한 댓글(소유자, 상태)을 돌려준다 */

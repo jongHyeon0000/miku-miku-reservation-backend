@@ -95,9 +95,10 @@ public class PostServiceImpl implements PostService {
             throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
         }
 
+        checkHighlight(admin, request.getHighlight());
         editorImageService.checkNoBase64(request.getContent());
 
-        postMapper.insert(userId, tab.getPostTabId(), request.getTitle().trim(), request.getContent());
+        postMapper.insert(userId, tab.getPostTabId(), isTrue(request.getHighlight()), request.getTitle().trim(), request.getContent());
 
         Long postId = postMapper.selectLastInsertId();
 
@@ -108,13 +109,17 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public PostVO update(Long userId, Long postId, PostVO request) {
+    public PostVO update(Long userId, boolean admin, Long postId, PostVO request) {
         PostVO post = checkOwner(userId, postId);
 
+        checkHighlight(admin, request.getHighlight());
         checkTabMove(post.getPostTabId(), request.getPostTabId());
         editorImageService.checkNoBase64(request.getContent());
 
-        postMapper.update(userId, postId, request.getPostTabId(), request.getTitle().trim(), request.getContent());
+        // 관리자가 아니면 NULL을 넘겨 강조 값을 그대로 둔다
+        Boolean highlight = admin ? isTrue(request.getHighlight()) : null;
+
+        postMapper.update(userId, postId, request.getPostTabId(), highlight, request.getTitle().trim(), request.getContent());
         postEditorImageMapMapper.deleteByPost(userId, postId);
         linkEditorImages(userId, postId, request.getContent());
 
@@ -133,23 +138,6 @@ public class PostServiceImpl implements PostService {
         } else {
             throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
         }
-    }
-
-    @Override
-    @Transactional
-    public PostVO updateHighlight(Long userId, boolean admin, Long postId, Boolean highlight) {
-        if (!admin) {
-            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
-        }
-        if (highlight == null) {
-            throw new BusinessException(GlobalExceptionCode.VALIDATION_FAILED, "highlight는 필수입니다");
-        }
-
-        checkNormal(postId);
-
-        postMapper.updateHighlight(postId, highlight);
-
-        return postMapper.selectById(userId, postId);
     }
 
     @Override
@@ -178,6 +166,18 @@ public class PostServiceImpl implements PostService {
         }
 
         return post;
+    }
+
+    /* 강조(true)는 관리자만 보낼 수 있다. 아니면 403 */
+    private void checkHighlight(boolean admin, Boolean highlight) {
+        if (isTrue(highlight) && !admin) {
+            throw new BusinessException(GlobalExceptionCode.FORBIDDEN);
+        }
+    }
+
+    // 요청에서 빠진 highlight는 false로 본다
+    private boolean isTrue(Boolean highlight) {
+        return highlight != null && highlight;
     }
 
     /* 없는 탭은 404 */

@@ -47,8 +47,8 @@ public class PostVO {
     @NotBlank
     private String content;
 
-    /** 강조 게시글 여부 (기본 0, 관리자만 바꾼다, 탭과 상관없음) */
-    @Schema(description = "강조 게시글인지 (삭제, 탈퇴한 글은 생략). PATCH /api/post/{postId}/highlight 요청에서는 필수", example = "false")
+    /** 강조 게시글 여부 (기본 0, 관리자가 자기 글 등록, 수정 때만 바꾼다, 탭과 상관없음) */
+    @Schema(description = "강조 게시글인지 (삭제, 탈퇴한 글은 생략). 등록, 수정 요청에서는 선택(없으면 false, 관리자만 true를 보낼 수 있다)", example = "false")
     private Boolean highlight;
 
     /** 조회수 (상세 조회 때마다 +1, updated_at은 갱신하지 않음) */

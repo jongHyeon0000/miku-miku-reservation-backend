@@ -26,18 +26,16 @@ public interface PostMapper {
 
     List<PostVO> selectHighlights(@Param("userId") Long userId);
 
-    int updateHighlight(@Param("postId") Long postId, @Param("highlight") boolean highlight);
-
     PostVO selectOwnerAndStatus(@Param("postId") Long postId);
 
-    int insert(@Param("userId") Long userId, @Param("postTabId") Long postTabId,
+    int insert(@Param("userId") Long userId, @Param("postTabId") Long postTabId, @Param("highlight") boolean highlight,
                @Param("title") String title, @Param("content") String content);
 
     Long selectLastInsertId();
 
     int increaseViewCount(@Param("postId") Long postId);
 
-    int update(@Param("userId") Long userId, @Param("postId") Long postId, @Param("postTabId") Long postTabId,
+    int update(@Param("userId") Long userId, @Param("postId") Long postId, @Param("postTabId") Long postTabId, @Param("highlight") Boolean highlight,
                @Param("title") String title, @Param("content") String content);
 
     int softDelete(@Param("userId") Long userId, @Param("postId") Long postId);

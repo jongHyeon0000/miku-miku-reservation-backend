@@ -107,8 +107,8 @@
     </select>
 
     <insert id="insert">
-        INSERT INTO post (user_id, post_tab_id, title, content)
-        VALUES (#{userId}, #{postTabId}, #{title}, #{content})
+        INSERT INTO post (user_id, post_tab_id, is_highlight, title, content)
+        VALUES (#{userId}, #{postTabId}, #{highlight}, #{title}, #{content})
     </insert>
 
     <!-- 같은 트랜잭션(같은 커넥션)에서 방금 넣은 행의 id -->
@@ -123,9 +123,14 @@
         WHERE post_id = #{postId}
     </update>
 
+    <!-- highlight가 NULL이면(관리자가 아닌 사용자의 수정) 강조 값을 그대로 둔다 -->
     <update id="update">
         UPDATE post
-        SET post_tab_id = #{postTabId}, title = #{title}, content = #{content}, updated_at = NOW()
+        SET post_tab_id = #{postTabId},
+            <if test="highlight != null">
+                is_highlight = #{highlight},
+            </if>
+            title = #{title}, content = #{content}, updated_at = NOW()
         WHERE post_id = #{postId} AND user_id = #{userId} AND status = 'NORMAL'
     </update>
 
@@ -140,13 +145,6 @@
     <update id="adminDelete">
         UPDATE post
         SET status = 'ADMIN_DELETED', deleted_at = NOW()
-        WHERE post_id = #{postId} AND status = 'NORMAL'
-    </update>
-
-    <!-- 관리자가 남의 글에도 쓴다(그래서 user_id 조건이 없다). 글 내용이 바뀐 것이 아니라서 updated_at은 그대로 둔다 -->
-    <update id="updateHighlight">
-        UPDATE post
-        SET is_highlight = #{highlight}
         WHERE post_id = #{postId} AND status = 'NORMAL'
     </update>
 

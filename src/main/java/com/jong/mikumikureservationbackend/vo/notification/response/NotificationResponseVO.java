@@ -17,15 +17,15 @@ import lombok.Setter;
 public class NotificationResponseVO extends NotificationVO {
 
     /** [response] 이동한 뒤 추가 동작 대상 종류. 지금은 COMMENT뿐 */
-    @Schema(description = "이동한 뒤 추가 동작 대상 종류. 지금은 COMMENT(그 답글까지 내려감)뿐이고, 없으면 빠진다", example = "COMMENT")
+    @Schema(description = "이동한 뒤 추가 동작 대상 종류. 지금은 COMMENT(그 댓글, 답글까지 내려감)뿐이고, 없으면 빠진다", example = "COMMENT")
     private String targetType;
 
     /** [response] 추가 동작 대상 id */
-    @Schema(description = "추가 동작 대상 id (COMMENT면 답글 id)", example = "34")
+    @Schema(description = "추가 동작 대상 id (COMMENT면 댓글, 답글 id)", example = "34")
     private Long targetId;
 
-    /** [notification_comment joined] 답글 멘션의 보여 줄 값 */
-    @Schema(description = "답글 멘션(COMMENT_MENTION)일 때만")
+    /** [notification_comment joined] 댓글 알림의 보여 줄 값 */
+    @Schema(description = "댓글 알림(COMMENT_MENTION, POST_COMMENT, TEMPLATE_REQUEST_COMMENT)일 때만")
     private NotificationCommentVO comment;
 
     /** [notification_figure joined] 마감 임박의 보여 줄 값 */

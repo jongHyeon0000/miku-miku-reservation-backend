@@ -11,7 +11,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -58,7 +57,7 @@ public class PostController implements PostControllerDocs {
     public ApiResponse<PostVO> update(
             @PathVariable Long postId,
             @Valid @RequestBody PostVO request) {
-        return ApiResponse.ok("수정이 완료되었습니다.", postService.update(currentUser.getId(), postId, request));
+        return ApiResponse.ok("수정이 완료되었습니다.", postService.update(currentUser.getId(), currentUser.isAdmin(), postId, request));
     }
 
     @Override
@@ -68,13 +67,5 @@ public class PostController implements PostControllerDocs {
         postService.delete(currentUser.getId(), currentUser.isAdmin(), postId);
 
         return ApiResponse.ok("삭제가 완료되었습니다.");
-    }
-
-    @Override
-    @PatchMapping("/{postId}/highlight")
-    public ApiResponse<PostVO> updateHighlight(
-            @PathVariable Long postId,
-            @RequestBody PostVO request) {
-        return ApiResponse.ok("수정이 완료되었습니다.", postService.updateHighlight(currentUser.getId(), currentUser.isAdmin(), postId, request.getHighlight()));
     }
 }

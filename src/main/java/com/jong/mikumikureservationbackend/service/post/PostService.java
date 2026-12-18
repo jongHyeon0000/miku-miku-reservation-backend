@@ -17,17 +17,15 @@ public interface PostService {
     /* 상세. 호출마다 조회수가 1 오르고 응답은 오른 뒤 값이다. 삭제, 탈퇴한 글은 404 */
     PostVO getDetail(Long userId, Long postId);
 
-    /* 없는 탭 404, 관리자만 쓰는 탭(공지)에 관리자가 아니면 403 */
+    /* 없는 탭 404, 관리자만 쓰는 탭(공지)에 관리자가 아니면 403. highlight는 관리자만 true로 보낼 수 있다(아니면 403, 없으면 false) */
     PostVO create(Long userId, boolean admin, PostVO request);
 
-    /* 본인 글만(남의 글 403, 없거나 삭제, 탈퇴한 글 404). 탭을 바꿀 수 있지만 옮길 수 없는 탭(공지, 템플릿 신청)으로, 또는 그 탭에서 옮기면 400 */
-    PostVO update(Long userId, Long postId, PostVO request);
+    /* 본인 글만(남의 글 403, 없거나 삭제, 탈퇴한 글 404). 탭을 바꿀 수 있지만 옮길 수 없는 탭(공지, 템플릿 신청)으로, 또는 그 탭에서 옮기면 400.
+       highlight는 관리자만 true로 보낼 수 있고(아니면 403) 관리자의 수정에서만 반영한다(없으면 false). 관리자가 아니면 강조 값은 그대로 둔다 */
+    PostVO update(Long userId, boolean admin, Long postId, PostVO request);
 
     /* 행을 지우지 않고 본인 글은 DELETED, 관리자가 지운 남의 글은 ADMIN_DELETED로 바꾼다. 관리자가 아니면 남의 글 403 */
     void delete(Long userId, boolean admin, Long postId);
-
-    /* 관리자만(아니면 403). 남의 글도 된다. highlight 없으면 400, 없거나 삭제, 탈퇴한 글 404. 바뀐 글(상세 모양)을 돌려준다 */
-    PostVO updateHighlight(Long userId, boolean admin, Long postId, Boolean highlight);
 
     /* 탈퇴 직전에 호출: 이 사용자의 정상 글을 WITHDRAWN으로 바꾼다 */
     void withdrawByUser(Long userId);

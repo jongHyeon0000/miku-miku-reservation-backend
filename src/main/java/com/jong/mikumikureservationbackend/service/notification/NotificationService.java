@@ -1,6 +1,7 @@
 package com.jong.mikumikureservationbackend.service.notification;
 
 import com.jong.mikumikureservationbackend.common.constant.FigureStatus;
+import com.jong.mikumikureservationbackend.common.constant.NotificationType;
 import com.jong.mikumikureservationbackend.vo.notification.response.NotificationResponseVO;
 
 import java.time.LocalDate;
@@ -19,6 +20,9 @@ public interface NotificationService {
 
     /* 답글 멘션. 받는 사람이 없거나 자기 자신이면 만들지 않는다 */
     void createCommentMention(Long receiverId, Long senderId, Long postId, Long postCommentId);
+
+    /* 내 글에 달린 최상위 댓글(종류는 POST_COMMENT, TEMPLATE_REQUEST_COMMENT). 자기 글에 단 댓글이면 만들지 않는다 */
+    void createPostComment(Long receiverId, Long senderId, Long postId, Long postCommentId, NotificationType type);
 
     void createBudgetPeriod(Long userId, Long budgetPeriodId);
 

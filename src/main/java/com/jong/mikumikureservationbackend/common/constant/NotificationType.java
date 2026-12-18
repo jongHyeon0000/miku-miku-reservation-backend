@@ -9,6 +9,10 @@ public enum NotificationType {
     DEADLINE_RESERVED,
     /** 나를 멘션한 답글 (notification_comment) */
     COMMENT_MENTION,
+    /** 내 글에 달린 최상위 댓글 (notification_comment) */
+    POST_COMMENT,
+    /** 내 템플릿 신청 글에 달린 최상위 댓글 (notification_comment) */
+    TEMPLATE_REQUEST_COMMENT,
     /** 새 예산 기간 (notification_budget) */
     BUDGET_PERIOD
 }

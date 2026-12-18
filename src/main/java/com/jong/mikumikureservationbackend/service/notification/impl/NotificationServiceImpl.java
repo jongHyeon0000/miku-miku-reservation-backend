@@ -69,6 +69,18 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    public void createPostComment(Long receiverId, Long senderId, Long postId, Long postCommentId, NotificationType type) {
+        if (receiverId.equals(senderId)) {
+            return;
+        }
+
+        Long notificationId = insert(receiverId, type, "/community/" + postId);
+
+        notificationMapper.insertComment(notificationId, postCommentId);
+    }
+
+    @Override
+    @Transactional
     public void createBudgetPeriod(Long userId, Long budgetPeriodId) {
         Long notificationId = insert(userId, NotificationType.BUDGET_PERIOD, "/budget");
 

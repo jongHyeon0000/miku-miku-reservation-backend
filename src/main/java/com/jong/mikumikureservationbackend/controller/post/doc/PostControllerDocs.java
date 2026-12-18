@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /* PostController의 Swagger 설명 전용 인터페이스. 로직은 PostController에만 둔다 */
-@Tag(name = "커뮤니티 게시글", description = "커뮤니티 글. 글마다 탭(GET /api/post-tab)이 있다. 모든 사용자의 글을 볼 수 있고 수정은 본인 글만, 삭제는 본인 글과 관리자만 된다. 공지 탭은 관리자만 쓴다. 관리자는 아무 글이나 강조 게시글로 고정할 수 있다. 삭제(본인, 관리자), 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
+@Tag(name = "커뮤니티 게시글", description = "커뮤니티 글. 글마다 탭(GET /api/post-tab)이 있다. 모든 사용자의 글을 볼 수 있고 수정은 본인 글만, 삭제는 본인 글과 관리자만 된다. 공지 탭은 관리자만 쓴다. 관리자는 자기 글을 등록, 수정할 때 강조 게시글로 고정할 수 있다. 삭제(본인, 관리자), 탈퇴한 글은 행을 지우지 않고 status로 구분하며 내용은 응답에 나가지 않는다.")
 public interface PostControllerDocs {
 
     @Operation(
@@ -48,7 +48,7 @@ public interface PostControllerDocs {
 
     @Operation(
             summary = "게시글 등록 (예: 새 글 쓰기)",
-            description = "요청 본문: postTabId: 탭 id (필수, GET /api/post-tab에서 writable이 true인 탭. 공지 탭은 관리자만), title: 제목 (필수, 200자 이하), content: 본문 에디터 HTML (필수, base64 이미지는 불가, 이미지는 에디터 이미지 업로드로 올리고 받은 url을 img src에 넣는다)\n\n"
+            description = "요청 본문: postTabId: 탭 id (필수, GET /api/post-tab에서 writable이 true인 탭. 공지 탭은 관리자만), title: 제목 (필수, 200자 이하), content: 본문 에디터 HTML (필수, base64 이미지는 불가, 이미지는 에디터 이미지 업로드로 올리고 받은 url을 img src에 넣는다), highlight: 강조 게시글로 고정할지 (선택, 없으면 false, 관리자만 true를 보낼 수 있다)\n\n"
                     + "응답: 등록된 글(상세와 같은 모양, viewCount 0, mine true)")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
             @ExampleObject(name = "등록 예",
@@ -57,23 +57,25 @@ public interface PostControllerDocs {
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "등록된 글 (상세와 같은 모양)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "postTabId 없음, 제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "공지 탭인데 관리자가 아님"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "공지 탭 또는 highlight true인데 관리자가 아님"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 탭")
     })
     ApiResponse<PostVO> create(PostVO request);
 
     @Operation(
             summary = "게시글 수정 (예: 제목, 본문 고치기, 탭 옮기기)",
-            description = "요청 본문은 등록과 같다(postTabId, title, content 모두 보낸다). 탭을 바꿀 수 있지만 공지, 템플릿 신청 탭(GET /api/post-tab의 movable이 false)으로 옮기거나 그 탭에서 옮길 수는 없다. 관리자도 남의 글은 수정할 수 없다. 본문에서 뺀 이미지는 글과의 연결이 풀리고 1일 뒤 자동 정리된다.\n\n"
+            description = "요청 본문은 등록과 같다(postTabId, title, content 모두 보낸다). highlight는 관리자의 수정에서만 반영하고(없으면 false로 해제), 관리자가 아니면 강조 값을 바꾸지 않는다(true를 보내면 403). 탭을 바꿀 수 있지만 공지, 템플릿 신청 탭(GET /api/post-tab의 movable이 false)으로 옮기거나 그 탭에서 옮길 수는 없다. 관리자도 남의 글은 수정할 수 없다. 본문에서 뺀 이미지는 글과의 연결이 풀리고 1일 뒤 자동 정리된다.\n\n"
                     + "응답: 수정된 글(상세와 같은 모양, 조회수는 오르지 않는다)")
     @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
             @ExampleObject(name = "수정 예",
-                    value = "{\"postTabId\":1,\"title\":\"수정한 제목\",\"content\":\"<p>수정한 본문</p>\"}")
+                    value = "{\"postTabId\":1,\"title\":\"수정한 제목\",\"content\":\"<p>수정한 본문</p>\"}"),
+            @ExampleObject(name = "관리자 강조 고정",
+                    value = "{\"postTabId\":1,\"title\":\"피규어 보관 정리글\",\"content\":\"<p>본문</p>\",\"highlight\":true}")
     }))
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "수정된 글 (상세와 같은 모양)"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "postTabId 없음, 제목, 본문 빈 값 또는 길이 초과, 본문에 base64 이미지, 공지, 템플릿 신청 탭으로 옮기거나 그 탭에서 옮김"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 글"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "남의 글, highlight true인데 관리자가 아님"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글, 없는 탭")
     })
     ApiResponse<PostVO> update(
@@ -91,23 +93,4 @@ public interface PostControllerDocs {
     })
     ApiResponse<Void> delete(
             @Parameter(description = "삭제할 게시글 id", example = "12") Long postId);
-
-    @Operation(
-            summary = "강조 게시글 지정, 해제 (예: 관리자가 정리글 고정)",
-            description = "관리자만 쓴다. 탭과 상관없이 남의 글도 강조 게시글로 고정하거나 해제한다. 강조 게시글은 목록(GET /api/post)의 highlights로 매 페이지 맨 위에 나온다. 글의 updatedAt은 바뀌지 않는다.\n\n"
-                    + "요청 본문: highlight: true 강조, false 해제 (필수)\n\n"
-                    + "응답: 바뀐 글(상세와 같은 모양, 조회수는 오르지 않는다)")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = {
-            @ExampleObject(name = "강조 지정", value = "{\"highlight\":true}"),
-            @ExampleObject(name = "강조 해제", value = "{\"highlight\":false}")
-    }))
-    @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "바뀐 글 (상세와 같은 모양)"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "highlight 없음"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "관리자가 아님"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "없는 글, 삭제 또는 탈퇴한 글")
-    })
-    ApiResponse<PostVO> updateHighlight(
-            @Parameter(description = "강조를 바꿀 게시글 id", example = "12") Long postId,
-            PostVO request);
 }

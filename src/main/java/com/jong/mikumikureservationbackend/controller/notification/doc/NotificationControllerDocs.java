@@ -28,10 +28,10 @@ public interface NotificationControllerDocs {
             description = "최신순으로 읽은 것과 안 읽은 것 모두 최대 99개를 돌려준다.\n\n"
                     + "- `notificationType`으로 문구를 고르고, 보여 줄 값은 종류에 따라 `comment`, `figure`, `budget` 중 하나에 들어 있다.\n"
                     + "  - `DEADLINE_UNPURCHASED`, `DEADLINE_RESERVED`: `figure` (상품 이름, 며칠 전 60·30·14·7·1). 모두 알림을 만든 순간의 값\n"
-                    + "  - `COMMENT_MENTION`: `comment` (보낸 사람, 답글 전문, 글·답글 상태). 원본의 지금 값이고, 삭제, 탈퇴된 답글은 내용이 빠진다\n"
+                    + "  - `COMMENT_MENTION`(나를 멘션한 답글), `POST_COMMENT`(내 글에 달린 댓글), `TEMPLATE_REQUEST_COMMENT`(내 템플릿 신청 글에 달린 댓글): `comment` (보낸 사람, 글 제목, 댓글 전문, 글·댓글 상태). 원본의 지금 값이고, 삭제(본인, 관리자), 탈퇴된 글은 제목이, 댓글은 내용이 빠진다\n"
                     + "  - `BUDGET_PERIOD`: `budget` (기본 예산)\n"
                     + "- `url`: 누르면 이동할 화면. 대상이 지워졌어도 이동만 하고, 그 뒤(404 등)는 도착 화면이 맡는다.\n"
-                    + "- `targetType`, `targetId`: 이동한 뒤 추가 동작. 지금은 `COMMENT`(그 답글 위치까지 내려감)뿐이고 없으면 빠진다.")
+                    + "- `targetType`, `targetId`: 이동한 뒤 추가 동작. 지금은 `COMMENT`(그 댓글, 답글 위치까지 내려감)뿐이고 없으면 빠진다.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "알림 목록")
     })
